@@ -1011,7 +1011,23 @@ function openingPart(input: PronouncementInput): Part[] {
   if (dealing.length === 0) return []
   const last = dealing[dealing.length - 1]
   const all = dealing.length > 1 ? `${dealing.slice(0, -1).join(', ')}, and ${last}` : last
-  return [{ title: 'What is being sentenced', own: true, lines: [{ say: `We are ${all}.` }] }]
+  const several = charges.length + cds.flat().length + co.length + suspended.length > 1
+  return [
+    {
+      title: 'What is being sentenced',
+      own: true,
+      lines: [
+        { say: `We are ${all}.` },
+        ...(several
+          ? [
+              {
+                say: 'In sentencing these multiple offences, we considered the Sentencing Council Totality overarching guideline and crafted the overall sentence to be just and proportionate for the offending as a whole.',
+              },
+            ]
+          : []),
+      ],
+    },
+  ]
 }
 
 /** `opened` is that it has been said already that each of these is being sentenced again. */
