@@ -3,8 +3,9 @@
 #
 #   server/deploy.sh
 #
-# The new pages are sent beside the old ones and take their place in one go. The offences and
-# guidelines are only sent the first time, or with --data: the server keeps its own up to date.
+# The new pages are sent beside the old ones and take their place in one go. The server keeps its own
+# data up to date, so what is sent of it is only used where it was changed here (take_data.py), or all
+# of it with --data.
 set -euo pipefail
 
 HOST="${HOST:-root@magshelper.co.uk}"
@@ -29,11 +30,14 @@ grep -qF "\"$hash\"" "$ROOT/server/configuration.nix" || {
   exit 1
 }
 
-rsync -rlt --delete --exclude /data "$ROOT/frontend/dist/" "$HOST:$SITE/site.new/"
-rsync -rt --mkpath --include '/main.py' --include '/build_data.py' --exclude '*' "$ROOT/backend/" "$HOST:$SITE/live/backend/"
-new=(--ignore-existing); [ "${1:-}" = --data ] && new=()
-rsync -rt --mkpath "${new[@]}" --include '/*.json' --exclude '*' "$ROOT/backend/" "$HOST:$SITE/live/backend/"
-rsync -t "${new[@]}" "$ROOT/CJS_Codes.csv" "$HOST:$SITE/live/"
-rsync -rt --mkpath "${new[@]}" "$ROOT/frontend/public/data/" "$HOST:$SITE/live/frontend/public/data/"
-ssh "$HOST" "cd $SITE && chown -R magshelper:magshelper live && rm -rf site.old && { [ ! -d site ] || mv site site.old; } && mv site.new site"
+# Laid out as build.sh leaves it, and put in place by the same script. Not marked as published, so the
+# server still publishes the next thing it finds on GitHub.
+rsync -rlt --delete --mkpath --exclude /data "$ROOT/frontend/dist/" "$HOST:$SITE/ready/site/"
+rsync -rt --delete --mkpath --exclude /postcodes --exclude /pages --exclude /reports --exclude __pycache__ \
+  --exclude '/law_now.json' --exclude '/law_told.json' --exclude '/figures_waiting.json' "$ROOT/backend/" "$HOST:$SITE/ready/live/backend/"
+rsync -t "$ROOT/frontend/src/drivingRules.json" "$HOST:$SITE/ready/live/backend/driving_rules.json"
+rsync -t "$ROOT/CJS_Codes.csv" "$HOST:$SITE/ready/live/"
+rsync -rt --delete --mkpath "$ROOT/frontend/public/data/" "$HOST:$SITE/ready/live/frontend/public/data/"
+all=(); [ "${1:-}" = --data ] && all=(ALL=--all)
+ssh "$HOST" "${all[@]}" magshelper-publish
 echo "https://magshelper.co.uk is now what is here."

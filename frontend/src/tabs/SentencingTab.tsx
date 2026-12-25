@@ -1,5 +1,5 @@
 import type { Category } from '../category'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import OffenceSearch from '../components/OffenceSearch'
 import OffenceCard from '../components/OffenceCard'
 import Preamble from '../components/Preamble'
@@ -12,7 +12,8 @@ import CommittalResult from '../components/CommittalResult'
 import MissingAnswers from '../components/MissingAnswers'
 import { useMissingMarks } from '../components/MissingMarks'
 import type { AtStake } from '../components/Prospect'
-import { isImprisonable, NO_DEFENDANT, type DefendantAnswers } from '../caseSentence'
+import { borrowed } from '../analogous'
+import { finedOnlyHere, isImprisonable, NO_DEFENDANT, NO_PRIOR, type DefendantAnswers, type PriorAnswers } from '../caseSentence'
 import {
   type ChargeEntry,
   committalAdvice,
@@ -25,6 +26,7 @@ import {
   listed,
   notCommitted,
   sentForTrial,
+  stillRelated,
   tallied,
 } from '../committal'
 import { powersShortcut, type Powers } from '../powersShortcut'
@@ -34,8 +36,11 @@ import {
   chargesMissing,
   chargeTarget,
   cdMissing,
+  cdTarget,
   coMissing,
+  coTarget,
   pleadedTarget,
+  recordTarget,
   relatedTarget,
   ssoMissing,
 } from '../missing'
@@ -43,12 +48,14 @@ import {
   asSaved,
   breachFields,
   canResentence,
+  cdsAsMade,
   dischargesOf,
   type CdCourt,
   type CdEntry,
 } from '../breaches'
 import {
   canRevoke,
+  coAsMade,
   CO_LABEL,
   type CoCourt,
   type CoEntry,
@@ -56,7 +63,11 @@ import {
   type CoLeft,
 } from '../community'
 import {
+  addSsoEntry,
   moveSso,
+  placeSso,
+  removeSsoEntry,
+  ssoAsMade,
   ssoFields,
   ssoOutcome,
   ssoTermAsked,
@@ -65,6 +76,13 @@ import {
   type SsoEntry,
   type SsoTerm,
 } from '../sso'
+import { convictedOf, withRecord } from '../minimum'
+import { inSchedule14 } from '../dangerous'
+import { byWorth, saidOf, type Together } from '../shopTheft'
+import { useUpToDate } from '../upToDate'
+import { askedOn, asHeard, AskedOnProvider, heardOf, type Card, type Heard } from '../saidOnce'
+import { impossibleTarget, routeOf, type CrownFooting } from '../orders'
+import { imposedFor } from '../components/CrownOrderNotice'
 import { getOffence, lookupError } from '../api'
 import type { Offence } from '../types'
 import type { OutcomeFields } from '../seriousness'
@@ -85,6 +103,10 @@ function counted(n: number, one: string, many: string): string[] {
   return n > 0 ? [`${n} ${n === 1 ? one : many}`] : []
 }
 
+/** The same entries, with one of them for the offence as it now is. */
+const withOffence = <T extends { id: number; offence: Offence }>(entries: T[], id: number, offence: Offence): T[] =>
+  entries.map((e) => (e.id === id ? { ...e, offence } : e))
+
 /** The names the prior matters' cards carry, for those there are. Only conditional discharges can be
  * several, and then the count sits on them: the conviction is a single event. */
 const during = (there: boolean, label: string): string[] => (there ? [label] : [])
@@ -93,7 +115,9 @@ export default function SentencingTab() {
   // What the bench has entered is saved with the case, so it survives a refresh and
   // is there again on coming back from another case. What the cards work out from it
   // — outcomes, unanswered flags — is not: they report it afresh each time.
-  const [entries, setEntries] = useSaved<ChargeEntry[]>('charges', [])
+  const [given, saveEntries] = useSaved<ChargeEntry[]>('charges', [])
+  const setEntries = (change: (prev: ChargeEntry[]) => ChargeEntry[]) =>
+    saveEntries((prev) => stillRelated(prev, change(prev)))
   const [error, setError] = useState<string | null>(null)
   const nextId = useSavedCounter('charges.nextId')
   // Each charge's resolved starting point / range, reported by its card.
@@ -122,7 +146,7 @@ export default function SentencingTab() {
   // entry for each offence they were imposed for.
   const [cdActive, setCdActive] = useSaved<boolean | null>('cd.active', null)
   const [savedCds, setCds] = useSaved<CdEntry[]>('cd.entries', [])
-  const cds = useMemo(() => asSaved(savedCds), [savedCds])
+  const cds = useMemo(() => cdsAsMade(asSaved(savedCds)), [savedCds])
   const discharges = dischargesOf(cds)
   const cdLabel = (cd: CdEntry) => discharges.find((d) => d.id === cd.discharge)!.label
   const nextCdId = useSavedCounter('cd.nextId')
@@ -131,7 +155,8 @@ export default function SentencingTab() {
   //
   // One entry for each offence the order was imposed for.
   const [coActive, setCoActive] = useSaved<boolean | null>('co.active', null)
-  const [cos, setCos] = useSaved<CoEntry[]>('co.entries', [])
+  const [savedCos, setCos] = useSaved<CoEntry[]>('co.entries', [])
+  const cos = useMemo(() => coAsMade(savedCos), [savedCos])
   const nextCoId = useSavedCounter('co.nextId')
   const [coOutcomes, setCoOutcomes] = useState<Record<number, OutcomeFields>>({})
   const [coPending, setCoPending] = useState<Record<number, boolean>>({})
@@ -139,8 +164,29 @@ export default function SentencingTab() {
   // it. Its suspended term is the sentence at stake, so it needs no assessment.
   // Single, as the community order is, and for the same reason.
   const [ssoActive, setSsoActive] = useSaved<boolean | null>('sso.active', null)
-  const [ssos, setSsos] = useSaved<SsoEntry[]>('sso.entries', [])
+  const [savedSsos, setSsos] = useSaved<SsoEntry[]>('sso.entries', [])
+  const ssos = useMemo(() => ssoAsMade(savedSsos), [savedSsos])
+  // What is done about it: given with the sentences, and held here because it goes when the order does.
+  const [savedPrior, setPrior] = useSaved<PriorAnswers>('sentence.prior', NO_PRIOR)
+  // A case begun before some of it was asked has nothing said of that.
+  const prior = useMemo(() => ({ ...NO_PRIOR, ...savedPrior }), [savedPrior])
   const nextSsoId = useSavedCounter('sso.nextId')
+  useUpToDate(given, saveEntries)
+  useUpToDate(savedSsos, setSsos)
+  useUpToDate(cos, setCos)
+  useUpToDate(savedCds, setCds)
+  // Each charge as what is said of the record leaves it.
+  const charged = given.map((e) =>
+    withRecord(e, {
+      under21: defendant.adult21 === false,
+      categories: pending[e.id] ? [] : (categories[`charge-${e.id}`] ?? []),
+      during: ssoActive === true && given.length === 1 ? ssos.map((s) => s.offence) : [],
+    }),
+  )
+  // And as what the goods in a theft from a shop were worth does: whether the thefts
+  // were worth more than £200 together is said once for all of them.
+  const [together, setTogether] = useSaved<Together | null>('charges.together', null)
+  const { entries, worth } = byWorth(charged, (e) => categories[`charge-${e.id}`] ?? [], together)
   // Whether this court has convicted the Defendant of anything. Where every charge is sent for trial
   // the prior orders are the Crown Court's to deal with once it convicts, whichever court made them,
   // so what each was for is all that is asked.
@@ -220,11 +266,27 @@ export default function SentencingTab() {
   // What is sent to the Crown Court for trial. Not one of the offences the Defendant is sentenced
   // for, so it is left out of everything asked about those.
   const sent = sentForTrial(entries)
+  // Each offence as it is categorised, on whichever card: what the law fixes for it is asked on the first of them, and
+  // said there holds for every other entry of the same offence.
+  const cards: Card[] = [
+    ...entries.filter((e) => destination(e, entries) === 'sentence').map((e) => ({ id: chargeTarget(e.id), offence: e.offence })),
+    ...(convicted ? cos.filter(canRevoke).map((e) => ({ id: coTarget(e.id), offence: e.offence })) : []),
+    ...(convicted ? cds.filter(canResentence).map((e) => ({ id: cdTarget(e.id), offence: e.offence })) : []),
+  ]
+  const on = askedOn(cards)
+  const heard = JSON.stringify(heardOf(cards, on, [...given, ...savedSsos, ...savedCos, ...savedCds].map((e) => e.offence)))
+  useEffect(() => {
+    const said = JSON.parse(heard) as Heard
+    saveEntries((prev) => asHeard(prev, said))
+    setSsos((prev) => asHeard(prev, said))
+    setCos((prev) => asHeard(prev, said))
+    setCds((prev) => asHeard(prev, said))
+  }, [heard, given, savedSsos, savedCos, savedCds, saveEntries, setSsos, setCos, setCds])
   const isSent = (id: number) => sent.some((c) => c.key === `charge-${id}`)
-  const chargesTodo = chargesMissing(entries, pending)
+  const chargesTodo = chargesMissing(entries, pending, on)
   const ssoTodo = ssoMissing(ssoActive, ssos, convicted)
-  const coTodo = coMissing(coActive, cos, coPending, convicted)
-  const cdTodo = cdMissing(cdActive, cds, cdPending, convicted)
+  const coTodo = coMissing(coActive, cos, coPending, convicted, on)
+  const cdTodo = cdMissing(cdActive, cds, cdPending, convicted, on)
   const missing = [...chargesTodo, ...ssoTodo, ...coTodo, ...cdTodo]
   // Until there is a charge that is all that is waited on: the questions about prior
   // orders are not on the page to be answered.
@@ -321,6 +383,7 @@ export default function SentencingTab() {
       label: `Charge ${idx + 1}`,
       offence: entry.offence,
       outcome: outcomes[entry.id] ?? ([] as OutcomeFields),
+      minimum: entry.minimum,
     }))
   // Assumed from the sentencing ranges where they settle it, unless the bench declines that. Of
   // every charge: it comes before any is marked as taking no separate penalty.
@@ -332,18 +395,27 @@ export default function SentencingTab() {
   // and discharges were imposed for, but not a suspended sentence order, which has to be dealt with. The
   // Crown Court's are that court's to deal with. Whatever is marked does not go. Where the case
   // goes straight up nothing is asked of it, and any marks made before count for nothing.
+  // Nor one with a minimum sentence, unless exceptional circumstances have been found for less.
+  const [spared, setSpared] = useState<string[]>([])
+  const least = entries.flatMap((e) =>
+    e.minimum && !isSent(e.id) && !spared.includes(`charge-${e.id}`) ? [`charge-${e.id}`] : [],
+  )
   const mine = (key: string) =>
     !(cos[0]?.court === 'crown' && key.startsWith('co-')) &&
     !cds.some((cd) => cd.court === 'crown' && key === `cd-${cd.id}`)
   const upItems = workedThrough
-    ? [...sentencedItems, ...coItems, ...breachItems].filter((item) => mine(item.key))
+    ? [...sentencedItems, ...coItems, ...breachItems].filter(
+        // Nor is there anything to say of what cannot go up in any event.
+        (item) =>
+          mine(item.key) && !least.includes(item.key) && !unmarked.passed.some((p) => p.key === item.key),
+      )
     : []
   const upMarks = nsp.filter((key) => upItems.some((item) => item.key === key))
   // A community order is one order, however many offences it was for: it is kept back only where every
   // one of them is marked.
-  const wholeMarks = upMarks.filter(
-    (key) => !key.startsWith('co-') || cos.every((co) => upMarks.includes(`co-${co.id}`)),
-  )
+  const keptWhole = (keys: string[]) =>
+    keys.filter((key) => !key.startsWith('co-') || cos.every((co) => keys.includes(`co-${co.id}`)))
+  const wholeMarks = keptWhole(upMarks)
   const committal = goingUp
     ? committalAdvice(entries, ssos, cos, cds, new Set(wholeMarks), coLeft)
     : null
@@ -364,10 +436,11 @@ export default function SentencingTab() {
   const early =
     answeredAll && !goingUp && hereCharges.length > 0
       ? reportShortcut(
+          // The range for an analogous offence says nothing of this one.
           [
-            ...hereCharges,
+            ...hereCharges.filter((c) => !borrowed(c.offence) && isImprisonable(c.offence)),
             ...(cdActive === true ? cds : [])
-              .filter(canResentence)
+              .filter((cd) => canResentence(cd) && !borrowed(cd.offence))
               .map((cd) => ({ label: `the original offence of ${cd.offence.title}`, outcome: cdOutcomes[cd.id] ?? ([] as OutcomeFields) })),
           ],
           [
@@ -383,23 +456,31 @@ export default function SentencingTab() {
     ? { ...defendant, mental: false }
     : committal?.kind === 'partial'
       ? { ...defendant, mentalAct: false }
-      : defendant
+      : hereCharges.some((c) => isImprisonable(c.offence))
+        ? defendant
+        : // Only a charge punishable with imprisonment can be committed for a restriction order.
+          { ...defendant, restriction: false }
+  const behind = hereCharges.length > 0 && [
+    ...(coActive === true ? cos.filter(canRevoke) : []),
+    ...(cdActive === true ? cds.filter(canResentence) : []),
+  ].some((order) => isImprisonable(order.offence))
   const hospital =
     chargesAnswered && ssoAnswered && coAnswered && breachesAnswered && !wholeCase
-      ? hospitalRoute(health, powers, hereCharges, committal?.kind === 'partial')
+      ? hospitalRoute(health, powers, hereCharges, committal?.kind === 'partial', behind)
       : null
 
   // What cannot go up with a committal takes no separate penalty, so nothing is left here.
   // Going up for a restriction order, an either-way offence takes the rest with it whatever the
   // answer about this court's powers.
-  const passed = committal ? notCommitted(committal, powers === 'sufficient' && hospital === null) : []
+  // With a dangerous offender among them, everything goes under Section 20(2) beside that.
+  const [dangerous, setDangerous] = useState<string[]>([])
+  const passed = committal ? notCommitted(committal, powers === 'sufficient' && hospital === null && dangerous.length === 0) : []
   // Each of those orders is named once, for all of its offences.
   const passedOver = new Set(passed.flatMap(({ key, its }) => its ?? [key]))
 
   // Everything the Defendant is facing, for the bail decision: wherever each is dealt with.
   const stake: AtStake = {
     duringSso: ssoItems.length > 0,
-    duringSupervision: ssoItems.length > 0 || coItems.length > 0,
     matters: [...chargeItems, ...ssoItems, ...coItems, ...breachItems]
       .filter(({ key }) => !passedOver.has(key))
       .map(({ key, label, fields }) => ({ key, label, fields })),
@@ -411,42 +492,63 @@ export default function SentencingTab() {
     ],
   }
 
+  // Whether anything that is not passed over is punishable with imprisonment.
+  const custodial = [
+    ...entries.map((e) => ({ key: `charge-${e.id}`, offence: e.offence })),
+    ...ssos.map((e) => ({ key: `sso-${e.id}`, offence: e.offence })),
+    ...cos.map((e) => ({ key: `co-${e.id}`, offence: e.offence })),
+    ...cds.map((e) => ({ key: `cd-${e.id}`, offence: e.offence })),
+  ].some(({ key, offence }) => !passedOver.has(key) && isImprisonable(offence))
+
   // What can be given no separate penalty, which is asked wherever the sentences are worked
   // through and there is more than one matter, whether or not the case then goes up. Where it
   // goes straight up, or an order under section 37 or an adjournment for one takes the place of
   // any sentence, it is not.
-  const nspItems = goingUp
+  const nspItems = (goingUp
     ? upItems
     : hospital || atReport
       ? []
       : [...sentencedItems, ...coItems, ...breachItems]
+  ).filter((item) => !least.includes(item.key))
   // Which has to be dealt with here whatever takes no separate penalty, so all the rest can.
-  const ssoHere = !goingUp && ssoActive === true && ssos[0]?.court === 'magistrates'
+  const ssoHere = (committal === null && ssoActive === true && ssos[0]?.court === 'magistrates') || least.length > 0
   const canChoose = answeredAll && (nspItems.length > 1 || (nspItems.length === 1 && ssoHere))
   // Which also retires any marks already made, or made on a matter that has since
   // gone to the Crown Court, so nothing above still carries the badge once it can no
   // longer be chosen.
-  const marked = canChoose ? nsp.filter((key) => nspItems.some((item) => item.key === key)) : []
-
+  const marked = canChoose ? (committal ? wholeMarks : nsp).filter((key) => nspItems.some((item) => item.key === key)) : []
+  // Going up, a community order is kept back whole or not at all: so too where it is the sentences that take the
+  // case up, or a dangerous offender. The marks themselves are left as they were made, since another sentence can
+  // bring the case back here.
+  const [beyond, setBeyond] = useState(false)
+  const coGoes = committal !== null || beyond || dangerous.length > 0
+  const shownMarks = coGoes ? keptWhole(marked) : marked
+  // A refusal is of what was marked, and of what there was to mark, at the time.
+  const choices = [committal !== null, ...nspItems.map((item) => item.key), '|', ...shownMarks].join()
+  useEffect(() => setNspError(null), [choices])
 
   function toggleNsp(key: string) {
     workingOn('nsp')
-        if (nsp.includes(key)) {
-      setNsp(nsp.filter((n) => n !== key))
+    // So whichever of its offences is ticked, all of them are.
+    const its = coGoes && key.startsWith('co-') ? cos.map((co) => `co-${co.id}`) : [key]
+    if (shownMarks.includes(key)) {
+      setNsp(shownMarks.filter((n) => !its.includes(n)))
       setNspError(null)
       return
     }
     // Going up, it has to be a charge that is left: the orders follow one there.
-    const left = nspItems.filter((item) => item.key !== key && !marked.includes(item.key))
-    if (!ssoHere && !left.some((item) => !goingUp || item.key.startsWith('charge-'))) {
+    const left = nspItems.filter((item) => !its.includes(item.key) && !shownMarks.includes(item.key))
+    if (!ssoHere && !left.some((item) => committal === null || item.key.startsWith('charge-'))) {
       setNspError(
-        'You cannot mark every matter as no separate penalty — at least one must be sentenced.',
+        committal
+          ? 'You cannot mark every charge as no separate penalty — at least one must be committed.'
+          : 'You cannot mark every matter as no separate penalty — at least one must be sentenced.',
       )
       return
     }
         // Kept to what can still be chosen, so a mark left on a matter that has gone to
     // the Crown Court does not come back with it.
-    setNsp([...marked, key])
+    setNsp([...shownMarks, ...its])
     setNspError(null)
   }
 
@@ -480,10 +582,7 @@ export default function SentencingTab() {
   function addSso(offence: Offence) {
     workingOn('sso')
     const id = nextSsoId()
-    setSsos((prev) => [
-      ...prev,
-      { id, offence, court: prev[0]?.court ?? null, custodialTerm: null },
-    ])
+    setSsos((prev) => addSsoEntry(prev, { id, offence, court: prev[0]?.court ?? null, custodialTerm: null }))
     setNspError(null)
   }
 
@@ -506,13 +605,17 @@ export default function SentencingTab() {
     setSsos((prev) => prev.map((e) => (e.id === id ? { ...e, custodialTerm } : e)))
   }
 
+  const serveSso = (served: 'concurrent' | 'consecutive') => setSsos((prev) => placeSso(prev, served))
+
   function moveSsoTerm(id: number, to: number | 'own') {
     setSsos((prev) => moveSso(prev, id, to))
   }
 
   function removeSso(id: number) {
     workingOn('sso')
-    setSsos((prev) => prev.filter((e) => e.id !== id))
+    setSsos((prev) => removeSsoEntry(prev, id))
+    // With the last of its offences goes the order, and what was said of it.
+    if (ssos.every((e) => e.id === id)) setPrior(NO_PRIOR)
     setNsp((prev) => prev.filter((n) => n !== `sso-${id}`))
     setNspError(null)
   }
@@ -525,6 +628,7 @@ export default function SentencingTab() {
     if (!value) {
       setNsp((prev) => prev.filter((n) => !n.startsWith('sso-')))
       setSsos([])
+      setPrior(NO_PRIOR)
     }
   }
 
@@ -546,6 +650,7 @@ export default function SentencingTab() {
     workingOn('co')
     recordCoOutcome(id, null, false)
     setCos((prev) => prev.filter((c) => c.id !== id))
+    if (cos.every((c) => c.id === id)) setCoLeft(null)
     setNsp((prev) => prev.filter((n) => n !== `co-${id}`))
     setNspError(null)
   }
@@ -558,6 +663,7 @@ export default function SentencingTab() {
     if (!value) {
       setNsp((prev) => prev.filter((n) => !n.startsWith('co-')))
       setCos([])
+      setCoLeft(null)
       setCoOutcomes({})
       setCoPending({})
     }
@@ -615,6 +721,26 @@ export default function SentencingTab() {
       setCdOutcomes({})
       setCdPending({})
     }
+  }
+
+  // What the charges and the orders together say of a committal, for the box on each order the Crown Court
+  // made: one of them made for an either-way offence carries everything, whatever the rest were for.
+  const footing: CrownFooting = {
+    charges: entries
+      .map((entry, i) => ({ entry, label: `Charge ${i + 1}`, offence: entry.offence }))
+      .filter(({ entry }) => destination(entry, entries) !== 'trial'),
+    carried:
+      [
+        { name: 'the SSO', entries: ssos },
+        { name: 'the Community Order', entries: cos },
+        // Of several, the one that carries is named as it is headed.
+        ...discharges.map((d, i) => ({
+          name: discharges.length > 1 ? `Conditional Discharge ${i + 1}` : 'the Conditional Discharge',
+          entries: d.entries,
+        })),
+      ]
+        .filter((o) => o.entries[0]?.court === 'crown' && routeOf(o.entries.map((e) => e.offence)) === 'indictment')
+        .map((o) => imposedFor(o.name, o.entries.length, 'indictment'))[0] ?? null,
   }
 
   // Everything before the court, counted for the summary line: the charges, then the
@@ -693,7 +819,7 @@ export default function SentencingTab() {
       marked.includes(`charge-${e.id}`) ? [{ key: `charge-${e.id}`, label: `Charge ${i + 1}`, title: e.offence.title }] : [],
     ),
     ...(coPassed
-      ? [{ key: `co-${cos[0].id}`, label: CO_LABEL, title: listed(tallied(cos.map((co) => co.offence.title))), co: coLeft }]
+      ? [{ key: `co-${cos[0].id}`, label: CO_LABEL, title: listed(tallied(cos.map((co) => co.offence.title))), offences: cos.map((co) => co.offence.title), co: coLeft }]
       : coMarked.map((co) => ({ key: `offence-co-${co.id}`, label: CO_LABEL, title: co.offence.title }))),
     ...dischargesKept(cds, marked),
   ]
@@ -743,8 +869,8 @@ export default function SentencingTab() {
   const penaltyStep = canChoose ? (
     <NoSeparatePenalty
       items={nspItems}
-      committing={goingUp}
-      selected={marked}
+      committing={committal !== null}
+      selected={shownMarks}
       onToggle={toggleNsp}
       onClear={() => {
         workingOn('nsp')
@@ -776,6 +902,7 @@ export default function SentencingTab() {
         <PurposesOfSentencing />
       </div>
 
+      <AskedOnProvider value={on}>
       <Steps>
       {/* Waited on while it is empty, as well as while a charge is uncategorised:
           nothing below can begin without one. */}
@@ -797,8 +924,21 @@ export default function SentencingTab() {
             offence={entry.offence}
             chargeNumber={idx + 1}
             onRemove={() => remove(entry.id)}
+            onOffence={({ guidelineUrl, guidelineName, guidelineChosen, said }) =>
+              say({ offence: { ...given[idx].offence, guidelineUrl, guidelineName, guidelineChosen, said } })
+            }
             onOutcome={(fields, isPending, picked) => recordOutcome(entry.id, fields, isPending, picked)}
             noSeparatePenalty={marked.includes(`charge-${entry.id}`) || passedOver.has(`charge-${entry.id}`)}
+            record={
+              entry.offence.limits?.least !== 'second' || destination(entry, entries) === 'sentence'
+                ? entry.asked?.map((question) => ({
+                    question,
+                    id: recordTarget(entry.id, question),
+                    value: entry.record?.[question] ?? null,
+                    onChange: (value: boolean) => say({ record: { ...entry.record, [question]: value } }),
+                  }))
+                : undefined
+            }
             related={
               others.length > 0
                 ? {
@@ -814,7 +954,9 @@ export default function SentencingTab() {
                   }
                 : undefined
             }
-            forSentence={destination(entry, entries) === 'sentence'}
+            // Whether the weapon is a prohibited firearm is asked of what it was categorised as.
+            forSentence={destination(entry, entries) === 'sentence' || entry.waiting === 'firearm'}
+            impossibleId={impossibleTarget('charge', entry.id)}
             collapseSignal={collapse.charges}
           />
         </SavedScope>
@@ -850,9 +992,12 @@ export default function SentencingTab() {
         onActive={answerSso}
         onAdd={addSso}
         onRemove={removeSso}
+        onOffence={(id, offence) => setSsos((prev) => withOffence(prev, id, offence))}
         onCourt={setSsoCourt}
         onTerm={setSsoTerm}
         onMove={moveSsoTerm}
+        onServed={serveSso}
+        footing={footing}
         collapseSignal={collapse.sso}
       />
 
@@ -863,8 +1008,10 @@ export default function SentencingTab() {
         onActive={answerCo}
         onAdd={addCo}
         onRemove={removeCo}
+        onOffence={(id, offence) => setCos((prev) => withOffence(prev, id, offence))}
         onCourt={setCoCourt}
         onOutcome={recordCoOutcome}
+        footing={footing}
         collapseSignal={collapse.co}
       />
 
@@ -875,8 +1022,10 @@ export default function SentencingTab() {
         onActive={answerCd}
         onAdd={addCd}
         onRemove={removeCd}
+        onOffence={(id, offence) => setCds((prev) => withOffence(prev, id, offence))}
         onCourt={setCdCourt}
         onOutcome={recordCdOutcome}
+        footing={footing}
         collapseSignal={collapse.breaches}
       />
       </Step>
@@ -901,6 +1050,7 @@ export default function SentencingTab() {
             <CommittalResult
               advice={committal}
               restriction={new Set(hospital?.restriction ? hospital.up.map((c) => `charge-${c.id}`) : [])}
+              dangerous={dangerous}
             />
           )}
 
@@ -908,18 +1058,32 @@ export default function SentencingTab() {
               sentencing is going to the Crown Court, how the Defendant is held until
               then is all that is left for this court to decide. */}
           {committal && committalIsWhole(committal) && (
-            <CommittalPronouncement advice={committal} matters={bailMatters} stake={stake} onCoLeft={setCoLeft} />
+            <CommittalPronouncement
+              advice={committal}
+              matters={bailMatters}
+              stake={stake}
+              custodial={custodial}
+              coAsked={marked.some((key) => key.startsWith('co-'))}
+              onCoLeft={setCoLeft}
+            />
           )}
 
           {/* The sentence itself: each offence by its guideline's steps, then the case
               as a whole, the result and the pronouncement. */}
-                    {sentencing && (
+          {sentencing && (
             <SentencingDetermination
               penaltyStep={penaltyStep}
               charges={sentenceCharges}
               // Shown among them where the sentences settle how the case goes up, though nothing
               // turns on theirs, and whether or not they can go with it.
-              finable={hereCharges.filter((c) => !isImprisonable(c.offence) && !marked.includes(`charge-${c.id}`))}
+              finable={hereCharges.filter(
+                (c) =>
+                  !isImprisonable(c.offence) &&
+                  !finedOnlyHere(c.offence) &&
+                  !marked.includes(`charge-${c.id}`) &&
+                  !committal?.barred.some((b) => b.key === `charge-${c.id}`),
+              )}
+              spared={hereCharges.filter((c) => marked.includes(`charge-${c.id}`) || passedOver.has(`charge-${c.id}`))}
               bailCharges={entries}
               sent={sent}
               // Every charge dealt with here, those taking no separate penalty
@@ -938,15 +1102,41 @@ export default function SentencingTab() {
               categories={categories}
               adjournPsr={adjournPsr}
               setAdjournPsr={setAdjournPsr}
+              prior={prior}
+              setPrior={setPrior}
               ssos={sentenceSsos}
               cos={sentenceCos}
               cds={sentenceCds}
               duringSso={ssoActive === true && ssos.length > 0}
-              duringCo={coActive === true && cos.length > 0}
+              coInForce={coActive === true}
               partial={partial}
               passed={committal ? passed : nspNames}
               revoking={revoking}
               stake={stake}
+              convictedBefore={entries.some(convictedOf)}
+              duringSchedule14={ssoActive === true && inSchedule14(ssos.map((s) => s.offence))}
+              under15={dangerous}
+              onDangerous={setDangerous}
+              onSpared={setSpared}
+              onBeyond={setBeyond}
+              worth={{
+                each: entries.flatMap((e, i) =>
+                  worth.each.includes(`charge-${e.id}`) && !isSent(e.id)
+                    ? [{ key: `charge-${e.id}`, label: `Charge ${i + 1}`, value: e.worthMore ?? null }]
+                    : [],
+                ),
+                together:
+                  worth.together.length > 0
+                    ? {
+                        keys: worth.together,
+                        labels: entries.flatMap((e, i) => (worth.together.includes(`charge-${e.id}`) ? [`Charge ${i + 1}`] : [])),
+                        value: saidOf(together, worth.together),
+                      }
+                    : null,
+                onEach: (key, worthMore) =>
+                  setEntries((prev) => prev.map((e) => (`charge-${e.id}` === key ? { ...e, worthMore } : e))),
+                onTogether: (of, more) => setTogether({ of, more }),
+              }}
             />
           )}
         </>
@@ -956,6 +1146,7 @@ export default function SentencingTab() {
           page has reached. */}
       <MissingAnswers />
       </Steps>
+      </AskedOnProvider>
     </>
   )
 }

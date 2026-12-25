@@ -3,11 +3,12 @@ import Section, { Options } from './Section'
 import TermArrangement from './TermArrangement'
 import { moveTerm, placeAll, totalOf, type CaseAssessment, type CustodyAnswers } from '../caseSentence'
 import { TOTALITY } from '../guidance'
-import { LAW } from '../sentencingLaw'
+import { formatMonths } from '../sentence'
+import { AGGREGATE_MONTHS, LAW } from '../sentencingLaw'
 import { termDays } from '../sso'
 
 /** The most a Magistrates' Court can impose in any case, in days. */
-const FULL_POWERS = termDays({ value: 12, unit: 'months' }) + 0.5
+const fullPowers = () => termDays({ value: AGGREGATE_MONTHS.eitherWay, unit: 'months' }) + 0.5
 
 export const TERMS_ID = 'sentence-terms'
 export const TERMS_QUESTION = 'terms-served'
@@ -27,7 +28,8 @@ export default function TermsSection({
   children?: React.ReactNode
 }) {
   const { terms, runs, served } = assessment
-  const limitMonths = Math.round(assessment.aggregateDays / 30.4375)
+  const months = Math.round(assessment.aggregateDays / 30.4375)
+  const limit = months > 0 ? formatMonths(months) : `${Math.round(assessment.aggregateDays)} days`
   return (
     <Section
       id={TERMS_ID}
@@ -65,18 +67,18 @@ export default function TermsSection({
       />
       {/* Over 12 months speaks for itself where what follows says so. This is for a total which looks
           to be within the powers, and which only the rule for consecutive terms puts beyond them. */}
-      {assessment.overAggregate && (assessment.newDays <= FULL_POWERS || !children) && (
+      {assessment.overAggregate && (assessment.newDays <= fullPowers() || !children) && (
         <div className="mh-notice mh-cd__stop" role="alert">
           <p className="mh-notice__title">
             <span aria-hidden="true">⚠</span>
             <span>
               Run consecutively, the new sentences come to {totalOf(assessment.newRuns)} — more
-              than the {limitMonths} months a Magistrates’ Court can impose in all.
+              than the {limit} a Magistrates’ Court can impose in all.
             </span>
           </p>
           <p>
             Under <Law href={LAW.mca133.href}>{LAW.mca133.text}</Law>, consecutive terms may not in
-            aggregate exceed the longest term that could be imposed for any one of the offences — or 12
+            aggregate exceed the longest term that could be imposed for any one of the offences — or {AGGREGATE_MONTHS.eitherWay}{' '}
             months where two or more of them are triable either way.
             {/* Where the case can go to the Crown Court, that is what follows. */}
             {!assessment.canCommit && ' Make terms concurrent, or reduce them.'}

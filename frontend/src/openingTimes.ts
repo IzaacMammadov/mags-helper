@@ -1,5 +1,5 @@
 import { DAY, DAYS } from './hours'
-import read from './openingTimesRead.json'
+import { READINGS } from './stations'
 
 /** When a station is open on one day: each stretch in minutes from midnight, none where it is
  * closed, and null where the police do not say. */
@@ -32,7 +32,7 @@ interface Week {
 // The police write these by hand, in some three hundred and fifty ways. What is plainly days
 // and times is set out as a week; whatever is not understood in full is left in their words,
 // since a time wrongly shown could put somebody in breach of bail. Those too irregular for
-// that were read one by one, in openingTimesRead.json, each against the exact text it was
+// that were read one by one, in stations.json, each against the exact text it was
 // read from: once the police change it, the reading no longer applies.
 
 /** Hours that no one week can show: they vary, alternate, or are not now being kept. */
@@ -327,14 +327,8 @@ const slotsOf = ({ week, bankHolidays, said }: Week): Slot[] => [
   ...(bankHolidays ? [{ name: 'Bank holidays', day: bankHolidays }] : []),
 ]
 
-interface Reading {
-  status?: string
-  weeks?: { title?: string; says: string }[]
-  notes?: string[]
-}
-
 export function openingTimes(text: string): OpeningTimes {
-  const reading = (read as Record<string, Reading>)[text]
+  const reading = READINGS[text] as (typeof READINGS)[string] | undefined
   if (!reading) {
     const plain = weekOf(text)
     return { sets: plain.week ? [{ slots: slotsOf(plain) }] : [], notes: plain.notes }

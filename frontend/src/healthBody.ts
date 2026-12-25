@@ -1,5 +1,7 @@
 import { OUTSIDE } from './postcode'
-import { COUNCIL_AREAS, HEALTH_BODIES, WARDS } from './healthBodyAreas'
+import { COUNCIL_AREAS, HEALTH_BODIES, WARDS } from './areas'
+
+export { AREA_PICKS } from './areas'
 
 /** What is known of where the Defendant lives, for finding the health body a request
  * under section 39 of the Mental Health Act 1983 goes to. The postcode itself is never
@@ -24,11 +26,6 @@ export interface Pick {
   value: string
   label: string
 }
-
-export const AREA_PICKS: Pick[] = COUNCIL_AREAS.map(([code, name, county]) => ({
-  value: code,
-  label: county ? `${name}, ${county}` : name,
-}))
 
 export const wardPicks = (area: string): Pick[] =>
   (WARDS[area] ?? []).map(([name]) => ({ value: name, label: name }))
@@ -56,6 +53,8 @@ export function healthBody(from: InformationFrom | null | undefined): {
   if (byPostcode) return chosen([...HEALTH_BODIES, 'NHS England'])
   if (!area) return { ask: 'area', body: null, choices: [] }
   const found = COUNCIL_AREAS.find(([code]) => code === area)
+  // One saved with the case may since have been merged into another.
+  if (!found && area !== ELSEWHERE) return { ask: 'area', body: null, choices: [] }
   if (!found) return chosen([...HEALTH_BODIES, 'NHS England'])
   const settle = (bodies: number[]) =>
     bodies.length === 1

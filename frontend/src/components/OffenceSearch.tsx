@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { searchOffences, SEARCH_PAGE_SIZE } from '../api'
+import { searchGrows, searchOffences, SEARCH_PAGE_SIZE } from '../api'
 import type { SearchResult } from '../types'
 import { onMoved } from '../moved'
 
@@ -50,6 +50,13 @@ export default function OffenceSearch({
         setHasMore(r.length === SEARCH_PAGE_SIZE)
         setActiveIndex(-1)
         listRef.current?.scrollTo({ top: 0 })
+        // Typed as the page opened, before every offence could be looked through.
+        if (!(await searchGrows()) || controller.signal.aborted) return
+        const all = await searchOffences(q, 0, controller.signal)
+        setResults(all)
+        // The one picked out with the keyboard may have moved.
+        setActiveIndex((i) => (i < 0 ? i : all.findIndex((o) => o.code === r[i]?.code)))
+        setHasMore(all.length === SEARCH_PAGE_SIZE)
       } catch {
         /* aborted or failed — ignore */
       }
@@ -143,7 +150,7 @@ export default function OffenceSearch({
         {label}
       </label>
       <p id={`${id}-hint`} className="mh-hint">
-        For example, <span className="mh-mono">TH68001</span>, or start typing
+        For example, TH68001, or start typing
         “theft”.
       </p>
 
@@ -190,7 +197,7 @@ export default function OffenceSearch({
                 onMouseMove={onMoved(() => setActiveIndex(i))}
               >
                 <span className="mh-suggestion__top">
-                  <span className="mh-mono mh-suggestion__code">{r.code}</span>
+                  <span className="mh-suggestion__code">{r.code}</span>
                   {r.hasGuideline && (
                     <span className="mh-sugg-tag">Guideline</span>
                   )}

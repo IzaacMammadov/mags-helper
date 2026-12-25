@@ -5,9 +5,8 @@ import { longestOf, type TermItem } from '../caseSentence'
  * its own after the rest. */
 type Drop = number | 'own'
 
-/** How the custodial terms are served, set by dragging — the same instrument the
- * suspended sentence order's own terms are arranged with, for the sentences this
- * court is passing.
+/** How custodial terms are served, set by dragging: those of the sentences this court is
+ * passing, and those a suspended sentence order was made with.
  *
  * Terms in the same box are served at the same time, and the boxes follow one
  * another from left to right. Dragging a term into another's box makes the two
@@ -20,15 +19,18 @@ type Drop = number | 'own'
 export default function TermArrangement({
   runs,
   unsaid,
+  held = 'Charges',
   onMove,
   total,
 }: {
   runs: TermItem[][]
   /** It has not been said how the new terms are served, so the first box only holds them. */
   unsaid: boolean
+  /** What that box then holds. */
+  held?: string
   onMove: (key: string, to: Drop) => void
-  /** What the terms come to, said under the boxes. */
-  total: React.ReactNode
+  /** What the terms come to, said under the boxes. Left out where it is said elsewhere. */
+  total?: React.ReactNode
 }) {
   const [drag, setDrag] = useState<{ key: string; dx: number; dy: number; over: Drop | null } | null>(null)
   const origin = useRef({ x: 0, y: 0 })
@@ -95,7 +97,7 @@ export default function TermArrangement({
               data-drop={i}
             >
               <span className="mh-run__caption">
-                {unsaid && i === 0 ? 'Charges' : run.length > 1 ? 'At the same time (concurrent)' : i === 0 ? 'First' : 'Afterwards (consecutive)'}
+                {unsaid && i === 0 ? held : run.length > 1 ? 'At the same time (concurrent)' : i === 0 ? 'First' : 'Afterwards (consecutive)'}
               </span>
               {run.map((item) => {
                 const dragging = drag?.key === item.key
@@ -110,7 +112,7 @@ export default function TermArrangement({
                     style={dragging ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
                     role="button"
                     tabIndex={0}
-                    aria-label={`${item.label}, ${item.title}, ${item.text}. Drag, or use the left and right arrow keys, to change when it is served.`}
+                    aria-label={`${item.label && `${item.label}, `}${item.title}, ${item.text}. Drag, or use the left and right arrow keys, to change when it is served.`}
                     onPointerDown={(e) => begin(e, item.key)}
                     onPointerMove={move}
                     onPointerUp={end}
@@ -121,7 +123,12 @@ export default function TermArrangement({
                       ⠿
                     </span>
                     <span className="mh-run__offence">
-                      <strong>{item.label}</strong> — {item.title}
+                      {item.label && (
+                        <>
+                          <strong>{item.label}</strong> —{' '}
+                        </>
+                      )}
+                      {item.title}
                     </span>
                     <span className="mh-run__term">{item.text}</span>
                   </div>
@@ -149,7 +156,7 @@ export default function TermArrangement({
         </div>
       </div>
 
-      {!unsaid && (
+      {!unsaid && total && (
         <p className="mh-run__total" aria-live="polite">
           {total}
         </p>

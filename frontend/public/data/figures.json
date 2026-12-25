@@ -1,0 +1,63 @@
+{
+ "fineLevels": {
+  "1": 200,
+  "2": 500,
+  "3": 1000,
+  "4": 2500
+ },
+ "bands": {
+  "A": {
+   "start": 50,
+   "min": 25,
+   "max": 75
+  },
+  "B": {
+   "start": 100,
+   "min": 75,
+   "max": 125
+  },
+  "C": {
+   "start": 150,
+   "min": 125,
+   "max": 175
+  },
+  "D": {
+   "start": 250,
+   "min": 200,
+   "max": 300
+  },
+  "E": {
+   "start": 400,
+   "min": 300,
+   "max": 500
+  },
+  "F": {
+   "start": 600,
+   "min": 500,
+   "max": 700
+  }
+ },
+ "incomes": {
+  "low": 120,
+  "unknown": 440
+ },
+ "surcharge": {
+  "conditionalDischarge": 26,
+  "community": 114,
+  "custodyShort": 154,
+  "custodyLong": 187,
+  "finePercent": 40,
+  "fineMost": 2000
+ },
+ "limitMonths": {
+  "summary": 6,
+  "eitherWay": 12
+ },
+ "aggregateMonths": 12,
+ "leastDays": {
+  "adult": 5,
+  "youngAdult": 21,
+  "suspended": 14
+ },
+ "breachFine": 2500
+}

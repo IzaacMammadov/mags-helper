@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Moon, Sun } from './Icons'
 
 export type Theme = 'light' | 'dark'
 
@@ -38,7 +39,7 @@ export default function ThemeToggle() {
       title={`Switch to ${other} mode`}
     >
       <span className="mh-theme__icon" aria-hidden="true">
-        {other === 'dark' ? '☾' : '☀'}
+        {other === 'dark' ? <Moon /> : <Sun />}
       </span>
       <span>{other === 'dark' ? 'Dark' : 'Light'}</span>
     </button>

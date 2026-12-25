@@ -190,6 +190,8 @@ export function Money({
   value,
   onChange,
   presets = [],
+  onPreset = onChange,
+  preset = value,
   labelledBy,
 }: {
   id: string
@@ -197,6 +199,10 @@ export function Money({
   onChange: (value: number | null) => void
   /** Common amounts, offered as chips beside the box. */
   presets?: { value: number; label: string }[]
+  /** What pressing one does, where it settles more than the amount. */
+  onPreset?: (value: number) => void
+  /** The one that is lit, where it is not simply the amount. */
+  preset?: number | null
   labelledBy: string
 }) {
   return (
@@ -224,8 +230,8 @@ export function Money({
             <button
               type="button"
               key={p.value}
-              className={'mh-chip' + (value === p.value ? ' mh-chip--on' : '')}
-              onClick={() => onChange(p.value)}
+              className={'mh-chip' + (preset === p.value ? ' mh-chip--on' : '')}
+              onClick={() => onPreset(p.value)}
             >
               {p.label}
             </button>

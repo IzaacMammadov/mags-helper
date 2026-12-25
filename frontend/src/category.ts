@@ -5,6 +5,9 @@ export interface Category {
   label: string
 }
 
+/** What a category of harm raised for the impact on the victim is kept under, its label being the one it is raised to. */
+export const IMPACT = 'Victim impact'
+
 const lower = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1)
 
 /** "Breath (μg) 60 – 89 / Blood (mg) 138–206" as "breath (μg) 60–89 or blood (mg) 138–206". */
@@ -33,14 +36,19 @@ export function categoryWords(categories: Category[]): string | null {
   let overall: string | null = null
   let basis: string | null = null
   const said = { culpability: false, harm: false }
+  // Indecent images are placed by what they show and by what was done with them.
+  const images = categories.find(({ label }) => /^category [a-c]$/i.test(label.trim()))
+  const done = categories.find(({ label }) => /^(possession|distribution|production)$/i.test(label.trim()))
+  if (images && done) return `placed the offence in ${lower(images.label)}, as one of ${lower(done.label)}`
+  const raised = categories.find(({ title }) => title === IMPACT)
   for (const { title, label } of categories) {
+    if (title === IMPACT) continue
     const role = /^(leading|significant|lesser) role$/i.exec(label.trim())
     const level = levelWords(label)
     if (/weapon/i.test(title)) assessed.push(`the weapon as ${lower(label)}`)
     else if (role) assessed.push(`your role as ${role[1].toLowerCase()}`)
-    else if (/^(possession|distribution|production)$/i.test(label.trim())) assessed.push(`the offence as one of ${lower(label)}`)
     else if (/harm/i.test(title) && !/culpab/i.test(title)) {
-      if (level) harm.push(`the harm as ${level}`)
+      if (level) harm.push(`the harm as ${level}${raised ? `, increased to ${lower(raised.label)} because of the high impact on the victim` : ''}`)
       said.harm ||= level !== null
     } else if (/culpab/i.test(`${title} ${label}`)) {
       // A table can go on to ask for what the groups above it have settled.

@@ -2,7 +2,8 @@ import PriorMatterSection from './PriorMatterSection'
 import SuspendedSentenceCard from './SuspendedSentenceCard'
 import SuspendedSentenceDetails from './SuspendedSentenceDetails'
 import { SavedScope } from '../saved'
-import { ssoImpossible, type SsoCourt, type SsoEntry, type SsoTerm } from '../sso'
+import { orderImpossible, type CrownFooting } from '../orders'
+import { type SsoCourt, type SsoEntry, type SsoTerm } from '../sso'
 import type { Offence } from '../types'
 
 /** Records the suspended sentence order whose operational period the charges fall
@@ -24,9 +25,12 @@ export default function SuspendedSentence({
   onActive,
   onAdd,
   onRemove,
+  onOffence,
   onCourt,
   onTerm,
   onMove,
+  onServed,
+  footing,
   collapseSignal = 0,
 }: {
   /** The offences the order was imposed for, as entered so far. */
@@ -38,11 +42,17 @@ export default function SuspendedSentence({
   onActive: (value: boolean) => void
   onAdd: (offence: Offence) => void
   onRemove: (id: number) => void
+  /** Which guideline applies to one of them has been said, or has changed. */
+  onOffence?: (id: number, offence: Offence) => void
   /** The order's court, which is every offence's. */
   onCourt: (court: SsoCourt) => void
   onTerm: (id: number, term: SsoTerm) => void
   /** Puts one offence's sentence in a run that is there, or in one of its own. */
   onMove: (id: number, to: number | 'own') => void
+  /** Puts them all in one run, or each in its own. */
+  onServed: (served: 'concurrent' | 'consecutive') => void
+  /** What the case says of a committal, where the Crown Court made the order. */
+  footing: CrownFooting
   /** Bumped when the bench moves past this section. */
   collapseSignal?: number
 }) {
@@ -51,7 +61,7 @@ export default function SuspendedSentence({
     <PriorMatterSection
       idPrefix="sso"
       title="Conviction during Suspended Sentence Order"
-      question="Has the defendant been sentenced previously to a Suspended Sentence Order, and were any of the above offences committed during the operational period of that Suspended Sentence Order?"
+      question="Has the Defendant been sentenced previously to a Suspended Sentence Order, and were any of the above offences committed during the operational period of that Suspended Sentence Order?"
       /* No heading over the search: its own label says what is being added, and a
          heading would only say it twice. */
       searchLabel={
@@ -66,13 +76,16 @@ export default function SuspendedSentence({
          order's own details close the section. Not asked while an offence is there that
          the order cannot have been made for. */
       after={
-        holdsOne && convicted && !entries.some(ssoImpossible) && (
-          <SavedScope name="sso-details">
+        holdsOne && convicted && !entries.some((e) => orderImpossible('sso', e.offence)) && (
+          // By the order, so that nothing of one is kept for the next.
+          <SavedScope name={`sso-details-${entries[0].id}`}>
             <SuspendedSentenceDetails
               entries={entries}
               onCourt={onCourt}
               onTerm={onTerm}
               onMove={onMove}
+              onServed={onServed}
+              footing={footing}
               collapseSignal={collapseSignal}
             />
           </SavedScope>
@@ -86,6 +99,7 @@ export default function SuspendedSentence({
               key={entry.id}
               entry={entry}
               onRemove={() => onRemove(entry.id)}
+              onOffence={(offence) => onOffence?.(entry.id, offence)}
               collapseSignal={collapseSignal}
             />
           ))}

@@ -1,6 +1,6 @@
 import Law from './components/Law'
 import type { ResultAction } from './components/ResultBox'
-import { orderKept, type CommittalAdvice, type CommittalName, type LeftMatter } from './committal'
+import { orderKept, type CommittalAdvice, type CommittalName } from './committal'
 import { S_20_2, S_20_4 } from './orders'
 import { LAW } from './sentencingLaw'
 
@@ -52,7 +52,7 @@ export function send({ key, label, title }: CommittalName): ResultAction {
 /** One of this court's own orders that is not committed, and why it need not be:
  * the Crown Court can deal with it under a power of its own. Named first, as every
  * other instruction here is, so the bullets still read down as one list. */
-export function leave(matter: LeftMatter): ResultAction {
+export function leave(matter: CommittalName): ResultAction {
   return {
     key: matter.key,
     action: (
@@ -66,7 +66,7 @@ export function leave(matter: LeftMatter): ResultAction {
 
 /** Something that cannot go up with the rest: it takes no separate penalty, so that nothing is
  * left to be sentenced here once the case has gone. */
-export function noPenalty({ key, label, title, co }: CommittalName): ResultAction {
+export function noPenalty({ key, label, title, co, also }: CommittalName): ResultAction {
   const order = orderKept(key)
   return {
     key,
@@ -80,6 +80,7 @@ export function noPenalty({ key, label, title, co }: CommittalName): ResultActio
             : revoke the order, under <Law href={LAW.sch10para23.href}>{LAW.sch10para23.text}</Law>
           </>
         )}
+        {also}
         .
       </>
     ),

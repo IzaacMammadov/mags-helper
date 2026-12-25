@@ -1,7 +1,7 @@
-import { ORDER_COURTS, type OrderCourt } from './orders'
+import { madeByCrown, ORDER_COURTS, type OrderCourt } from './orders'
 import type { Offence } from './types'
 
-/** Which court ordered the conditional discharge that has been breached. */
+/** Which court imposed the conditional discharge that has been breached. */
 export type CdCourt = OrderCourt
 
 export const CD_COURTS = ORDER_COURTS
@@ -19,7 +19,7 @@ export interface CdEntry {
   /** The offence the conditional discharge was imposed for — looked up the same
    * way the charges are, because it is an offence like any other. */
   offence: Offence
-  /** The court that ordered it: null until the user says. */
+  /** The court that imposed it: null until the user says. */
   court: CdCourt | null
 }
 
@@ -34,6 +34,13 @@ export const canResentence = (entry: CdEntry): boolean => entry.court === 'magis
  * it belongs to. */
 export const asSaved = (entries: CdEntry[]): CdEntry[] =>
   entries.map((e) => ({ ...e, discharge: e.discharge ?? e.id }))
+
+/** The entries with what the offences settle of each discharge: made by the Crown Court where any of its own
+ * is triable only on indictment. */
+export const cdsAsMade = (entries: CdEntry[]): CdEntry[] =>
+  entries.map((e) =>
+    madeByCrown(entries.filter((o) => o.discharge === e.discharge).map((o) => o.offence)) ? { ...e, court: 'crown' } : e,
+  )
 
 /** One conditional discharge, with the offences it was imposed for. */
 export interface Discharge {
@@ -62,6 +69,6 @@ export function breachFields(entry: CdEntry): [string, string][] {
     ['Conditional discharge for', entry.offence.title],
   ]
   const court = CD_COURTS.find((c) => c.value === entry.court)
-  if (court) fields.push(['Ordered in', court.label])
+  if (court) fields.push(['Imposed by', court.label])
   return fields
 }

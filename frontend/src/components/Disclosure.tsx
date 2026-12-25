@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Chevron } from './Icons'
 
 /** A panel of standing reference above the charges, folded away until it is wanted.
  * Closed to begin with: it is there to be consulted, not to be read past. */
@@ -20,7 +21,7 @@ export default function Disclosure({
         onClick={() => setOpen((o) => !o)}
       >
         <span className={'mh-ga__chev' + (open ? ' mh-ga__chev--open' : '')} aria-hidden="true">
-          ›
+          <Chevron />
         </span>
         {title}
       </button>

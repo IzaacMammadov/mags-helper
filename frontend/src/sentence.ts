@@ -33,6 +33,9 @@ export const BANDS: Record<Band, { start: number; min: number; max: number; step
   F: { start: 600, min: 500, max: 700, step: 20 },
 }
 
+/** A share of income in words, as it stands beside a band. */
+export const bandShare = (percent: number): string => `${percent}% of relevant weekly income`
+
 export type CoLevel = 'low' | 'medium' | 'high'
 export const CO_LEVELS: CoLevel[] = ['low', 'medium', 'high']
 export const CO_LEVEL_LABEL: Record<CoLevel, string> = {
@@ -60,10 +63,16 @@ export type Pick =
 
 /** As far as custody's line on the ladder runs: the longest term which a third off for a guilty
  * plea brings within the 12 months a Magistrates' Court can pass. */
-export const LINE_MONTHS = 18
+export let LINE_MONTHS = 18
 
 /** The stand-in for anything longer. */
-export const PAST_LINE: Term = { value: LINE_MONTHS + 1, unit: 'months' }
+export let PAST_LINE: Term = { value: LINE_MONTHS + 1, unit: 'months' }
+
+/** The line for the most custody there can be for one offence. */
+export function takeLine(limitMonths: number): void {
+  LINE_MONTHS = limitMonths * 1.5
+  PAST_LINE = { value: LINE_MONTHS + 1, unit: 'months' }
+}
 
 /** Custody for longer than the line: beyond a Magistrates' Court whatever the credit for a
  * guilty plea, so how much longer is never asked. */
@@ -80,6 +89,8 @@ export interface Point {
   level?: CoLevel
   /** A discharge only, where the guideline says which. */
   kind?: DischargeKind
+  /** A fine only: its share of relevant weekly income, where that is not simply what the band starts at. */
+  percent?: number
   /** Custody only: the term in days. */
   days?: number
 }
@@ -140,7 +151,8 @@ export function parsePoint(text: string, custodyImplied = false): Point | null {
     return { disposal: 'community', level }
   }
   const band = /band\s*([a-f])\b/.exec(t)
-  if (band) return { disposal: 'fine', band: band[1].toUpperCase() as Band }
+  const share = /(\d+)% of relevant weekly income/.exec(t)
+  if (band) return { disposal: 'fine', band: band[1].toUpperCase() as Band, ...(share && { percent: Number(share[1]) }) }
   if (/\bfine\b/.test(t)) return { disposal: 'fine' }
   if (/discharge/.test(t)) {
     const kind = /absolute/.test(t) ? 'absolute' : /conditional/.test(t) ? 'conditional' : undefined
@@ -225,7 +237,8 @@ function formatCustody(length: Length): string {
 const STATED = {
   conditional: /^conditional\s+discharge$/i,
   absolute: /^(absolute\s+)?discharge$/i,
-  fine: /^(fine\s+)?band\s*([a-f])(\s+fine)?$/i,
+  fine: /^(fine\s+)?band\s*([a-f])(\s+fine)?(\s+\(\d+% of relevant weekly income\))?$/i,
+  excise: /^band\s*([a-f])\s+excise penalty$/i,
   community: /^(low|medium|high)\s+level\s+community(\s+order)?$/i,
   custody: /^(\d+\s*(years?|months?|weeks?|days?)\s*[’']?s?[,\s]*(and\s+)?)+((of\s+)?(custody|imprisonment))?$/i,
 }
@@ -246,7 +259,9 @@ function restate(text: string, custodyImplied = false): string | null {
   // "Discharge" on its own is an absolute discharge.
   if (STATED.absolute.test(t)) return 'Absolute Discharge'
   const fine = STATED.fine.exec(t)
-  if (fine) return `Band ${fine[2].toUpperCase()} Fine`
+  if (fine) return `Band ${fine[2].toUpperCase()} Fine${fine[4] ?? ''}`
+  const excise = STATED.excise.exec(t)
+  if (excise) return `Band ${excise[1].toUpperCase()} Excise Penalty`
   const community = STATED.community.exec(t)
   if (community) {
     const level = community[1].toLowerCase()
@@ -365,22 +380,22 @@ export interface Place {
 }
 
 /** The ladder's columns, by the cells each holds. An offence not punishable with imprisonment
- * can take neither custody nor a community order, so its ladder ends at the fines: what cannot
- * be passed is not drawn, and what is left is drawn the full width. */
-export function ladderLayout(imprisonable: boolean): Map<string, Place> {
+ * can take neither custody nor a community order, so its ladder ends at the fines, and the breach of
+ * some orders cannot be given a conditional discharge: what cannot be passed is not drawn, and what
+ * is left is drawn the full width. */
+export function ladderLayout(imprisonable: boolean, conditional = true): Map<string, Place> {
+  const discharges = ['discharge-absolute', ...(conditional ? ['discharge-conditional'] : [])]
   const columns: { keys: string[]; share: number }[] = imprisonable
     ? [
-        ...['discharge-absolute', 'discharge-conditional', 'fine-A', 'fine-B', 'fine-C'].map((key) => ({
-          keys: [key],
-          share: 5,
-        })),
+        ...discharges.map((key) => ({ keys: [key], share: 10 / discharges.length })),
+        ...['fine-A', 'fine-B', 'fine-C'].map((key) => ({ keys: [key], share: 5 })),
         ...LEVEL_WITH.map(({ band, level }) => ({ keys: [`fine-${band}`, `co-${level}`], share: 9 })),
         { keys: ['custody'], share: 48 },
       ]
-    : RUNGS.filter((x) => x.disposal === 'discharge' || x.disposal === 'fine').map((x) => ({
-        keys: [x.key],
-        share: 12.5,
-      }))
+    : [
+        ...discharges.map((key) => ({ keys: [key], share: 25 / discharges.length })),
+        ...BAND_LETTERS.map((band) => ({ keys: [`fine-${band}`], share: 12.5 })),
+      ]
   const places = new Map<string, Place>()
   let from = 0
   for (const { keys, share } of columns) {
@@ -474,7 +489,7 @@ export function pickFor(rung: Rung, scale: Scale, before: Pick | null): Pick {
       const band = rung.band ?? 'A'
       return before?.disposal === 'fine' && before.band === band
         ? before
-        : { disposal: 'fine', band, percent: BANDS[band].start }
+        : { disposal: 'fine', band, percent: (scale.start?.band === band && scale.start.percent) || BANDS[band].start }
     }
     case 'community':
       return { disposal: 'community', level: rung.level ?? 'medium' }
@@ -529,7 +544,7 @@ export function describePick(pick: Pick): string {
         ? 'Absolute Discharge'
         : `Conditional Discharge for ${formatMonths(pick.months)}`
     case 'fine':
-      return `Band ${pick.band} Fine (${pick.percent}% of relevant weekly income)`
+      return `Band ${pick.band} Fine (${bandShare(pick.percent)})`
     case 'community':
       return `${CO_LEVEL_LABEL[pick.level]} Community Order`
     case 'custody':
@@ -681,6 +696,11 @@ export interface MatterSentence {
   /** The sentence after the uplift. */
   uplifted: Pick | null
   plea: Plea | null
+  /** Whether there are exceptional circumstances for less than the minimum sentence for the offence, asked where it
+   * is less. */
+  exceptional?: boolean | null
+  /** Whether the Defendant has been convicted of the offence before, asked where only then is it imprisonable. */
+  again?: boolean | null
 }
 
 export const NO_SENTENCE: MatterSentence = {

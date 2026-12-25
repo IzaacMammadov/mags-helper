@@ -5,21 +5,27 @@ import NumberSlider from './NumberSlider'
 import Section, { Field, Options, Text } from './Section'
 import BandShare from './BandShare'
 import Notice from './Notice'
+import Upcoming from './Upcoming'
 import type { MatterResult, OrderAnswers } from '../caseSentence'
 import type { Hours } from '../hours'
 import { IMPOSITION, IMPOSITION_REQUIREMENTS } from '../guidance'
 import type { SliderBand, SliderMark } from './MarkedSlider'
 import {
   CURFEW_BY_LEVEL,
+  daysOf,
   EXCLUSION_BY_LEVEL,
   FINE_BY_LEVEL,
   fieldsAsked,
+  fits,
+  mostOf,
+  onlyOne,
   REQUIREMENTS,
   requirementTarget,
   UNPAID_WORK_BY_LEVEL,
   type RequirementDef,
   type RequirementId,
   type RequirementState,
+  type Span,
 } from '../requirements'
 import { BANDS, CO_LEVEL_LABEL, CO_LEVELS, formatMonths, type CoLevel } from '../sentence'
 import { CO_MAX_MONTHS, LAW } from '../sentencingLaw'
@@ -62,23 +68,28 @@ function Tick({ on, onToggle, children }: { on: boolean; onToggle: () => void; c
 
 /** One requirement: a tick that opens to what the Act limits it to and what the
  * order has to say about it. */
-function Requirement({
+export function Requirement({
   def,
   state,
   onChange,
   level,
-  months,
+  span,
+  within,
 }: {
   def: RequirementDef
   state: RequirementState
   onChange: (state: RequirementState) => void
   /** The level of the order, which is what the guideline's example ranges go by. */
   level: CoLevel | null
-  /** The length of the order, which caps anything set in months. */
-  months: number | null
+  /** The order it is part of, which nothing but unpaid work can go on after. */
+  span: Span
+  /** What its fields' ids begin with, where another order's requirements can be on the page too. */
+  within?: string
 }) {
   const set = (key: string, value: string | number | Hours[]) =>
     onChange({ ...state, values: { ...state.values, [key]: value } })
+  const limited = def.limit && !(def.communityLimit && span.kind === 'suspended')
+  const asked = fieldsAsked(def, state).filter((field) => !onlyOne(field, state.values, span))
 
   return (
     <div className={'mh-cond' + (state.on ? ' mh-cond--on' : '')}>
@@ -90,17 +101,37 @@ function Requirement({
         <span className="mh-req__gist"> — {def.gist}</span>
       </Tick>
       {/* One with nothing to be set or said of it is only a tick. */}
-      {state.on && (def.limit || def.fields.length > 0) && (
+      {state.on && (limited || asked.length > 0) && (
         <div className="mh-cond__body">
-          {def.limit && (
+          {limited && (
             <p className="mh-hint mh-cond__note">
               {def.limit}, as per <Law href={def.cite.href}>{def.cite.text}</Law>.
             </p>
           )}
 
-          {fieldsAsked(def, state).map((field) => {
-            const fieldId = requirementTarget(def.id, field.key)
+          {asked.map((field) => {
+            const fieldId = requirementTarget(def.id, field.key, within)
             const value = state.values[field.key]
+            const days = field.kind === 'date' ? daysOf(field, state.values, span) : null
+            if (field.kind === 'tick') {
+              return (
+                <Tick key={field.key} on={value === 'yes'} onToggle={() => set(field.key, value === 'yes' ? '' : 'yes')}>
+                  {field.label}
+                </Tick>
+              )
+            }
+            if (field.kind === 'choice') {
+              return (
+                <Options
+                  key={field.key}
+                  id={fieldId}
+                  label={field.label}
+                  options={field.options}
+                  value={typeof value === 'string' ? value : null}
+                  onChange={(next) => set(field.key, next)}
+                />
+              )
+            }
             return (
               <div className="mh-cond__field" key={field.key}>
                 <span className="mh-cond__fieldlabel" id={fieldId}>
@@ -112,7 +143,7 @@ function Requirement({
                     value={typeof value === 'number' ? value : null}
                     onChange={(n) => set(field.key, n)}
                     min={field.min}
-                    max={field.key === 'months' && months ? Math.max(field.min, Math.min(field.max, months)) : field.max}
+                    max={def.id === 'curfew' && level ? field.max : mostOf(field, span)}
                     step={field.step}
                     unit={field.unit}
                     format={(n) => `${n} ${n === 1 ? field.one : field.unit}`}
@@ -131,6 +162,21 @@ function Requirement({
                     labelledBy={fieldId}
                   />
                 )}
+                {field.kind === 'date' && days && (
+                  <div className="mh-when">
+                    <Upcoming
+                      type="date"
+                      className="mh-input mh-input--compact mh-when__input"
+                      from={days.from}
+                      // One after the end of the order is kept, and listed as having to be shortened.
+                      {...(field.to ? { to: days.to } : { max: days.to })}
+                      // One within the requirement's own period is picked again where that is made shorter.
+                      value={typeof value === 'string' && (!field.to || fits(field, state.values, span)) ? value : ''}
+                      onChange={(day) => set(field.key, day)}
+                      aria-labelledby={fieldId}
+                    />
+                  </div>
+                )}
                 {field.kind === 'hours' && (
                   <HoursField
                     labelId={fieldId}
@@ -148,22 +194,6 @@ function Requirement({
                     ))}
                     <span>{ONLY_ONE}</span>
                   </p>
-                )}
-                {field.kind === 'choice' && (
-                  <div className="mh-yn mh-yn--wrap" role="radiogroup" aria-labelledby={fieldId}>
-                    {field.options.map((o) => (
-                      <button
-                        type="button"
-                        key={o.value}
-                        role="radio"
-                        aria-checked={value === o.value}
-                        className={'mh-yn__btn' + (value === o.value ? ' mh-yn__btn--on' : '')}
-                        onClick={() => set(field.key, o.value)}
-                      >
-                        {o.label}
-                      </button>
-                    ))}
-                  </div>
                 )}
               </div>
             )
@@ -186,8 +216,10 @@ export default function OrderSection({
   onChange,
   level,
   fined,
+  fineGone,
   offences,
-  supervisionMonths,
+  only,
+  span,
 }: {
   kind: 'community' | 'suspended'
   value: OrderAnswers
@@ -196,17 +228,20 @@ export default function OrderSection({
   level: CoLevel | null
   /** Another of the offences is fined, which stands in for a punitive requirement. */
   fined: boolean
+  /** There is a fine, with it or for another offence, of which nothing is left for a Defendant of limited means. */
+  fineGone: boolean
   /** What the community order is made for. */
   offences: MatterResult[]
-  /** A suspended sentence order's supervision period, which its requirements run
+  /** The only requirements it can have, where its guideline allows no others. */
+  only: RequirementId[] | null
+  /** The length of the order, or a suspended sentence order's supervision period, which its requirements run
    * within. */
-  supervisionMonths: number | null
+  span: Span
 }) {
   const community = kind === 'community'
   const made = REQUIREMENTS.filter((def) => value.requirements[def.id]?.on)
   const punitive = made.some((def) => def.punitive)
   const both = value.requirements.alcoholTreatment?.on && value.requirements.alcoholAbstinence?.on
-  const tagged = made.some((def) => def.id === 'curfew' || def.id === 'exclusion')
 
   return (
     <Section
@@ -290,19 +325,19 @@ export default function OrderSection({
       <div className="mh-conds">
         <h3 className="mh-conds__group" id="order-requirements">Requirements</h3>
 
-        {REQUIREMENTS.map((def) => (
+        {REQUIREMENTS.filter((def) => !only || only.includes(def.id)).map((def) => (
           <Requirement
             key={def.id}
             def={def}
             state={value.requirements[def.id] ?? NOT_SET}
             onChange={(state) => onChange({ requirements: { ...value.requirements, [def.id]: state } })}
             level={community ? level : null}
-            months={community ? value.months : supervisionMonths}
+            span={span}
           />
         ))}
 
         {both && (
-          <div className="mh-notice mh-cd__stop" role="alert">
+          <div className="mh-notice mh-cd__stop" role="alert" id="order-alcohol">
             <p className="mh-notice__title">
               <span aria-hidden="true">⚠</span>
               <span>
@@ -311,13 +346,6 @@ export default function OrderSection({
               </span>
             </p>
           </div>
-        )}
-
-        {tagged && (
-          <p className="mh-hint mh-sec__after">
-            A curfew or exclusion requirement must be electronically monitored unless that is
-            prevented or inappropriate.
-          </p>
         )}
 
         {/* s.208(10): the punitive element, or what stands in for it. */}
@@ -331,7 +359,7 @@ export default function OrderSection({
               Under <Law href={LAW.s208_10.href}>{LAW.s208_10.text}</Law>, the order “must include at
               least one community order requirement imposed for the purpose of punishment”, unless you also impose a fine or there are exceptional circumstances which would make
               both unjust.
-              {(fined || value.fine) && <> A fine is being imposed, so the order may stand as it is.</>}
+              {(fined || value.fine) && !fineGone && <> A fine is being imposed, so the order may stand as it is.</>}
             </p>
             {!fined && (
               <Options
@@ -354,7 +382,7 @@ export default function OrderSection({
                 onChange={(finePercent) => onChange({ finePercent })}
               />
             )}
-            {!fined && (
+            {(!fined || fineGone) && (
               <Tick
                 on={value.noPunishment}
                 onToggle={() => onChange({ noPunishment: !value.noPunishment, fine: null, finePercent: null })}

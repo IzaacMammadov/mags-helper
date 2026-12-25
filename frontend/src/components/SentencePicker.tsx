@@ -1,9 +1,9 @@
 import BandShare from './BandShare'
-import LadderCustody, { figures, lineEnd } from './LadderCustody'
+import LadderCustody, { figures, lineEnd, longestTerm } from './LadderCustody'
 import { within } from './MarkedSlider'
 import NumberSlider from './NumberSlider'
 import TermSlider from './TermSlider'
-import { termDays } from '../sso'
+import { TERM_UNITS, termDays } from '../sso'
 import {
   CAP_SHARE,
   DISPOSAL_LABEL,
@@ -49,6 +49,7 @@ export default function SentencePicker({
   onChange,
   custody,
   imprisonable,
+  conditional = true,
   committing,
   rangeLabel = 'Range',
 }: {
@@ -61,6 +62,8 @@ export default function SentencePicker({
   /** Whether the offence can be punished with imprisonment — without which neither
    * custody nor a community order is available. */
   imprisonable: boolean
+  /** Whether it can be given a conditional discharge. */
+  conditional?: boolean
   /** The sentence only shows what the case is committed under, so all that matters of one short
    * of custody is which it is. */
   committing: boolean
@@ -68,9 +71,16 @@ export default function SentencePicker({
   rangeLabel?: string
 }) {
   const on = value ? rungOf(value) : null
-  const start = startingPick(scale)
+  const layout = ladderLayout(imprisonable, conditional)
+  // What is not on this ladder is nowhere to start from.
+  const guided = startingPick(scale)
+  const starts = guided && layout.has(rungOf(guided).key) ? guided : null
+  // No longer than the offence can carry here, though the guideline is for the Crown Court too.
+  const start =
+    starts?.disposal === 'custody' && !custody.scale.capped && (starts.over || termDays(starts.term) > custody.scale.days + 0.5)
+      ? { ...starts, over: undefined, term: longestTerm(custody.scale, starts.term.unit) }
+      : starts
 
-  const layout = ladderLayout(imprisonable)
   // From the first of these cells to the last, as one stretch.
   const over = (keys: string[]): Place => {
     const first = layout.get(keys[0])!
@@ -140,7 +150,7 @@ export default function SentencePicker({
         <div className="mh-ladder__groups" aria-hidden="true">
           {(
             [
-              ['discharge', over(['discharge-absolute', 'discharge-conditional'])],
+              ['discharge', over(['discharge-absolute', ...(conditional ? ['discharge-conditional'] : [])])],
               // Named again over the bands which stand with the community orders.
               ...(imprisonable
                 ? [
@@ -307,6 +317,7 @@ export default function SentencePicker({
           id={`${id}-percent`}
           band={value.band}
           percent={value.percent}
+          start={scale.start?.band === value.band ? scale.start.percent : undefined}
           onChange={(percent) => onChange({ ...value, percent })}
         />
       )}
@@ -322,6 +333,7 @@ export default function SentencePicker({
             onChange={(term) => onChange({ disposal: 'custody', term })}
             minDays={custody.minDays}
             maxDays={custody.scale.days}
+            units={TERM_UNITS.map((u) => u.value).filter((unit) => termDays({ value: 1, unit }) <= custody.scale.days + 0.5)}
             // Dragged on the ladder; this is for the exact figure, and what it is stated in.
             slider={false}
           />

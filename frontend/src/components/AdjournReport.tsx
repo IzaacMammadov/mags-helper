@@ -15,8 +15,9 @@ export const ADJOURN_REPORT_TODAY = 'psr-today'
 function whyNow({ shownBy, orders }: ReportShortcut): string {
   const least = shownBy?.least === 'custody' ? 'custody' : 'a Community Order'
   return [
-    shownBy &&
-      `The sentence for ${shownBy.label} (${shownBy.range}), at the very minimum of its sentencing range, is ${least}.`,
+    shownBy?.minimum
+      ? `The sentence for ${shownBy.label} must be at least 6 months’ custody unless there are exceptional circumstances.`
+      : shownBy && `The sentence for ${shownBy.label} (${shownBy.range}), at the very minimum of its sentencing range, is ${least}.`,
     orders.length > 0 && `You will ${shownBy ? 'also ' : ''}be resentencing ${listed(orders)}.`,
   ]
     .filter(Boolean)
@@ -34,6 +35,7 @@ export default function AdjournReport({
   shortcut = null,
   value,
   onChange,
+  askToday = true,
   today,
   onToday,
   children,
@@ -42,6 +44,8 @@ export default function AdjournReport({
   shortcut?: ReportShortcut | null
   value: boolean | null
   onChange: (value: boolean) => void
+  /** Not where sentencing is adjourned to another day in any case. */
+  askToday?: boolean
   /** Whether the report can be prepared today, asked once it is to be had. */
   today: boolean | null
   onToday: (value: boolean) => void
@@ -68,7 +72,7 @@ export default function AdjournReport({
         value={value}
         onChange={onChange}
       />
-      {value === true && (
+      {value === true && askToday && (
         <YesNo
           id={ADJOURN_REPORT_TODAY}
           label="Can the report be prepared today?"

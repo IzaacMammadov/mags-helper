@@ -32,6 +32,8 @@ export const GENERAL_GUIDELINE = `${COUNCIL}/guidelines/general-guideline-overar
 export const MENTAL_DISORDERS = `${COUNCIL}/guidelines/sentencing-offenders-with-mental-disorders-developmental-disorders-or-neurological-impairments/`
 export const DOMESTIC_ABUSE = `${COUNCIL}/guidelines/domestic-abuse-overarching-principles/`
 
+export const DRIVING_DISQUALIFICATION = `${COUNCIL}/guidelines/driving-disqualification/`
+
 export const BREACH_CO = `${COUNCIL}/guidelines/breach-of-a-community-order/`
 
 // Supplementary information.
@@ -39,7 +41,6 @@ export const FINES_APPROACH = 'https://sentencingcouncil.org.uk/supplementary-in
 export const ANCILLARY_ORDERS = `${COUNCIL}/supplementary-information/ancillary-orders/`
 export const COMPENSATION = `${COUNCIL}/supplementary-information/compensation/`
 export const OTHER_FINANCIAL_ORDERS = `${COUNCIL}/supplementary-information/other-financial-orders/`
-export const DISQUALIFICATION = `${COUNCIL}/supplementary-information/road-traffic-offences-disqualification/`
 export const HATE_CRIME = `${COUNCIL}/supplementary-information/hate-crime/`
 
 // The Council's own tools, whose workings the tool follows.

@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react'
+import { Adds, Info } from './Icons'
 
 /** Things to choose, any number of them: the factors found, the requirements imposed, the
  * orders made, the risks on bail. Each is a box of its own, side by side with the others
@@ -83,7 +84,7 @@ export default function TickList({
                 aria-label={`About: ${typeof item.label === 'string' ? item.label : item.key}`}
                 onClick={() => setOpen(shown ? null : item.key)}
               >
-                i
+                <Info />
               </button>
             </div>
             {shown && <div className="mh-tickinfo__panel">{item.info}</div>}
@@ -92,7 +93,7 @@ export default function TickList({
       })}
       {add && (
         <button type="button" className="mh-tick mh-tick--bar" onClick={add.onAdd}>
-          <span className="mh-tick__label">{add.label}</span>
+          <Adds>{add.label}</Adds>
         </button>
       )}
       {none && tick(none, ' mh-tick--bar mh-tick--none')}

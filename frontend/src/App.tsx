@@ -3,6 +3,8 @@ import AboutTab from './tabs/AboutTab'
 import SentencingTab from './tabs/SentencingTab'
 import Brand from './components/Brand'
 import { CopyrightLine } from './components/Copyright'
+import Guard from './components/Guard'
+import { Plus } from './components/Icons'
 import MissingMarks from './components/MissingMarks'
 import ThemeToggle from './components/ThemeToggle'
 import { flushSync } from 'react-dom'
@@ -207,7 +209,7 @@ function App() {
                 ))}
               </ul>
               <button type="button" className="mh-case mh-case--new" aria-label="New case" title="New case" onClick={begin}>
-                +
+                <Plus />
               </button>
               {shown.length > 1 && (
                 <button
@@ -241,9 +243,11 @@ function App() {
           {/* Keyed by the case, so switching starts the page again from what that
               case has saved rather than carrying anything across. */}
           <MissingMarks>
-            <CaseProvider key={`${slot}-${fresh}`} slot={slot} onInUse={markInUse}>
-              <SentencingTab />
-            </CaseProvider>
+            <Guard key={`${slot}-${fresh}`}>
+              <CaseProvider slot={slot} onInUse={markInUse}>
+                <SentencingTab />
+              </CaseProvider>
+            </Guard>
           </MissingMarks>
         </main>
         <CopyrightLine />

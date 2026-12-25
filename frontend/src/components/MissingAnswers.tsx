@@ -1,4 +1,4 @@
-import { useAllMissing } from './MissingMarks'
+import { goTo, useAllMissing } from './MissingMarks'
 import ResultBox from './ResultBox'
 import type { Missing } from '../missing'
 
@@ -40,7 +40,7 @@ function Waiting({ id, tag, items }: { id: string; tag?: string; items: Missing[
           <>
             {/* Named first and the instruction after it, as a result's bullets are —
                 and the name is the link, so it reads as where to go. */}
-            <a href={`#${m.target}`}>
+            <a href={`#${m.target}`} onClick={(e) => goTo(m) && e.preventDefault()}>
               <strong>{m.label}</strong>
             </a>
             {m.title && <> ({m.title})</>} — {m.todo}

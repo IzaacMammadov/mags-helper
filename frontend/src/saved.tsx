@@ -11,6 +11,10 @@ import {
 } from 'react'
 
 import type { Conditions } from './bailConditions'
+import { PREVIOUS, type MoneyAnswers } from './caseSentence'
+import { readPeriods, type Requirements } from './requirements'
+import type { MatterSentence } from './sentence'
+import type { Offence } from './types'
 
 const ACTIVE_KEY = 'mh-case-active'
 const slotKey = (slot: number) => `mh-case-${slot}`
@@ -38,6 +42,12 @@ interface Saved {
   data: Record<string, unknown>
 }
 
+/** A factor without the mark of a footnote, which for three of them stands in brackets instead. */
+const unmarked = (factor: string): string =>
+  factor
+    .replace(/^(Genuine emergency established|Spiked drinks|Very short distance driven) \*$/, '$1 (even where not amounting to special reasons)')
+    .replace(/\s*\*+$/, '')
+
 function load(slot: number): Saved {
   try {
     const raw = localStorage.getItem(slotKey(slot))
@@ -63,6 +73,38 @@ function load(slot: number): Saved {
           }
           delete saved.data['co.entry']
         }
+        // Saved when what was picked of a guideline was kept by its place in it, and not which guideline that was: it
+        // is the one the offence had then, for the offence can have another by now.
+        for (const key of Object.keys(saved.data)) {
+          const [, card, kind, id] = /^((charge|sso|co|cd)-(\d+)\/)assessment\.selections$/.exec(key) ?? []
+          if (!card || `${card}assessment.guideline` in saved.data) continue
+          const entries = saved.data[kind === 'charge' ? 'charges' : `${kind}.entries`]
+          const of = Array.isArray(entries) ? (entries as { id: number; offence?: Offence }[]).find((e) => e.id === Number(id)) : undefined
+          saved.data[`${card}assessment.guideline`] = of?.offence?.guidelineUrl ?? ''
+        }
+        // Saved when a guideline's factors still had the marks of its footnotes on them: each is known by its words.
+        const matters = saved.data['sentence.matters'] as Record<string, Partial<MatterSentence>> | undefined
+        for (const matter of Object.values(matters ?? {})) {
+          for (const side of ['aggravating', 'mitigating'] as const) {
+            if (matter[side]) matter[side] = matter[side].map(unmarked)
+          }
+        }
+        // Saved when the maximum fine, and any earlier conviction that raises it, were asked again for each charge of the
+        // same offence. The first of those answered stands for them all.
+        const money = saved.data['sentence.money'] as Partial<MoneyAnswers> | undefined
+        for (const [key, list] of [['charge', 'charges'], ['co', 'co.entries'], ['cd', 'cd.entries']]) {
+          const entries = saved.data[list]
+          for (const { id, offence } of Array.isArray(entries) ? (entries as { id: number; offence?: Offence }[]) : []) {
+            const matter = `${key}-${id}`
+            const most = money?.most?.[matter]
+            if (most && offence) money!.most![offence.code] ??= most
+            const before = money?.vehicle?.[matter]
+            if (before !== undefined && key === 'charge' && offence?.limits?.ask === 'previous') money!.vehicle![PREVIOUS] ??= before
+            if (money?.most) delete money.most[matter]
+          }
+        }
+        // Saved when the Defendant could be detained in default of payment: how the total is collected is asked again.
+        if ((money?.payment as string) === 'detention') delete money!.payment
         // Saved when conditions of bail were a yes or a no: a yes named no risk, so the
         // question is put again.
         const bail = saved.data['bail.answers'] as Record<string, string> | undefined
@@ -76,6 +118,9 @@ function load(slot: number): Saved {
           )
           delete custody.exemptions
         }
+        // Saved when how long a requirement lasts, and until when, was typed in words.
+        const order = saved.data['sentence.order'] as { requirements?: Requirements } | undefined
+        if (order?.requirements) readPeriods(order.requirements)
         // Saved when a hostel was a requirement of its own: it is now an address to live at.
         const items = (saved.data['bail.conditions'] as Conditions | undefined)?.items
         if (items?.hostel) {

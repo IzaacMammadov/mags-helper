@@ -6,11 +6,15 @@ import './index.css'
 
 import App from './App.tsx'
 import { loadAll } from './offences'
+import { withTables } from './tables'
 
 loadAll()
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+const root = createRoot(document.getElementById('root')!)
+void withTables(() =>
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 )

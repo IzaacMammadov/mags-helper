@@ -3,6 +3,7 @@
 // (checked 17 December 2026) rather than recalled — several changed in 2026, and the
 // dates they changed on are part of the law, so they are recorded here beside them.
 
+import type { Figures } from './figures'
 import { SA_2020 } from './orders'
 
 const LEGISLATION = 'https://www.legislation.gov.uk'
@@ -24,8 +25,13 @@ const code = (section: string, text: string, anchor = ''): Cite => ({
 export const LAW = {
   // Committal for sentence.
   s14: code('14', 'Section 14', '#section-14-1'),
-  s15: code('15', 'Section 15'),
+  s15: code('15', 'Section 15', '#section-15-2'),
   s18: code('18', 'Section 18', '#section-18-1'),
+  /** The offences of which an earlier conviction opens an extended sentence. */
+  sch14: {
+    text: 'Schedule 14 of the Sentencing Act 2020',
+    href: `${SA_2020}/schedule/14`,
+  },
   /** What makes an offence related to one sent for trial. */
   cda51E: {
     text: 'Section 51E of the Crime and Disorder Act 1998',
@@ -50,6 +56,16 @@ export const LAW = {
   s66: code('66', 'Section 66', '#section-66-1'),
   s67: code('67', 'Section 67', '#section-67-2'),
   s68A: code('68A', 'Section 68A'),
+  s73: code('73', 'Section 73', '#section-73-3'),
+  // Minimum sentences.
+  s312: code('312', 'Section 312', '#section-312-2A'),
+  s313_4: code('313', 'Section 313(4)', '#section-313-4'),
+  s314_4: code('314', 'Section 314(4)', '#section-314-4'),
+  s315: code('315', 'Section 315', '#section-315-2A'),
+  firearms6: {
+    text: 'Schedule 6 to the Firearms Act 1968',
+    href: `${LEGISLATION}/ukpga/1968/27/schedule/6`,
+  },
   // Discharge.
   s79: code('79', 'Section 79', '#section-79-3'),
   s80: code('80', 'Section 80', '#section-80-5'),
@@ -112,6 +128,10 @@ export const LAW = {
     text: 'Paragraph 7A of Schedule 5 of the Courts Act 2003',
     href: 'https://www.legislation.gov.uk/ukpga/2003/39/schedule/5#schedule-5-paragraph-7A',
   },
+  ca8: {
+    text: 'Paragraph 8 of Schedule 5 of the Courts Act 2003',
+    href: 'https://www.legislation.gov.uk/ukpga/2003/39/schedule/5#schedule-5-paragraph-8',
+  },
   ca9: {
     text: 'Paragraph 9 of Schedule 5 of the Courts Act 2003',
     href: 'https://www.legislation.gov.uk/ukpga/2003/39/schedule/5#schedule-5-paragraph-9',
@@ -123,6 +143,11 @@ export const LAW = {
   mca132: {
     text: 'Section 132 of the Magistrates’ Courts Act 1980',
     href: `${MCA_1980}/section/132`,
+  },
+  /** Not in force: it is to raise the most a summary offence can carry to 51 weeks. */
+  cja281: {
+    text: 'Section 281(5) of the Criminal Justice Act 2003',
+    href: 'https://www.legislation.gov.uk/ukpga/2003/44/section/281#section-281-5',
   },
   mca133: {
     text: 'Section 133 of the Magistrates’ Courts Act 1980',
@@ -139,6 +164,7 @@ export const LAW = {
     text: 'Section 35A of the Road Traffic Offenders Act 1988',
     href: `${RTOA_1988}/section/35A#section-35A-4-h`,
   },
+  rtoa35B: { text: 'Section 35B of the Road Traffic Offenders Act 1988', href: `${RTOA_1988}/section/35B` },
   rtoa36: { text: 'Section 36 of the Road Traffic Offenders Act 1988', href: `${RTOA_1988}/section/36` },
   rtoa44: { text: 'Section 44 of the Road Traffic Offenders Act 1988', href: `${RTOA_1988}/section/44` },
     // What "mental disorder" means. Read off the in-force text on 21 December 2026:
@@ -220,7 +246,7 @@ export const MIN_CUSTODY_DAYS = { adult: 5, youngAdult: 21 }
 
 /** The shortest term of imprisonment that can be suspended (s.277(2)). There is none for detention in a young
  * offender institution (s.264), which cannot be so short in the first place. */
-export const MIN_SUSPENDED_DAYS = 14
+export let MIN_SUSPENDED_DAYS = 14
 
 /** The presumption that a short sentence is suspended — s.277A (21 and over) and
  * s.264A (18 to 20): for a term of not more than 12 months, where the offender was
@@ -238,7 +264,17 @@ export const CO_MAX_MONTHS = 36
 export const CD_MAX_MONTHS = 36
 
 /** The fine in place of activating a suspended sentence — Sch 16 para 13(1)(c). */
-export const SSO_BREACH_FINE_MAX = 2500
+export let SSO_BREACH_FINE_MAX = 2500
+
+/** Takes the figures as they are now, in place of those above. The rest of them need a person to read the
+ * Act, and are watched (backend/law.json). */
+export function takeLimits({ limitMonths, aggregateMonths, leastDays, breachFine }: Figures): void {
+  Object.assign(LIMIT_MONTHS, limitMonths)
+  AGGREGATE_MONTHS.eitherWay = aggregateMonths
+  Object.assign(MIN_CUSTODY_DAYS, { adult: leastDays.adult, youngAdult: leastDays.youngAdult })
+  MIN_SUSPENDED_DAYS = leastDays.suspended
+  SSO_BREACH_FINE_MAX = breachFine
+}
 
 export function monthsToDays(months: number): number {
   return months * DAYS_PER_MONTH

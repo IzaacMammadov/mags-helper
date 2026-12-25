@@ -42,6 +42,13 @@ export function within(at: string, name: string): string {
   return `max(${half}, min(100% - ${half}, ${at}))`
 }
 
+/** Where the name of the band goes, on the line under the track: beneath its own middle, but clear of what the scale
+ * says at either end. */
+function beneath(at: string, name: string, [first, last]: [string, string]): string {
+  const clear = (end: string) => `${((name.length / 2 + end.length) * 0.56 + 0.6).toFixed(2)}em`
+  return `max(${clear(first)}, min(100% - ${clear(last)}, ${at}))`
+}
+
 /** A slider with the guideline drawn on it: the range shaded along the track, the
  * starting point and any limit marked, each named. The bench drags to the sentence
  * and sees at once where it sits against all three.
@@ -92,6 +99,7 @@ export default function MarkedSlider({
   // Only what falls on the scale is drawn; a starting point beyond this court's
   // powers is said in words by whatever uses the slider.
   const shown = marks.filter((m) => m.at >= min && m.at <= max)
+  const stretches = bands.filter((b) => b.from < max)
   const from = band ? share(Math.max(band.from, min), min, max) : 0
   const to = band ? share(Math.min(band.to, max), min, max) : 0
   const bandShown = band && band.to >= min && band.from <= max
@@ -113,7 +121,7 @@ export default function MarkedSlider({
             {m.label}
           </span>
         ))}
-        {bands.map((b) => (
+        {stretches.map((b) => (
           <span key={b.label} className={'mh-ms__name mh-ms__name--start mh-ms__name--band' + (b.raised ? ' mh-ms__name--over' : '')} style={b.raised ? { left: stretch(b).left } : stretch(b)}>
             {b.label}
           </span>
@@ -121,7 +129,7 @@ export default function MarkedSlider({
       </div>
 
       <div className="mh-ms__track">
-        {bands.map((b) => (
+        {stretches.map((b) => (
           <span key={b.label} className="mh-ms__band" style={stretch(b)} aria-hidden="true" />
         ))}
         {bandShown && (
@@ -161,9 +169,10 @@ export default function MarkedSlider({
             if (held !== null) setHeld(at)
             set(at)
           }}
-          // Pressed where it rests unset, which moves nothing but is an answer.
+          // Pressed where it rests unset, or at the end of a scale made shorter than what was set, which moves nothing
+          // but is an answer.
           onClick={(e) => {
-            if (unset) set(Number(e.currentTarget.value))
+            if (unset || (value !== null && value > max)) set(Number(e.currentTarget.value))
           }}
           aria-labelledby={labelledBy}
           aria-valuetext={valueText}
@@ -172,7 +181,11 @@ export default function MarkedSlider({
 
       <p className="mh-term__scale" aria-hidden="true">
         <span>{ends[0]}</span>
-        {bandShown && band && <span className="mh-ms__bandname">{band.label}</span>}
+        {bandShown && band && (
+          <span className="mh-ms__bandname mh-ms__bandname--own" style={{ left: beneath(place((from + to) / 2), band.label, ends) }}>
+            {band.label}
+          </span>
+        )}
         {bandsNote && <span className="mh-ms__bandname">{bandsNote}</span>}
         <span>{ends[1]}</span>
       </p>

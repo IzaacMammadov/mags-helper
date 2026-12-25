@@ -5,6 +5,7 @@ import PriorMatterSection from './PriorMatterSection'
 import ResentenceNotice from './ResentenceNotice'
 import { SavedScope } from '../saved'
 import { canRevoke, type CoCourt, type CoEntry } from '../community'
+import { orderImpossible, type CrownFooting } from '../orders'
 import type { OutcomeFields } from '../seriousness'
 import type { Offence } from '../types'
 
@@ -20,8 +21,10 @@ export default function CommunityOrder({
   onActive,
   onAdd,
   onRemove,
+  onOffence,
   onCourt,
   onOutcome,
+  footing,
   collapseSignal = 0,
 }: {
   /** The offences the order was imposed for, as entered so far. */
@@ -33,18 +36,24 @@ export default function CommunityOrder({
   onActive: (value: boolean) => void
   onAdd: (offence: Offence) => void
   onRemove: (id: number) => void
+  /** Which guideline applies to one of them has been said, or has changed. */
+  onOffence?: (id: number, offence: Offence) => void
   onCourt: (court: CoCourt) => void
   /** Reports a re-sentenced offence's outcome, as a charge reports its own. */
   onOutcome?: (id: number, fields: OutcomeFields | null, pending: boolean, categories: Category[]) => void
+  /** What the case says of a committal, where the Crown Court made the order. */
+  footing: CrownFooting
   /** Bumped when the bench moves past this section. */
   collapseSignal?: number
 }) {
   const holdsOne = entries.length > 0
+  // Nothing is asked of the order while an offence is there that it cannot have been made for.
+  const possible = !entries.some((e) => orderImpossible('co', e.offence))
   return (
     <PriorMatterSection
       idPrefix="co"
       title="Conviction during Community Order"
-      question="Has the defendant been sentenced previously to a Community Order, and is that Community Order currently in force?"
+      question="Has the Defendant been sentenced previously to a Community Order, and is that Community Order currently in force?"
       searchLabel={
         holdsOne
           ? 'Add another offence the Community Order was imposed for'
@@ -54,14 +63,20 @@ export default function CommunityOrder({
       onActive={onActive}
       onAdd={onAdd}
       after={
-        holdsOne && convicted && (
-          <SavedScope name="co-details">
-            <CommunityOrderDetails entries={entries} onCourt={onCourt} collapseSignal={collapseSignal} />
+        holdsOne && convicted && possible && (
+          // By the order, so that nothing of one is kept for the next.
+          <SavedScope name={`co-details-${entries[0].id}`}>
+            <CommunityOrderDetails
+              entries={entries}
+              onCourt={onCourt}
+              footing={footing}
+              collapseSignal={collapseSignal}
+            />
           </SavedScope>
         )
       }
     >
-      {holdsOne && convicted && canRevoke(entries[0]) && (
+      {holdsOne && convicted && possible && canRevoke(entries[0]) && (
         <ResentenceNotice order="Community Order" offences={entries.map((e) => e.offence)} />
       )}
       {holdsOne && (
@@ -70,8 +85,9 @@ export default function CommunityOrder({
             <CommunityOrderCard
               key={entry.id}
               entry={entry}
-              convicted={convicted}
+              convicted={convicted && possible}
               onRemove={() => onRemove(entry.id)}
+              onOffence={(offence) => onOffence?.(entry.id, offence)}
               onOutcome={(fields, pending, categories) => onOutcome?.(entry.id, fields, pending, categories)}
               collapseSignal={collapseSignal}
             />

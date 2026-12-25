@@ -10,8 +10,6 @@ import type { Offence } from '../types'
  * and whether a suspended sentence order was in force. */
 export interface AtStake {
   duringSso: boolean
-  /** Or a community order was. */
-  duringSupervision: boolean
   matters: { key: string; label: string; fields: OutcomeFields }[]
   /** The indictable-only charges, by the name each goes by: "Charge 1". */
   indictableOnly: string[]
@@ -81,13 +79,7 @@ function pastPresumption({ matters, indictableOnly }: AtStake): string | null {
 
 /** In place of the presumption, where the sentence is likely to be past it: likely, and so still the
  * question's to settle. */
-function Likely({
-  reason,
-  duringSupervision,
-}: {
-  reason: string
-  duringSupervision: boolean
-}) {
+function Likely({ reason }: { reason: string }) {
   return (
     <div className="mh-notice" role="status">
       <p className="mh-notice__title">
@@ -96,30 +88,8 @@ function Likely({
       </p>
       <p>
         {reason} Under <Cited cite={LAW.s277A} /> (
-        <Cited cite={LAW.s264A} /> for a Defendant under 21), the presumption to suspend{' '}
-        {duringSupervision
-          ? 'does not extend to an offence committed while the Defendant was subject to a community order'
-          : `applies only to custodial sentences of ${PRESUMPTION.months} months or less`}
-        .
-      </p>
-    </div>
-  )
-}
-
-/** In place of the presumption, where a community order was in force and so takes the case out of it. */
-function NoPresumption() {
-  return (
-    <div className="mh-notice" role="status">
-      <p className="mh-notice__title">
-        <span aria-hidden="true">⚠</span>
-        <span>
-          The presumption to suspend custodial sentences of {PRESUMPTION.months} months or less does
-          not apply.
-        </span>
-      </p>
-      <p>
-        Under <Cited cite={LAW.s277A} /> (<Cited cite={LAW.s264A} /> for a Defendant under 21), it does
-        not extend to an offence committed while the Defendant was subject to a community order.
+        <Cited cite={LAW.s264A} /> for a Defendant under 21), the presumption to suspend applies only to custodial
+        sentences of {PRESUMPTION.months} months or less.
       </p>
     </div>
   )
@@ -148,13 +118,7 @@ export default function Prospect({ stake }: { stake: AtStake }) {
   const past = pastPresumption(stake)
   return (
     <>
-      {past ? (
-        <Likely reason={past} duringSupervision={stake.duringSupervision} />
-      ) : stake.duringSupervision ? (
-        <NoPresumption />
-      ) : (
-        <Presumption />
-      )}
+      {past ? <Likely reason={past} /> : <Presumption />}
       <Facing matters={stake.matters} />
     </>
   )
@@ -172,8 +136,7 @@ function Facing({ matters }: { matters: AtStake['matters'] }) {
               <div className="mh-outcome">
                 {m.fields.map(([key, value]) => (
                   <div className="mh-outcome__item" key={key}>
-                    <span className="mh-outcome__key">{key}</span>
-                    <strong>{value}</strong>
+                    <span className="mh-outcome__key">{key}</span> <strong>{value}</strong>
                   </div>
                 ))}
               </div>

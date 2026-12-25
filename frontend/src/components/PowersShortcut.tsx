@@ -1,6 +1,8 @@
 import { listed } from '../committal'
 import { ALLOCATION } from '../guidance'
 import type { Shortcut } from '../powersShortcut'
+import { LINE_MONTHS } from '../sentence'
+import { AGGREGATE_MONTHS } from '../sentencingLaw'
 import Law from './Law'
 import Section, { YesNo } from './Section'
 
@@ -13,6 +15,7 @@ export default function PowersShortcut({
   laws,
   taken,
   onTake,
+  children,
 }: {
   shortcut: Shortcut
   /** The charges the powers question is about. */
@@ -21,8 +24,11 @@ export default function PowersShortcut({
   laws: { text: string; href: string }[]
   taken: boolean
   onTake: (taken: boolean) => void
+  /** What else has to be known of a charge committed so. */
+  children?: React.ReactNode
 }) {
   const { powers, shownBy } = shortcut
+  const most = AGGREGATE_MONTHS.eitherWay === 12 ? '1 year’s' : `${AGGREGATE_MONTHS.eitherWay} months’`
   const ranges = listed(shownBy.map((s) => `${s.label} (${s.range})`))
   return (
     <Section
@@ -35,10 +41,10 @@ export default function PowersShortcut({
           <span aria-hidden="true">✓</span>
           <span>
             {powers === 'insufficient'
-              ? `The sentence for ${ranges}, at the very minimum of its sentencing range, exceeds 18 months’ custody.`
+              ? `The sentence for ${ranges}, at the very minimum of its sentencing range, exceeds ${LINE_MONTHS} months’ custody.`
               : shownBy.length === 1
-                ? `The sentence for ${ranges}, at the very maximum of its sentencing range, does not exceed 1 year’s custody.`
-                : `The sentences for ${ranges}, at the very maximum of their sentencing ranges, do not exceed 1 year’s custody in total.`}
+                ? `The sentence for ${ranges}, at the very maximum of its sentencing range, does not exceed ${most} custody.`
+                : `The sentences for ${ranges}, at the very maximum of their sentencing ranges, do not exceed ${most} custody in total.`}
           </span>
         </p>
       </div>
@@ -60,6 +66,7 @@ export default function PowersShortcut({
         value={taken}
         onChange={onTake}
       />
+      {children}
     </Section>
   )
 }

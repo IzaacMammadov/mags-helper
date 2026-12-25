@@ -8,7 +8,7 @@ __pycache__/
 backend/guidelines_read.json
 
 # What postcodes.bin is packed from, which holds all that is in it
-backend/postcodes/
+backend/postcodes
 
 # Kept on this computer only: copies of other websites, old versions, notes
 /saved_pages/
@@ -16,3 +16,11 @@ backend/postcodes/
 /server.py
 /static/
 /todo.txt
+
+# What the nightly jobs hold between one night and the next, and what each says it did
+backend/law_now.json
+backend/law_told.json
+backend/pages/
+backend/reports/
+backend/email_seen.json
+backend/figures_waiting.json

@@ -4,16 +4,18 @@ import Law from './Law'
 import Notice from './Notice'
 import NumberSlider from './NumberSlider'
 import OffenceHead from './OffenceHead'
+import { Requirement } from './OrderSection'
 import OutcomeBox from './OutcomeBox'
-import { Field, Money, Options, Text, YesNo } from './Section'
+import { Field, Money, Options, YesNo } from './Section'
 import SectionToggle from './SectionToggle'
 import TermSlider from './TermSlider'
-import { ssoAction, ssoAmendments, type PriorAnswers, type SsoGap } from '../caseSentence'
+import { ssoAction, type PriorAnswers, type SsoGap } from '../caseSentence'
 import { pounds } from '../fines'
 import { custodyTitle, formatMonths } from '../sentence'
 import { LAW, SSO_BREACH_FINE_MAX } from '../sentencingLaw'
 import { formatTerm, SSO_BREACH_GUIDELINE, SSO_LABEL, type Length } from '../sso'
-import { breachOptions, turnsOnCompliance, type SsoPenalty } from '../ssoBreach'
+import { breachOptions, turnsOnCompliance, UNJUST, type SsoCompliance, type SsoPenalty } from '../ssoBreach'
+import { onerousDefs, onerousSpan, SSO_WITHIN } from '../ssoRequirements'
 import type { Offence } from '../types'
 
 const PENALTIES: { value: SsoPenalty; label: string }[] = [
@@ -22,17 +24,55 @@ const PENALTIES: { value: SsoPenalty; label: string }[] = [
   { value: 'fine', label: 'Impose a fine' },
 ]
 
-/** One thing to settle, under what can or should be done about it. */
-function Stage({ box, children }: { box: React.ReactNode; children?: React.ReactNode }) {
+/** One thing to settle, under what can or should be done about it where that needs saying. */
+function Stage({ box, children }: { box?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="mh-stage">
-      <Notice>{box}</Notice>
+      {box && <Notice>{box}</Notice>}
       {children}
     </div>
   )
 }
 
+/** Any number of a few answers, pressed on and off. */
+function Chips<T extends string>({
+  id,
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  id: string
+  label: string
+  options: { value: T; label: string }[]
+  value: T[]
+  onChange: (value: T[]) => void
+}) {
+  return (
+    <Field id={id} label={label}>
+      <div className="mh-chips" role="group" aria-labelledby={id}>
+        {options.map((o) => {
+          const on = value.includes(o.value)
+          return (
+            <button
+              type="button"
+              key={o.value}
+              role="checkbox"
+              aria-checked={on}
+              className={'mh-chip' + (on ? ' mh-chip--on' : '')}
+              onClick={() => onChange(options.map((x) => x.value).filter((v) => value.includes(v) !== (v === o.value)))}
+            >
+              {o.label}
+            </button>
+          )
+        })}
+      </div>
+    </Field>
+  )
+}
+
 const GUIDELINES = <Guide href={SSO_BREACH_GUIDELINE}>sentencing guidelines</Guide>
+const IN_FULL = <>Under the {GUIDELINES}, the suspended sentence should be activated in full.</>
 
 /** What is done about the suspended sentence order the offences were committed during, set out as the
  * sentence for each offence is and among them. It is one order, and so one card, however many offences
@@ -42,6 +82,7 @@ export default function SsoSentenceCard({
   term,
   value,
   onChange,
+  charges,
   several,
   clash,
   gap,
@@ -52,7 +93,9 @@ export default function SsoSentenceCard({
   term: { text: string } & Length
   value: PriorAnswers
   onChange: (patch: Partial<PriorAnswers>) => void
-  /** There is more than one new offence. */
+  /** The charges to say which of were committed during the order, where it matters. */
+  charges: { value: string; label: string }[] | null
+  /** More than one of the new offences was committed during it. */
   several: boolean
   /** Why how serious they are said to be cannot stand beside their own sentences, where it cannot. */
   clash: string | null
@@ -60,17 +103,31 @@ export default function SsoSentenceCard({
   gap: SsoGap | null
 }) {
   const [open, setOpen] = useState(true)
-  const action = ssoAction(value)
+  // Nothing follows from an answer that cannot stand, nor is anything asked before it is said of which charges.
+  const which = charges === null || value.ssoDuring.some((key) => charges.some((c) => c.value === key))
+  const stands = which && !clash
+  const action = stands ? ssoAction(value) : null
   const amending = action === 'amend' || action === 'extend'
+  const custodial = stands && (value.ssoBreach === 'graver' || value.ssoBreach === 'notGraver')
+  const unjust = custodial && value.ssoUnjust === true
+  const complying = custodial && value.ssoUnjust === false && turnsOnCompliance(value.ssoBreach)
+  const requirements = (
+    <YesNo
+      id="sent-sso-requirements"
+      label="Does the order impose community requirements?"
+      value={value.ssoRequirements}
+      onChange={(ssoRequirements) => onChange({ ssoRequirements })}
+    />
+  )
 
   const summary: [string, string][] =
-    ssoAction(value, term) === 'full'
+    action !== null && ssoAction(value, term) === 'full'
       ? [['Sentence', custodyTitle(term.text)]]
       : action === 'reduced' && value.ssoReducedTerm
         ? [['Original term', custodyTitle(term.text)], ['Sentence', custodyTitle(formatTerm(value.ssoReducedTerm))]]
-        : action === 'fine' && value.ssoFine !== null
+        : action === 'fine' && value.ssoFine
           ? [['Sentence', `${pounds(value.ssoFine)} Fine`]]
-          : ssoAmendments(value).length > 0
+          : amending && gap === null
             ? [['Sentence', 'Order Amended']]
             : []
 
@@ -95,18 +152,58 @@ export default function SsoSentenceCard({
                 </>
               }
             >
-              <Options
-                id="sent-sso-breach"
-                label={`How serious ${several ? 'are the new offences' : 'is the new offence'} compared with the original ${offences.length > 1 ? 'offences' : 'offence'}?`}
-                options={breachOptions(several)}
-                under
-                value={value.ssoBreach}
-                onChange={(ssoBreach) => onChange({ ssoBreach })}
-              />
+              {charges && (
+                <Chips
+                  id="sent-sso-during"
+                  label="Which charges were committed during the Suspended Sentence Order?"
+                  options={charges}
+                  value={value.ssoDuring}
+                  onChange={(ssoDuring) => onChange({ ssoDuring })}
+                />
+              )}
+              {which && (
+                <Options
+                  id="sent-sso-breach"
+                  label={`How serious ${several ? 'are the new offences' : 'is the new offence'} compared with the original ${offences.length > 1 ? 'offences' : 'offence'}?`}
+                  options={breachOptions(several)}
+                  under
+                  value={value.ssoBreach}
+                  onChange={(ssoBreach) => onChange({ ssoBreach })}
+                />
+              )}
               {clash && <Notice>{clash}</Notice>}
             </Stage>
 
-            {turnsOnCompliance(value.ssoBreach) && (
+            {custodial && (
+              <Stage box={value.ssoBreach === 'graver' && IN_FULL}>
+                <YesNo
+                  id="sent-sso-unjust"
+                  label="Are there new and exceptional circumstances which would make it unjust to activate the suspended sentence?"
+                  value={value.ssoUnjust}
+                  onChange={(ssoUnjust) => onChange({ ssoUnjust })}
+                />
+                {unjust && (
+                  <Chips
+                    id="sent-sso-unjust-why"
+                    label="What are they?"
+                    options={UNJUST}
+                    value={value.ssoUnjustWhy}
+                    onChange={(ssoUnjustWhy) => onChange({ ssoUnjustWhy })}
+                  />
+                )}
+                {unjust && value.ssoUnjustWhy.length > 0 && (
+                  <Options
+                    id="sent-sso-action"
+                    label="How is the suspended sentence dealt with?"
+                    options={PENALTIES.filter((p) => p.value !== 'reduced')}
+                    value={value.ssoPenalty}
+                    onChange={(ssoPenalty) => onChange({ ssoPenalty })}
+                  />
+                )}
+              </Stage>
+            )}
+
+            {complying && (
               <Stage
                 box={
                   <>
@@ -121,14 +218,22 @@ export default function SsoSentenceCard({
                   options={[
                     { value: 'low', label: 'None or low' },
                     { value: 'high', label: 'Medium or high' },
+                    // Without any there is nothing to have complied with.
+                    { value: 'none', label: 'No community requirements' },
                   ]}
-                  value={value.ssoCompliance}
-                  onChange={(ssoCompliance) => onChange({ ssoCompliance })}
+                  value={value.ssoRequirements === false ? 'none' : value.ssoCompliance}
+                  onChange={(level) =>
+                    onChange(
+                      level === 'none'
+                        ? { ssoRequirements: false, ssoCompliance: null }
+                        : { ssoRequirements: true, ssoCompliance: level as SsoCompliance },
+                    )
+                  }
                 />
               </Stage>
             )}
 
-            {value.ssoBreach === 'noCustody' && (
+            {stands && value.ssoBreach === 'noCustody' && (
               <Stage
                 box={
                   <>
@@ -147,18 +252,18 @@ export default function SsoSentenceCard({
               </Stage>
             )}
 
-            {/* However the answers come to it, there is nothing further to ask. */}
-            {action === 'full' && (
-              <Stage box={<>Under the {GUIDELINES}, the suspended sentence should be activated in full.</>} />
-            )}
+            {/* However the answers come to it, there is nothing further to ask. It is said above of a graver one. */}
+            {action === 'full' && value.ssoBreach !== 'graver' && <Stage box={IN_FULL} />}
 
             {action === 'reduced' && (
               <Stage
                 box={
-                  <>
-                    Under the {GUIDELINES}, the term should be reduced for any unpaid work or curfew requirements
-                    completed.
-                  </>
+                  value.ssoRequirements !== false && (
+                    <>
+                      Under the {GUIDELINES}, the term should be reduced for any unpaid work or curfew requirements
+                      completed.
+                    </>
+                  )
                 }
               >
                 <Field id="sent-sso-term" label="What lesser term is substituted?">
@@ -207,12 +312,7 @@ export default function SsoSentenceCard({
                   </>
                 }
               >
-                <YesNo
-                  id="sent-sso-requirements"
-                  label="Does the order impose community requirements?"
-                  value={value.ssoRequirements}
-                  onChange={(ssoRequirements) => onChange({ ssoRequirements })}
-                />
+                {requirements}
               </Stage>
             )}
 
@@ -226,18 +326,20 @@ export default function SsoSentenceCard({
               >
                 {value.ssoRequirements === true && (
                   <>
-                    <Field
-                      id="sent-sso-onerous"
-                      label="What more onerous requirements are imposed, if any?"
-                      hint="Any that could have been included when the order was made."
-                    >
-                      <Text
-                        id="sent-sso-onerous-box"
-                        value={value.ssoOnerous}
-                        onChange={(ssoOnerous) => onChange({ ssoOnerous })}
-                        placeholder="e.g. 40 additional hours of unpaid work"
-                        labelledBy="sent-sso-onerous"
-                      />
+                    <Field id="sent-sso-onerous" label="What more onerous requirements are imposed, if any?">
+                      <div role="group" aria-labelledby="sent-sso-onerous">
+                        {onerousDefs(value.ssoMore).map((def) => (
+                          <Requirement
+                            key={def.id}
+                            def={def}
+                            state={value.ssoMore[def.id] ?? { on: false, values: {} }}
+                            onChange={(state) => onChange({ ssoMore: { ...value.ssoMore, [def.id]: state } })}
+                            level={null}
+                            span={onerousSpan()}
+                            within={SSO_WITHIN}
+                          />
+                        ))}
+                      </div>
                     </Field>
                     <Field
                       id="sent-sso-supervision"

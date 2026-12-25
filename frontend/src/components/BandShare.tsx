@@ -7,11 +7,14 @@ export default function BandShare({
   id,
   band,
   percent,
+  start = BANDS[band].start,
   onChange,
 }: {
   id: string
   band: Band
   percent: number
+  /** The guideline's starting point, where that is not where the band starts. It can fall between two bands. */
+  start?: number
   onChange: (percent: number) => void
 }) {
   return (
@@ -23,12 +26,12 @@ export default function BandShare({
         id={id}
         value={percent}
         onChange={onChange}
-        min={BANDS[band].min}
-        max={BANDS[band].max}
+        min={Math.min(BANDS[band].min, start)}
+        max={Math.max(BANDS[band].max, start)}
         step={BANDS[band].step}
         unit="% of relevant weekly income"
         format={(n) => `${n}%`}
-        marks={[{ at: BANDS[band].start, label: `Band ${band} starting point`, tone: 'start' }]}
+        marks={[{ at: start, label: start === BANDS[band].start ? `Band ${band} starting point` : 'Starting point', tone: 'start' }]}
       />
     </div>
   )

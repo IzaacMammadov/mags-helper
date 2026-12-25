@@ -1,7 +1,13 @@
 import { canResentence, dischargesOf, type CdEntry } from './breaches'
 import { couldGoWith, destination, type ChargeEntry } from './committal'
+import { unsaidOf, unsaidTarget } from './analogous'
+import { askedHere, type AskedOn } from './saidOnce'
+import { RECORD_QUESTIONS } from './minimum'
+import { goesByOverload } from './overload'
 import { canRevoke, CO_LABEL, type CoEntry } from './community'
-import { ssoImpossible, ssoImpossibleTarget, ssoTermAsked, SSO_LABEL, type SsoEntry } from './sso'
+import { impossibleTarget, orderImpossible, type OrderKind } from './orders'
+import { ssoArranged, ssoTermAsked, SSO_LABEL, SSO_SERVED, type SsoEntry } from './sso'
+import type { Offence } from './types'
 
 /** One answer the tool is still waiting on before it can say anything about the
  * case as a whole. */
@@ -58,30 +64,86 @@ export function cdTarget(id: number): string {
 /** The DOM id of the question whether a charge is related to one sent for trial. */
 export const relatedTarget = (id: number): string => `charge-${id}-related`
 
+/** Of a question about the record. */
+export const recordTarget = (id: number, question: string): string => `charge-${id}-record-${question}`
+
 /** And of whether the Defendant has already pleaded guilty to it. */
 export const pleadedTarget = (id: number): string => `charge-${id}-pleaded`
 
-/** A charge is answered when its guideline has nothing left to choose — which
- * includes a charge with no guideline at all, since that asks nothing. */
+/** What is still wanted to categorise an offence. */
+const categorisationTodo = (offence: Offence): string =>
+  goesByOverload(offence) ? 'say by what percentage the weight was exceeded.' : 'complete the Sentencing Categorisation.'
+
+/** What is only the breach of an order is no offence, and cannot be sentenced as a charge: the order it
+ * breached is what is dealt with. */
+export const notAnOffence = (offence: Offence): boolean => offence.classification?.kind === 'breach'
+
+/** The offences entered behind an order which it cannot have been made for, each to be taken out. Nothing more
+ * is asked of the order until they are. */
+function impossibleOnes(kind: OrderKind, entries: { id: number; offence: Offence }[], label: (id: number) => string): Missing[] {
+  return entries
+    .filter((e) => orderImpossible(kind, e.offence) !== null)
+    .map((e) => ({
+      key: `${kind}-impossible-${e.id}`,
+      label: label(e.id),
+      title: e.offence.title,
+      todo: 'remove the offence.',
+      target: impossibleTarget(kind, e.id),
+      error: true,
+    }))
+}
+
+/** What the card of an offence to be sentenced here is waiting for, where it is: the next question about one which has
+ * no guideline of its own, or something to pick in its guideline. */
+function uncategorised(offence: Offence, card: string, pending: boolean | undefined, on: AskedOn): { todo: string; at: string[] }[] {
+  const unsaid = unsaidOf(offence)
+  // Waited on where it is asked, which can be the card of another charge of the same offence.
+  if ((unsaid?.question === 'custody' || unsaid?.question === 'crown') && !askedHere(on, unsaid.question, card, offence)) return []
+  if (unsaid) return [{ todo: unsaid.todo, at: [unsaidTarget(card, unsaid.question), assessmentTarget(card)] }]
+  return pending ? [{ todo: categorisationTodo(offence), at: [assessmentTarget(card)] }] : []
+}
+
+/** A charge is answered when there is nothing left to choose in its guideline, or in what is asked where it has
+ * none. */
 export function chargesMissing(
   entries: ChargeEntry[],
   pending: Record<number, boolean>,
+  on: AskedOn,
 ): Missing[] {
   // Numbered before anything is dropped, so each keeps the name its card carries.
   return entries.flatMap((entry, i): Missing[] => {
     const named = { label: `Charge ${i + 1}`, title: entry.offence.title, target: chargeTarget(entry.id) }
+    if (notAnOffence(entry.offence))
+      return [
+        {
+          ...named,
+          key: `charge-impossible-${entry.id}`,
+          todo: 'remove the offence.',
+          target: impossibleTarget('charge', entry.id),
+          error: true,
+        },
+      ]
     const others = couldGoWith(entry, entries)
+    const { waiting } = entry
     return [
-      // Only of one to be sentenced: nothing turns on it where the charge is sent for trial.
-      ...(pending[entry.id] && destination(entry, entries) === 'sentence'
+      // A second offence with a weapon has a minimum only where it is sentenced.
+      ...(waiting && (entry.offence.limits?.least !== 'second' || destination(entry, entries) === 'sentence')
         ? [
             {
               ...named,
-              key: `charge-${entry.id}`,
-              todo: 'complete the Sentencing Categorisation.',
-              at: [assessmentTarget(chargeTarget(entry.id))],
+              key: `charge-${entry.id}-record`,
+              todo: RECORD_QUESTIONS[waiting].todo,
+              at: [recordTarget(entry.id, waiting)],
             },
           ]
+        : []),
+      // Only of one to be sentenced: nothing turns on it where the charge is sent for trial.
+      ...(destination(entry, entries) === 'sentence'
+        ? uncategorised(entry.offence, chargeTarget(entry.id), pending[entry.id], on).map((todo) => ({
+            ...named,
+            key: `charge-${entry.id}`,
+            ...todo,
+          }))
         : []),
       ...(others.length > 0 && entry.related == null
         ? [
@@ -133,19 +195,8 @@ export function ssoMissing(
       },
     ]
   }
-  // Nothing more is asked of the order until an offence it cannot have been made for is
-  // taken out.
-  const impossible = ssos.filter(ssoImpossible)
-  if (impossible.length > 0) {
-    return impossible.map((sso) => ({
-      key: `sso-impossible-${sso.id}`,
-      label: SSO_LABEL,
-      title: sso.offence.title,
-      todo: 'remove the offence.',
-      target: ssoImpossibleTarget(sso.id),
-      error: true,
-    }))
-  }
+  const impossible = impossibleOnes('sso', ssos, () => SSO_LABEL)
+  if (impossible.length > 0) return impossible
   if (!convicted) return []
   const several = ssos.length > 1
   // The court is the order's, so it is waited on once however many offences there
@@ -164,7 +215,7 @@ export function ssoMissing(
   }
   // Asked from the same predicate the card renders the question on, so a term is
   // never waited on where there is nowhere to give one.
-  return ssos
+  const terms = ssos
     .filter((sso) => ssoTermAsked(sso) && sso.custodialTerm === null)
     .map((sso) => ({
       key: `sso-term-${sso.id}`,
@@ -176,6 +227,16 @@ export function ssoMissing(
       target: 'sso-details',
       at: [`sso-term-${sso.id}`],
     }))
+  if (terms.length > 0 || !ssoTermAsked(ssos[0]) || ssoArranged(ssos)) return terms
+  return [
+    {
+      key: 'sso-served',
+      label: SSO_LABEL,
+      todo: 'say how the suspended sentences are to be served.',
+      target: 'sso-details',
+      at: [SSO_SERVED],
+    },
+  ]
 }
 
 /** The community order: the question answered, and "yes" meaning at least one offence it was
@@ -193,6 +254,7 @@ export function coMissing(
   pending: Record<number, boolean>,
   /** The Defendant has been convicted here, without which nothing is asked of the order itself. */
   convicted: boolean,
+  on: AskedOn,
 ): Missing[] {
   const target = 'co-title'
   const section = 'Conviction during Community Order'
@@ -211,6 +273,8 @@ export function coMissing(
       },
     ]
   }
+  const impossible = impossibleOnes('co', cos, () => CO_LABEL)
+  if (impossible.length > 0) return impossible
   if (!convicted) return []
   if (cos[0].court === null) {
     return [
@@ -223,16 +287,16 @@ export function coMissing(
       },
     ]
   }
-  return cos
-    .filter((co) => canRevoke(co) && pending[co.id])
-    .map((co) => ({
+  return cos.filter(canRevoke).flatMap((co) =>
+    uncategorised(co.offence, coTarget(co.id), pending[co.id], on).map(({ todo, at }) => ({
       key: `co-${co.id}-factors`,
       label: CO_LABEL,
       title: co.offence.title,
-      todo: 'complete the Sentencing Categorisation.',
+      todo,
       target,
-      at: [assessmentTarget(coTarget(co.id)), coTarget(co.id)],
-    }))
+      at: [...at, coTarget(co.id)],
+    })),
+  )
 }
 
 /** The conditional discharges: the question itself answered, and "yes" meaning at least one, with an
@@ -245,6 +309,7 @@ export function cdMissing(
   pending: Record<number, boolean>,
   /** The Defendant has been convicted here, without which nothing is asked of the order itself. */
   convicted: boolean,
+  on: AskedOn,
 ): Missing[] {
   const target = 'cd-title'
   const section = 'Conviction during Conditional Discharge'
@@ -263,9 +328,11 @@ export function cdMissing(
       },
     ]
   }
-  if (!convicted) return []
   const discharges = dischargesOf(cds)
   return discharges.flatMap((d): Missing[] => {
+    const impossible = impossibleOnes('cd', d.entries, () => d.label)
+    if (impossible.length > 0) return impossible
+    if (!convicted) return []
     // The discharge's, so waited on once however many offences it was for.
     const { court } = d.entries[0]
     const ask = (question: string, todo: string): Missing[] => [
@@ -277,16 +344,16 @@ export function cdMissing(
         at: [`cd-${question}-${d.id}`, cdDetailsTarget(d.id)],
       },
     ]
-    if (court === null) return ask('court', 'say which court ordered the Conditional Discharge.')
-    return d.entries
-      .filter((cd) => canResentence(cd) && pending[cd.id])
-      .map((cd) => ({
+    if (court === null) return ask('court', 'say which court imposed the Conditional Discharge.')
+    return d.entries.filter(canResentence).flatMap((cd) =>
+      uncategorised(cd.offence, cdTarget(cd.id), pending[cd.id], on).map(({ todo, at }) => ({
         key: `cd-${cd.id}-factors`,
         label: d.label,
         title: cd.offence.title,
-        todo: 'complete the Sentencing Categorisation.',
+        todo,
         target,
-        at: [assessmentTarget(cdTarget(cd.id)), cdTarget(cd.id)],
-      }))
+        at: [...at, cdTarget(cd.id)],
+      })),
+    )
   })
 }

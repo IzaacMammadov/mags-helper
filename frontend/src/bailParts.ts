@@ -74,15 +74,26 @@ export const TRAVEL_PARTS: PartDef[] = [
     optional: true,
   },
   { key: 'date', label: 'Date to surrender by (optional)', kind: 'date', optional: true },
-  { key: 'time', label: 'Time to surrender by (optional)', kind: 'time', optional: true },
+  { key: 'time', label: 'Time to surrender by (optional)', kind: 'time', optional: true, when: (p) => Boolean(p.date) },
 ]
 export function travelStated(p: Parts): string {
   const where = said(p, 'station') && ` at ${said(p, 'station')}`
-  const when = [p.time && clock(p.time), p.date && `on ${dateInWords(p.date)}`].filter(Boolean).join(' ')
   // "by 4pm on 26 December", but "by 26 December".
-  const by = when && ` by ${p.time ? when : dateInWords(p.date)}`
+  const by = p.date ? ` by ${p.time ? `${clock(p.time)} on ` : ''}${dateInWords(p.date)}` : ''
   return `Surrender all travel documents (e.g. passport)${where}${by}${where || by ? ',' : ''} and not apply for any travel documents`
 }
+
+/** An appointment left to be arranged is one the Probation Service directs, or one to be kept before the next
+ * hearing; otherwise where and when it is are given. */
+const FIXED = 'fixed'
+const OPEN = 'open'
+const arranged = (label: string) => [
+  { value: OPEN, label },
+  { value: FIXED, label: 'At a specified address, date and time' },
+]
+export const isFixed = (p: Parts): boolean => p.kind === 'other' || p.set === FIXED
+/** Its parts as a case saved when every appointment was at a specified address, date and time has them. */
+export const withSet = (p: Parts): Parts => (!p.set && (p.place || p.date || p.time) ? { ...p, set: FIXED } : p)
 
 export const APPOINTMENT_PARTS: PartDef[] = [
   {
@@ -102,10 +113,33 @@ export const APPOINTMENT_PARTS: PartDef[] = [
     placeholder: 'e.g. drug assessment',
     when: (p) => p.kind === 'other',
   },
-  { key: 'place', label: 'Address', kind: 'text', placeholder: 'e.g. 12 High Road, Wood Green, London, N22 6BX' },
-  { key: 'date', label: 'Date', kind: 'date' },
-  { key: 'time', label: 'Time', kind: 'time' },
+  { key: 'set', label: 'Where and when', kind: 'choice', options: arranged('Before the next hearing'), when: (p) => p.kind === 'legal' },
+  {
+    key: 'set',
+    label: 'Where and when',
+    kind: 'choice',
+    options: arranged('As directed by the Probation Service'),
+    when: (p) => p.kind === 'probation',
+  },
+  { key: 'place', label: 'Address', kind: 'text', placeholder: 'e.g. 12 High Road, Wood Green, London, N22 6BX', when: isFixed },
+  { key: 'date', label: 'Date', kind: 'date', when: isFixed },
+  { key: 'time', label: 'Time', kind: 'time', when: isFixed },
 ]
+const isOpen = (p: Parts): boolean => !isFixed(p) && p.set === OPEN
+/** Several appointments, of which one alone of each kind may be left to be arranged, a second being the same
+ * again: the first, or another than the one just `changed`. Where there is one, the rest of its kind are at a
+ * specified address, date and time. */
+export const oneOpen = (all: Parts[], changed = -1): Parts[] =>
+  all.map((p, i) => {
+    if (p.kind !== 'legal' && p.kind !== 'probation') return p
+    const open = all.flatMap((o, n) => (o.kind === p.kind && isOpen(o) ? [n] : []))
+    const kept = open.find((n) => n !== changed) ?? open[0]
+    return kept === undefined || kept === i ? p : { ...p, set: FIXED }
+  })
+/** What is asked of one of several appointments: not where and when, if another of its kind leaves one answer. */
+export const appointmentParts = (others: Parts[], p: Parts): PartDef[] =>
+  others.some((o) => o.kind === p.kind && isOpen(o)) ? APPOINTMENT_PARTS.filter((d) => d.key !== 'set') : APPOINTMENT_PARTS
+
 /** Which appointment, without where and when. */
 export const appointment = (p: Parts): string =>
   p.kind === 'legal'
@@ -115,5 +149,13 @@ export const appointment = (p: Parts): string =>
       : said(p, 'what')
         ? `Attend an appointment or interview: ${said(p, 'what')}`
         : ''
+/** The same as what is monitored: one left to be arranged as it is stated, so that it is told apart from another of
+ * its kind. */
+export const appointmentShort = (p: Parts): string =>
+  isOpen(p) ? appointmentStated(p) : appointment(p).replace(/: (.*)$/, ' ($1)') || 'Attend a specified appointment or interview'
 export const appointmentStated = (p: Parts): string =>
-  `${appointment(p)}${p.kind === 'other' ? ',' : ''} at ${said(p, 'place')}, on ${dateInWords(p.date)} at ${clock(p.time)}`
+  !isFixed(p)
+    ? p.kind === 'legal'
+      ? 'Attend an interview with a legal representative before the next hearing'
+      : 'Attend appointments as directed by the Probation Service'
+    : `${appointment(p)}${p.kind === 'other' ? ',' : ''} at ${said(p, 'place')}, on ${dateInWords(p.date)} at ${clock(p.time)}`

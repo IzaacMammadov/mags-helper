@@ -1,0 +1,615 @@
+{
+ "law": {
+  "Sentencing Act 2020": {
+   "at": "ukpga/2020/17",
+   "provisions": {
+    "section/14": "committal for sentence: Section 14",
+    "section/15": "committal of dangerous offenders",
+    "section/18": "committal for sentence with an indictable-only charge",
+    "section/20": "committal for sentence: Section 20",
+    "section/21": "the Crown Court's powers after a committal",
+    "section/23": "the Crown Court's powers after a committal",
+    "section/30": "pre-sentence reports",
+    "section/42": "the surcharge, and limited means",
+    "section/46": "the criminal courts charge, which is not in force",
+    "section/52": "the reasons to be given",
+    "section/55": "reasons for not ordering compensation",
+    "section/57": "the purposes of sentencing",
+    "section/59": "the duty to follow the guidelines",
+    "section/60": "the duty to follow the guidelines",
+    "section/63": "seriousness, previous convictions and offending on bail",
+    "section/64": "seriousness, previous convictions and offending on bail",
+    "section/65": "seriousness, previous convictions and offending on bail",
+    "section/66": "aggravated offences: what is stated in open court",
+    "section/67": "aggravated offences: what is stated in open court",
+    "section/68A": "aggravated offences: what is stated in open court",
+    "section/73": "the reduction for a guilty plea",
+    "section/79": "discharges, and the 3 years a conditional discharge can last",
+    "section/80": "discharges, and the 3 years a conditional discharge can last",
+    "schedule/2/paragraph/5": "offences committed during a conditional discharge",
+    "section/118": "the maximum fine, and the standard scale",
+    "section/120": "the maximum fine, and the standard scale",
+    "section/122": "the maximum fine, and the standard scale",
+    "section/124": "fixing a fine",
+    "section/125": "fixing a fine",
+    "section/133": "compensation, and limited means",
+    "section/134": "compensation, and limited means",
+    "section/135": "compensation, and limited means",
+    "section/136": "compensation, and limited means",
+    "section/148": "restitution orders",
+    "section/153": "deprivation orders",
+    "section/163": "disqualification from driving for any offence",
+    "section/166": "disqualification from driving for any offence",
+    "section/201": "when a community order can be made",
+    "section/202": "when a community order can be made",
+    "section/203": "when a community order can be made",
+    "section/204": "when a community order can be made",
+    "section/207": "what a community order must and may include",
+    "section/208": "what a community order must and may include",
+    "section/209": "the 3 years a community order can last",
+    "schedule/9/paragraph/2": "unpaid work: 40 to 300 hours",
+    "schedule/9/paragraph/4": "rehabilitation activity",
+    "schedule/9/paragraph/5": "rehabilitation activity",
+    "schedule/9/paragraph/6": "programme requirement",
+    "schedule/9/paragraph/7": "prohibited activity",
+    "schedule/9/paragraph/8A": "driving prohibition",
+    "schedule/9/paragraph/8B": "public event attendance prohibition",
+    "schedule/9/paragraph/8C": "drinking establishment entry prohibition",
+    "schedule/9/paragraph/9": "curfew: 2 to 20 hours a day, 112 a week, 2 years",
+    "schedule/9/paragraph/10": "curfew: 2 to 20 hours a day, 112 a week, 2 years",
+    "schedule/9/paragraph/11": "exclusion: 2 years",
+    "schedule/9/paragraph/12": "exclusion: 2 years",
+    "schedule/9/paragraph/13": "residence requirement",
+    "schedule/9/paragraph/15": "foreign travel prohibition: 12 months",
+    "schedule/9/paragraph/16": "mental health treatment",
+    "schedule/9/paragraph/19": "drug rehabilitation",
+    "schedule/9/paragraph/22A": "drug testing",
+    "schedule/9/paragraph/23": "alcohol treatment",
+    "schedule/9/paragraph/25": "alcohol abstinence and monitoring: 120 days",
+    "schedule/9/paragraph/26": "alcohol abstinence and monitoring: 120 days",
+    "schedule/9/paragraph/29": "attendance centre and electronic monitoring",
+    "schedule/9/paragraph/30": "attendance centre and electronic monitoring",
+    "schedule/9/paragraph/34": "attendance centre and electronic monitoring",
+    "schedule/10/paragraph/23": "offences committed during a community order",
+    "schedule/10/paragraph/24": "offences committed during a community order",
+    "section/222": "what a custodial sentence is",
+    "section/223": "what a custodial sentence is",
+    "section/224": "the most custody for one offence: 6 and 12 months",
+    "section/225": "consecutive terms",
+    "section/227": "imprisonment only from 21",
+    "section/230": "when custody can be imposed, and for how long",
+    "section/231": "when custody can be imposed, and for how long",
+    "section/232": "a medical report before custody",
+    "section/263": "the least detention for under 21s: 21 days",
+    "section/264": "suspending a sentence for under 21s, and the presumption to suspend",
+    "section/264A": "suspending a sentence for under 21s, and the presumption to suspend",
+    "section/277": "suspending a sentence: 14 days at least",
+    "section/277A": "the presumption to suspend",
+    "section/286": "suspended sentence orders: 6 months to 2 years",
+    "section/287": "suspended sentence orders: 6 months to 2 years",
+    "section/288": "suspended sentence orders: 6 months to 2 years",
+    "section/289": "what counts as a sentence once suspended",
+    "schedule/16/paragraph/11": "offences committed during a suspended sentence order, and the £2,500 fine",
+    "schedule/16/paragraph/13": "offences committed during a suspended sentence order, and the £2,500 fine",
+    "schedule/16/paragraph/14": "offences committed during a suspended sentence order, and the £2,500 fine",
+    "section/280": "dangerous offenders",
+    "section/306": "dangerous offenders",
+    "section/308": "dangerous offenders",
+    "schedule/14": "dangerous offenders",
+    "schedule/18": "dangerous offenders",
+    "section/311": "minimum sentences",
+    "section/312": "minimum sentences",
+    "section/313": "minimum sentences",
+    "section/314": "minimum sentences",
+    "section/315": "minimum sentences",
+    "section/321": "minimum sentences",
+    "section/325": "time on a tagged curfew",
+    "section/331": "criminal behaviour orders",
+    "section/333": "criminal behaviour orders",
+    "section/334": "criminal behaviour orders",
+    "section/345": "sexual harm prevention orders",
+    "section/347": "sexual harm prevention orders",
+    "section/352": "sexual harm prevention orders",
+    "section/360": "restraining orders",
+    "section/364A": "stalking protection orders on conviction",
+    "section/364B": "stalking protection orders on conviction",
+    "section/369": "parenting orders",
+    "section/397": "what words mean in the Act",
+    "schedule/22": "changes to the Act which are not yet in force"
+   }
+  },
+  "Sentencing Act 2026": {
+   "at": "ukpga/2026/2",
+   "provisions": {
+    "section/1": "the presumption to suspend, and suspending up to 3 years",
+    "section/2": "the presumption to suspend, and suspending up to 3 years",
+    "section/17": "the restriction zone requirement, which the site does not offer until it is in force",
+    "section/37": "unpaid work, as it will be",
+    "section/45": "deportation"
+   }
+  },
+  "Magistrates' Courts Act 1980": {
+   "at": "ukpga/1980/43",
+   "provisions": {
+    "section/10": "adjourning: 4 weeks on bail, 3 weeks in custody",
+    "section/17A": "criminal damage under £5,000",
+    "section/17D": "criminal damage under £5,000",
+    "section/22": "criminal damage under £5,000",
+    "section/33": "criminal damage under £5,000",
+    "schedule/2": "criminal damage under £5,000",
+    "section/22A": "theft from a shop of £200 or less",
+    "section/32": "the maximum fine",
+    "section/41": "no bail for treason",
+    "section/132": "the least imprisonment: 5 days",
+    "section/133": "consecutive terms: 12 months"
+   }
+  },
+  "Vehicle Excise and Registration Act 1994": {
+   "at": "ukpga/1994/22",
+   "provisions": {
+    "section/29": "excise penalties",
+    "section/30": "unpaid duty",
+    "section/31C": "excise penalties",
+    "section/32": "unpaid duty, and limited means",
+    "section/34": "excise penalties",
+    "section/35A": "excise penalties",
+    "section/36": "unpaid duty",
+    "section/37": "excise penalties",
+    "section/38": "unpaid duty",
+    "section/41": "unpaid duty, and limited means"
+   }
+  },
+  "Bail Act 1976": {
+   "at": "ukpga/1976/63",
+   "provisions": {
+    "section/3": "bail conditions and tagging",
+    "section/3AAB": "bail conditions and tagging",
+    "section/3AB": "bail conditions and tagging",
+    "section/4": "who has a right to bail",
+    "section/5": "reasons for refusing bail",
+    "section/6": "failing to surrender",
+    "schedule/1/part/I": "the exceptions to the right to bail",
+    "schedule/1/part/1A": "the exceptions to the right to bail",
+    "schedule/1/part/II": "the exceptions to the right to bail"
+   }
+  },
+  "Criminal Justice and Public Order Act 1994": {
+   "at": "ukpga/1994/33",
+   "provisions": {
+    "section/25": "bail only in exceptional circumstances"
+   }
+  },
+  "Coroners and Justice Act 2009": {
+   "at": "ukpga/2009/25",
+   "provisions": {
+    "section/115": "bail on a murder charge",
+    "section/120": "the Sentencing Council"
+   }
+  },
+  "Crime and Disorder Act 1998": {
+   "at": "ukpga/1998/37",
+   "provisions": {
+    "section/51": "sending for trial, and what is related",
+    "section/51E": "sending for trial, and what is related",
+    "section/28": "what racially or religiously aggravated means"
+   }
+  },
+  "Powers of Criminal Courts (Sentencing) Act 2000": {
+   "at": "ukpga/2000/6",
+   "provisions": {
+    "section/11": "adjourning for a medical examination"
+   }
+  },
+  "Mental Health Act 1983": {
+   "at": "ukpga/1983/20",
+   "provisions": {
+    "section/1": "what a mental disorder is",
+    "section/8": "what a guardian can require",
+    "section/12": "which doctors can give evidence",
+    "section/35": "remand to hospital for a report: 7 days to admit",
+    "section/37": "hospital and guardianship orders: 28 days to admit",
+    "section/38": "interim hospital orders",
+    "section/39": "asking a health body or a social services authority",
+    "section/39A": "asking a health body or a social services authority",
+    "section/40": "the effect of a hospital or guardianship order",
+    "section/41": "restriction orders, and committal for one",
+    "section/43": "restriction orders, and committal for one",
+    "section/44": "restriction orders, and committal for one",
+    "section/48": "transfer to hospital from custody",
+    "section/54": "the medical evidence",
+    "section/55": "places of safety"
+   }
+  },
+  "Mental Health Act 2025": {
+   "at": "ukpga/2025/33",
+   "provisions": {
+    "section/3": "what a mental disorder is, as it will be",
+    "section/10": "which clinician gives evidence, as it will be",
+    "section/48": "places of safety, as they will be",
+    "section/49": "refusing bail for own protection, as it will be",
+    "schedule/1": "the wording of hospital orders, as it will be"
+   }
+  },
+  "Crime and Policing Act 2026": {
+   "at": "ukpga/2026/20",
+   "provisions": {
+    "section/28": "the minimum sentence for possessing a weapon with intent",
+    "section/45": "assaulting a retail worker, and the order that goes with it",
+    "section/46": "assaulting a retail worker, and the order that goes with it",
+    "section/47": "theft from a shop of £200 or less: the end of the rule",
+    "section/72": "new offences to be notified",
+    "section/80": "new offences to be notified"
+   }
+  },
+  "Road Traffic Offenders Act 1988": {
+   "at": "ukpga/1988/53",
+   "provisions": {
+    "section/26": "interim disqualification: 6 months",
+    "section/28": "penalty points",
+    "section/29": "penalty points",
+    "section/34": "obligatory and discretionary disqualification",
+    "section/34A": "the drink-drive course",
+    "section/35": "disqualification for 12 points",
+    "section/35A": "a disqualification with custody",
+    "section/35B": "a disqualification with custody",
+    "section/36": "driving tests, and the licence after disqualification",
+    "section/37": "driving tests, and the licence after disqualification",
+    "section/44": "endorsement",
+    "section/48": "no points where the vehicle's condition was not known",
+    "schedule/2": "the points, disqualification and maximum of each road traffic offence"
+   }
+  },
+  "Courts Act 2003": {
+   "at": "ukpga/2003/39",
+   "provisions": {
+    "schedule/5/part/3": "payment from benefits or earnings",
+    "schedule/5/part/2": "payment from benefits or earnings"
+   }
+  },
+  "Criminal Justice Act 2003": {
+   "at": "ukpga/2003/44",
+   "provisions": {
+    "section/244": "when a Defendant is released, said in the pronouncement",
+    "section/240ZA": "time in custody",
+    "section/256AA": "supervision after release",
+    "section/281": "the 51 weeks which summary offences can carry once it is in force"
+   }
+  },
+  "Criminal Justice Act 2003 (Surcharge) Order 2012": {
+   "at": "uksi/2012/1696",
+   "provisions": {
+    "schedule": "the surcharge"
+   }
+  },
+  "Criminal Justice Act 1982": {
+   "at": "ukpga/1982/48",
+   "provisions": {
+    "section/37": "the standard scale of fines"
+   }
+  },
+  "Legal Aid, Sentencing and Punishment of Offenders Act 2012": {
+   "at": "ukpga/2012/10",
+   "provisions": {
+    "section/85": "level 5 fines being unlimited"
+   }
+  },
+  "Criminal Procedure Rules 2025": {
+   "at": "uksi/2025/909",
+   "provisions": {
+    "rule/14.2": "reasons for refusing bail"
+   }
+  },
+  "UK Borders Act 2007": {
+   "at": "ukpga/2007/30",
+   "provisions": {
+    "section/32": "deportation: 12 months",
+    "section/33": "deportation: 12 months",
+    "section/38": "deportation: 12 months"
+   }
+  },
+  "Family Law Act 1996": {
+   "at": "ukpga/1996/27",
+   "provisions": {
+    "section/62": "who is an associated person"
+   }
+  },
+  "Misuse of Drugs Act 1971": {
+   "at": "ukpga/1971/38",
+   "provisions": {
+    "section/27": "forfeiture of drugs",
+    "schedule/4": "the maximum sentences for drugs"
+   }
+  },
+  "Football Spectators Act 1989": {
+   "at": "ukpga/1989/37",
+   "provisions": {
+    "section/14A": "football banning orders",
+    "section/14E": "football banning orders",
+    "section/14F": "football banning orders",
+    "section/14H": "football banning orders"
+   }
+  },
+  "Licensed Premises (Exclusion of Certain Persons) Act 1980": {
+   "at": "ukpga/1980/32",
+   "provisions": {
+    "section/1": "exclusion from licensed premises: 3 months to 2 years"
+   }
+  },
+  "Domestic Abuse Act 2021": {
+   "at": "ukpga/2021/17",
+   "provisions": {
+    "section/31": "domestic abuse protection orders",
+    "section/38": "domestic abuse protection orders",
+    "section/41": "domestic abuse protection orders"
+   }
+  },
+  "Sexual Offences Act 2003": {
+   "at": "ukpga/2003/42",
+   "provisions": {
+    "part/2": "sexual offences notification, and sexual harm prevention orders",
+    "schedule/3": "which offences are to be notified"
+   }
+  },
+  "Animal Welfare Act 2006": {
+   "at": "ukpga/2006/45",
+   "provisions": {
+    "section/33": "orders about animals",
+    "section/34": "orders about animals"
+   }
+  },
+  "Dangerous Dogs Act 1991": {
+   "at": "ukpga/1991/65",
+   "provisions": {
+    "section/4": "orders about dogs",
+    "section/4A": "orders about dogs"
+   }
+  },
+  "Firearms Act 1968": {
+   "at": "ukpga/1968/27",
+   "provisions": {
+    "schedule/6": "the maximum and minimum sentences for firearms"
+   }
+  },
+  "Justices of the Peace Act 1968": {
+   "at": "ukpga/1968/69",
+   "provisions": {
+    "section/1": "binding over"
+   }
+  },
+  "Psychoactive Substances Act 2016": {
+   "at": "ukpga/2016/2",
+   "provisions": {
+    "section/54": "forfeiture of psychoactive substances"
+   }
+  },
+  "Sentencing Act 2026 (Commencement No. 6 and Revocation) Regulations 2026": {
+   "at": "uksi/2026/953",
+   "provisions": {
+    "schedule": "a disqualification with custody: the offences with release at one half"
+   }
+  },
+  "Environmental Protection Act 1990": {
+   "at": "ukpga/1990/43",
+   "provisions": {
+    "section/33C": "forfeiture of a vehicle used to dump waste"
+   }
+  },
+  "Food Safety and Hygiene (England) Regulations 2013": {
+   "at": "uksi/2013/2996",
+   "provisions": {
+    "regulation/7": "hygiene prohibition orders"
+   }
+  },
+  "Food Hygiene (Wales) Regulations 2006": {
+   "at": "wsi/2006/31",
+   "provisions": {
+    "regulation/7": "hygiene prohibition orders in Wales"
+   }
+  }
+ },
+ "council": {
+  "guidelines/imposition-of-community-and-custodial-sentences/": {
+   "name": "the Imposition guideline",
+   "what": "community orders, their levels, requirements, reports and custody",
+   "headings": {
+    "header_3": "threshold",
+    "header_4": "pre-sentence report",
+    "header_6": "community orders",
+    "header_7": "levels",
+    "header_8": "requirements",
+    "header_9": "custodial"
+   }
+  },
+  "guidelines/reduction-in-sentence-for-a-guilty-plea-first-hearing-on-or-after-1-june-2017/": {
+   "name": "the guilty plea guideline",
+   "what": "the reduction for a guilty plea",
+   "headings": {
+    "header_3": "level of reduction"
+   }
+  },
+  "guidelines/totality/": {
+   "name": "the Totality guideline",
+   "what": "consecutive and concurrent terms, and more than one order",
+   "headings": {
+    "header_2": "custodial",
+    "header_4": "non-custodial"
+   }
+  },
+  "guidelines/allocation-and-committal-for-sentence/": {
+   "name": "the Allocation guideline",
+   "what": "when to commit for sentence"
+  },
+  "guidelines/general-guideline-overarching-principles/": {
+   "name": "the General guideline",
+   "what": "offences with no guideline, and the factors for them"
+  },
+  "guidelines/sentencing-offenders-with-mental-disorders-developmental-disorders-or-neurological-impairments/": {
+   "name": "the mental disorders guideline",
+   "what": "hospital and guardianship orders"
+  },
+  "guidelines/domestic-abuse-overarching-principles/": {
+   "name": "the domestic abuse guideline",
+   "what": "offences in a domestic context"
+  },
+  "guidelines/breach-of-a-community-order/": {
+   "name": "the breach of a community order guideline",
+   "what": "offences committed during a community order"
+  },
+  "guidelines/breach-of-a-suspended-sentence-order/": {
+   "name": "the breach of a suspended sentence order guideline",
+   "what": "offences committed during a suspended sentence order"
+  },
+  "supplementary-information/approach-to-fines/": {
+   "name": "the approach to fines",
+   "what": "fine bands, assumed incomes and fine levels"
+  },
+  "supplementary-information/ancillary-orders/": {
+   "name": "the ancillary orders page",
+   "what": "ancillary orders"
+  },
+  "supplementary-information/compensation/": {
+   "name": "the compensation page",
+   "what": "compensation"
+  },
+  "supplementary-information/other-financial-orders/": {
+   "name": "the page on other financial orders",
+   "what": "costs and the surcharge"
+  },
+  "supplementary-information/road-traffic-offences-disqualification/": {
+   "name": "the disqualification page",
+   "what": "driving"
+  },
+  "supplementary-information/hate-crime/": {
+   "name": "the hate crime page",
+   "what": "aggravated offences"
+  },
+  "pronouncement-builder/custodial-sentence/": {
+   "name": "the pronouncement “Custodial sentence”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/suspended-sentence-order-sso-without-requirements/": {
+   "name": "the pronouncement “Suspended sentence order (without requirements)”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/suspended-sentence-order-sso-unpaid-work-requirement-only/": {
+   "name": "the pronouncement “Suspended sentence order (unpaid work requirement only)”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/suspended-sentence-order-sso-multiple-requirements/": {
+   "name": "the pronouncement “Suspended sentence order (multiple requirements)”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/community-order/": {
+   "name": "the pronouncement “Community order”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/financial-penalties-compensation-fines/": {
+   "name": "the pronouncement “Financial penalties (compensation, fines)”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/ancillary-orders-surcharge-costs/": {
+   "name": "the pronouncement “Ancillary orders (surcharge, costs)”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/discharge-absolute/": {
+   "name": "the pronouncement “Discharge – absolute”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/discharge-conditional/": {
+   "name": "the pronouncement “Discharge – conditional”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/disqualification-general/": {
+   "name": "the pronouncement “Disqualification – general”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/disqualification-interim/": {
+   "name": "the pronouncement “Disqualification – interim”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/disqualification-until-test-passed/": {
+   "name": "the pronouncement “Disqualification – until test passed”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/drink-driving-rehabilitation-courses/": {
+   "name": "the pronouncement “Drink-driving rehabilitation courses”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/adjournment-for-pre-sentence-reports/": {
+   "name": "the pronouncement “Adjournment for pre-sentence reports”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/adjournment-for-medical-reports/": {
+   "name": "the pronouncement “Adjournment for medical reports”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/committal-for-sentence/": {
+   "name": "the pronouncement “Committal for sentence”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/hospital-order/": {
+   "name": "the pronouncement “Hospital order”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/interim-hospital-order/": {
+   "name": "the pronouncement “Interim hospital order”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/breach-of-a-suspended-sentence-order-further-offence-during-operational-period-activation-of-the-sentence/": {
+   "name": "the pronouncement “Breach of a suspended sentence order (further offence during operational period) – activation of the sentence”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/breach-of-a-suspended-sentence-order-further-offence-during-operational-period-non-activation-of-the-sentence/": {
+   "name": "the pronouncement “Breach of a suspended sentence order (further offence during operational period) – non-activation of the sentence”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/restraining-order/": {
+   "name": "the pronouncement “Restraining order”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/domestic-abuse-protection-order-dapo/": {
+   "name": "the pronouncement “Domestic abuse protection order (DAPO)”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/criminal-behaviour-order/": {
+   "name": "the pronouncement “Criminal behaviour order”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/football-banning-order/": {
+   "name": "the pronouncement “Football banning order”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/exclusion-order-licensed-premises/": {
+   "name": "the pronouncement “Exclusion order – licensed premises”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/sexual-harm-prevention-order/": {
+   "name": "the pronouncement “Sexual harm prevention order”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/sexual-offences-notification-requirements-on-sentence/": {
+   "name": "the pronouncement “Sexual offences notification requirements (on sentence)”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/unconditional-bail/": {
+   "name": "the pronouncement “Unconditional bail”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/conditional-bail/": {
+   "name": "the pronouncement “Conditional bail”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/conditional-bail-exclusion-and-attendance-monitoring/": {
+   "name": "the pronouncement “Conditional bail – exclusion and attendance monitoring”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/remand-in-custody-either-way-indictable-offences/": {
+   "name": "the pronouncement “Remand in custody”",
+   "what": "what is read to the Defendant"
+  },
+  "pronouncement-builder/disqualification-from-having-custody-of-any-animalanimal-s-of-a-specified-type-s-animal-welfare-act-2006/": {
+   "name": "the pronouncement “Disqualification from having custody of any animal (Animal Welfare Act 2006)”",
+   "what": "what is read to the Defendant"
+  }
+ }
+}

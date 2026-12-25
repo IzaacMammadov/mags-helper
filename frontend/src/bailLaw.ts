@@ -119,6 +119,16 @@ export function mustBeSent(offence: Offence): boolean {
   return offence.classification?.kind === 'indictable'
 }
 
+/** Whether an offence which can be tried in the Crown Court carries imprisonment, there or in a Magistrates' Court.
+ * What is not known the Offence Index says, a blank being read as the ordinary case. */
+function carriesCustody({ limits, custodial, classification }: Offence): boolean {
+  if (limits?.indictment !== undefined) return limits.indictment !== 0
+  // One triable either way carries the general limit unless something else is said of it.
+  if (limits && classification?.kind === 'either_way' && limits.months !== 0 && !(limits.unknown?.includes('custody') && limits.months === undefined))
+    return true
+  return custodial.trim().toUpperCase() !== 'N'
+}
+
 /** What the classification says of an offence. */
 function classified(offence: Offence): Punishable {
   switch (offence.classification?.kind) {
@@ -128,9 +138,7 @@ function classified(offence: Offence): Punishable {
       return 'summary'
     case 'either_way':
     case 'indictable':
-      // The custodial indicator is what says whether an either-way offence carries
-      // imprisonment; a blank one is read as the ordinary case.
-      return offence.custodial.trim().toUpperCase() === 'N' ? 'none' : 'indictable'
+      return carriesCustody(offence) ? 'indictable' : 'none'
     // Not a criminal charge, and so none that carries imprisonment unless it says so.
     default:
       return offence.custodial.trim().toUpperCase() === 'Y' ? 'summary' : 'none'
@@ -211,13 +219,28 @@ const WOULD: Record<(typeof BELIEVED)[number], string> = {
   riskInterfere: 'interfere with witnesses or otherwise obstruct the course of justice',
 }
 
+/** What a Defendant is believed to be going to do if bailed. */
+export type Belief = 'surrender' | 'offend' | 'interfere' | 'associated'
+const BELIEF: Record<Together, Belief> = {
+  riskSurrender: 'surrender',
+  riskOffend: 'offend',
+  riskInterfere: 'interfere',
+  riskAssociated: 'associated',
+}
+
 /** One exception to the right to bail that the answers make out. */
 export interface Ground {
   key: string
+  /** What is believed of the Defendant for it: none where it is a fact, or where the Act itself says what the
+   * belief rests on. */
+  beliefs: Belief[]
   /** The ground as the result states it, completing "…because". */
   text: string
   cite: Cite
 }
+
+/** What the pronouncement needs of one. */
+export type GroundFound = Pick<Ground, 'key' | 'beliefs'>
 
 /** Whether section 4 gives the Defendant the general right to bail. */
 export interface Right {
@@ -356,8 +379,9 @@ const possessesClassA = ({ code, title, legislation }: Offence): boolean =>
 
 /** What has already been entered answers, which is then not asked: by the charges themselves, by what
  * was found in sentencing them, and by the offences the prior orders were made for. */
-export function knownAnswers(charges: BailCharge[], previous: Offence[]): Answers {
+export function knownAnswers(charges: BailCharge[], previous: Offence[], /** A custodial sentence passed today starts at once. */ serving = false): Answers {
   const known: Answers = {}
+  if (serving) known.servingSentence = 'yes'
   if (charges.some(failing)) known.failedBefore = 'yes'
   // Paragraph 2A of Part 1 is only of an indictable or either-way offence. Nobody can fail to
   // surrender without being on bail.
@@ -440,9 +464,12 @@ export function assessBail(charges: BailCharge[], answers: Answers, known: Answe
     result.part = part
     const convictedAny = charges.some((c) => c.convicted)
 
+    /** Already serving a sentence, which makes out an exception and leaves no other to ask about. */
+    const serving = known.servingSentence === 'yes'
+
     // ---- No real prospect of custody ----
     let noProspect = false
-    if (part !== 'II') {
+    if (part !== 'II' && !serving) {
       section = 'prospect'
       const nrp = ask('nrp')
       if (nrp === null) return result
@@ -452,7 +479,8 @@ export function assessBail(charges: BailCharge[], answers: Answers, known: Answe
     // ---- The exceptions ----
     section = 'exceptions'
     const grounds: Ground[] = []
-    const add = (key: string, text: string, c: Cite) => grounds.push({ key, text, cite: c })
+    const add = (key: string, text: string, c: Cite, on: Together[] = []) =>
+      grounds.push({ key, beliefs: on.map((id) => BELIEF[id]), text, cite: c })
 
     const S7 =
       'having been released on bail in these proceedings, the Defendant has been arrested for absconding or breaking conditions of bail'
@@ -491,6 +519,10 @@ export function assessBail(charges: BailCharge[], answers: Answers, known: Answe
         return simple('surrenderInView', 'surrender', IN_VIEW, para(part, '2'))
       }
 
+      const isServing = () =>
+        simple('servingSentence', 'serving', 'the Defendant is in custody in pursuance of a sentence', para(part, { I: '4', IA: '6', II: '4' }[part]))
+      if (serving) return isServing()
+
       if (part === 'I') {
         // Paragraph 2A is about an indictable or either-way offence, of which Part 1
         // always has at least one — but the question names it, since a summary
@@ -507,10 +539,10 @@ export function assessBail(charges: BailCharge[], answers: Answers, known: Answe
         if (!noProspect && known.onBailAtOffence === 'yes') return onBail()
         const found = believed(noProspect ? ['riskAssociated'] : [...TOGETHER])
         if (found === null) return false
-        if (found.includes('riskSurrender')) add('surrender', inWords(['riskSurrender'])!, para('I', '2(1)(a)'))
-        if (found.includes('riskOffend')) add('offend', inWords(['riskOffend'])!, para('I', '2(1)(b)'))
-        if (found.includes('riskInterfere')) add('interfere', inWords(['riskInterfere'])!, para('I', '2(1)(c)'))
-        if (found.includes('riskAssociated')) add('associated', ASSOCIATED, para('I', '2ZA'))
+        if (found.includes('riskSurrender')) add('surrender', inWords(['riskSurrender'])!, para('I', '2(1)(a)'), ['riskSurrender'])
+        if (found.includes('riskOffend')) add('offend', inWords(['riskOffend'])!, para('I', '2(1)(b)'), ['riskOffend'])
+        if (found.includes('riskInterfere')) add('interfere', inWords(['riskInterfere'])!, para('I', '2(1)(c)'), ['riskInterfere'])
+        if (found.includes('riskAssociated')) add('associated', ASSOCIATED, para('I', '2ZA'), ['riskAssociated'])
         if (grounds.length > 0) return true
         if (!noProspect) {
           if (!onBail()) return false
@@ -539,11 +571,12 @@ export function assessBail(charges: BailCharge[], answers: Answers, known: Answe
             'offend',
             'the Defendant was on bail in criminal proceedings on the date of the offence, and there are substantial grounds for believing they would commit an offence while on bail',
             para('IA', '3'),
+            ['riskOffend'],
           )
         }
         const belief = arrested ? inWords(found) : null
-        if (belief) add('s7', `${S7}, and ${belief}`, para('IA', '7'))
-        if (found.includes('riskAssociated')) add('associated', ASSOCIATED, para('IA', '4'))
+        if (belief) add('s7', `${S7}, and ${belief}`, para('IA', '7'), found.filter((id) => id !== 'riskAssociated'))
+        if (found.includes('riskAssociated')) add('associated', ASSOCIATED, para('IA', '4'), ['riskAssociated'])
       } else {
         // Part 2. Two of its exceptions reach only a Defendant convicted in the
         // proceedings, so their questions are not put to one who has not been.
@@ -555,20 +588,18 @@ export function assessBail(charges: BailCharge[], answers: Answers, known: Answe
           const found = believed(convictedAny ? [...TOGETHER] : ['riskAssociated'])
           if (found === null) return false
           const belief = inWords(found)
-          if (belief) add('s7', `${S7}, and ${belief}`, para('II', '5'))
-          if (found.includes('riskAssociated')) add('associated', `${S7}, and ${ASSOCIATED}`, para('II', '6'))
+          if (belief) add('s7', `${S7}, and ${belief}`, para('II', '5'), found.filter((id) => id !== 'riskAssociated'))
+          if (found.includes('riskAssociated')) add('associated', `${S7}, and ${ASSOCIATED}`, para('II', '6'), ['riskAssociated'])
         }
       }
       if (grounds.length > 0) return true
 
       // In every Part.
       const own = { I: '3', IA: '5', II: '3' }[part]
-      const serving = { I: '4', IA: '6', II: '4' }[part]
       if (!simple('ownProtection', 'protection', 'the Defendant should be kept in custody for their own protection', para(part, own)))
         return false
       if (grounds.length > 0) return true
-      if (!simple('servingSentence', 'serving', 'the Defendant is in custody in pursuance of a sentence', para(part, serving)))
-        return false
+      if (!isServing()) return false
       if (grounds.length > 0 || part === 'II') return true
       const WANT_OF_TIME =
         'it has not been practicable, for want of time since the proceedings were instituted, to obtain sufficient information to take the decisions required'
@@ -615,6 +646,7 @@ export function assessBail(charges: BailCharge[], answers: Answers, known: Answe
               kind: 'mustRefuse',
               ground: {
                 key: 'drugs',
+                beliefs: [],
                 text: 'the Defendant tested positive for a specified Class A drug and did not agree to an assessment or follow-up, and there is a significant risk of the Defendant committing an offence while on bail',
                 cite: para('I', '6A'),
               },

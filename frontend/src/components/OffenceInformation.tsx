@@ -1,7 +1,10 @@
+import Law from './Law'
 import SectionToggle from './SectionToggle'
 import { useCollapseOn } from '../collapse'
 import { useSaved } from '../saved'
-import type { GuidelineFactors, Offence } from '../types'
+import { maximumSaid } from '../maximum'
+import { LAW } from '../sentencingLaw'
+import type { Offence } from '../types'
 
 function YesNoTag({ value, invert = false }: { value: string; invert?: boolean }) {
   const v = (value || '').toUpperCase()
@@ -33,11 +36,9 @@ const isYesNo = (v: string) => ['Y', 'N'].includes((v || '').trim().toUpperCase(
  * nothing when the CJS data carries none of them. */
 export default function OffenceInformation({
   offence,
-  guideline,
   collapseSignal = 0,
 }: {
   offence: Offence
-  guideline: GuidelineFactors | null
   collapseSignal?: number
 }) {
   const [open, setOpen] = useSaved('information.open', false)
@@ -46,7 +47,21 @@ export default function OffenceInformation({
   // Build only the rows that have real content; drop anything blank or N/A.
   const rows: [string, React.ReactNode][] = []
 
-  if (guideline?.maximum) rows.push(['Maximum penalty', <strong>{guideline.maximum}</strong>])
+  const maximum = maximumSaid(offence)
+  if (maximum) {
+    rows.push([
+      'Maximum penalty',
+      <>
+        <strong>{maximum}</strong>
+        {offence.limits?.weeks51 && (
+          <>
+            {' '}
+            (51 weeks’ custody once <Law href={LAW.cja281.href}>{LAW.cja281.text}</Law> is in force)
+          </>
+        )}
+      </>,
+    ])
+  }
   if (hasText(offence.legislation)) rows.push(['Authority', offence.legislation])
 
   const cc = offence.offenceClass.trim().toUpperCase()

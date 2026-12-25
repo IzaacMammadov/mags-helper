@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { Money } from './Section'
+import { Money, Options } from './Section'
 import StationField from './StationField'
 import Typed from './Typed'
 import Upcoming from './Upcoming'
@@ -8,7 +8,7 @@ import { askedOf, type PartDef, type Parts } from '../bailParts'
 /** Those short enough to stand side by side. */
 const SHORT = ['number', 'money', 'date', 'time']
 
-/** The particulars of a condition, a field to each: buttons where there is a choice, and a
+/** The particulars of a condition, a field to each: a choice as every other question on the page is put, and a
  * number, a sum, a date or a time where it is one. */
 export default function PartFields({
   id,
@@ -35,24 +35,14 @@ export default function PartFields({
     switch (def.kind) {
       case 'choice':
         return (
-          <div className="mh-cond__field">
-            {label}
-            <div className="mh-chips" role="radiogroup" aria-labelledby={labelId}>
-              {def.options?.map((o) => (
-                <button
-                  type="button"
-                  key={o.value}
-                  role="radio"
-                  aria-checked={text === o.value}
-                  className={'mh-chip' + (text === o.value ? ' mh-chip--on' : '')}
-                  // What need not be answered can be taken back.
-                  onClick={() => set(def.key, def.optional && text === o.value ? '' : o.value)}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <Options
+            id={labelId}
+            label={def.label}
+            options={def.options ?? []}
+            value={text || null}
+            // What need not be answered can be taken back.
+            onChange={(next) => set(def.key, def.optional && text === next ? '' : next)}
+          />
         )
       case 'station':
         return (

@@ -1,0 +1,457 @@
+{
+  "source": "Schedule 2 to the Road Traffic Offenders Act 1988, with Sections 28, 34, 34A, 35A and 36, in force on 25 December 2026",
+  "without": {
+    "RR84127": "Section 88(7) of the Road Traffic Regulation Act 1984: a minimum speed, which Schedule 2 does not list",
+    "RR84128": "Section 88(7) of the Road Traffic Regulation Act 1984: a minimum speed, which Schedule 2 does not list",
+    "RT88526C": "Conspiracy, tried only on indictment"
+  },
+  "rules": [
+    {"provision": "Offences against the Person Act 1861 s.35 (obligatory endorsement only in respect of a mechanically propelled vehicle)", "disqualification": "discretionary", "points": [3, 9], "test": "ordinary", "codes": {
+      "OF61089": "Cause bodily harm by wanton / furious driving",
+      "OF61090": "Cause bodily harm by racing a vehicle",
+      "OF61091": "Cause bodily harm by wilful misconduct",
+      "OF61092": "Cause bodily harm by wilful neglect - vehicle"
+    }},
+    {"provision": "RTA 1988 s.1", "disqualification": "obligatory", "points": [3, 11], "least": 60, "test": "extended", "mustTest": true, "half": true, "codes": {
+      "RA88046": "Cause death by dangerous driving"
+    }},
+    {"provision": "RTA 1988 s.1", "disqualification": "discretionary", "points": [10, 10], "test": "extended", "mustTest": true, "half": true, "codes": {
+      "RA88046B": "*****Aid / abet causing death by dangerous driving"
+    }},
+    {"provision": "RTA 1988 s.103(1)(b)", "disqualification": "discretionary", "points": [6, 6], "test": "ordinary", "codes": {
+      "RT88333": "Drive whilst disqualified"
+    }},
+    {"provision": "RTA 1988 s.103(1)(b)", "aiding": true, "disqualification": "discretionary", "points": [6, 6], "test": "ordinary", "codes": {
+      "RT88333B": "Aid / abet driving a motor vehicle whilst disqualified"
+    }},
+    {"provision": "RTA 1988 s.12", "disqualification": "obligatory", "points": [3, 11], "least": 12, "test": "extended", "codes": {
+      "RT88464": "Promote a race / speed trial between motor vehicles on a public way",
+      "RT88465": "Take part in a race / speed trial between motor vehicles on a public way"
+    }},
+    {"provision": "RTA 1988 s.143", "disqualification": "discretionary", "points": [6, 8], "test": "ordinary", "codes": {
+      "RA88001": "Use a motor vehicle on a road / public place without third party insurance",
+      "RA88002": "Cause use of motor vehicle with no insurance",
+      "RA88003": "Permit use of motor vehicle with no insurance"
+    }},
+    {"provision": "RTA 1988 s.143", "aiding": true, "disqualification": "discretionary", "points": [6, 8], "test": "ordinary", "codes": {
+      "RA88001B": "Aid / abet the use of a motor vehicle without insurance"
+    }},
+    {"provision": "RTA 1988 s.170(4)", "disqualification": "discretionary", "points": [5, 10], "test": "ordinary", "codes": {
+      "RT88218": "Driver of a vehicle fail to stop after a road accident",
+      "RT88220": "Driver of a vehicle involved in a road accident fail to report that accident",
+      "RT88220B": "Road accident - aid and abet failure to report road accident",
+      "RT88221": "Driver of a vehicle fail to stop after road accident - give name and address of self and owner / vehicle details"
+    }},
+    {"provision": "RTA 1988 s.170(4)", "aiding": true, "disqualification": "discretionary", "points": [5, 10], "test": "ordinary", "codes": {
+      "RT88218B": "Aid, abet, counsel and procure the failure to stop a motor vehicle after a road accident"
+    }},
+    {"provision": "RTA 1988 s.172", "disqualification": "discretionary", "points": [6, 6], "test": "ordinary", "codes": {
+      "RT88567": "Fail to give information relating to the identification of the driver / rider of a vehicle when required"
+    }},
+    {"provision": "RTA 1988 s.1A", "disqualification": "obligatory", "points": [3, 11], "least": 24, "test": "extended", "mustTest": true, "codes": {
+      "RT88526": "Cause serious injury by dangerous driving",
+      "RT88526A": "Attempt to cause serious injury by dangerous driving"
+    }},
+    {"provision": "RTA 1988 s.1A", "aiding": true, "disqualification": "discretionary", "points": [10, 10], "test": "extended", "mustTest": true, "codes": {
+      "RT88526B": "Aid / abet the causing of serious injury by dangerous driving"
+    }},
+    {"provision": "RTA 1988 s.2", "disqualification": "obligatory", "points": [3, 11], "least": 12, "test": "extended", "mustTest": true, "codes": {
+      "RT88026": "Drive a motor vehicle dangerously"
+    }},
+    {"provision": "RTA 1988 s.2", "aiding": true, "disqualification": "discretionary", "points": [10, 10], "test": "extended", "mustTest": true, "codes": {
+      "RT88026B": "Aid / abet dangerous driving"
+    }},
+    {"provision": "RTA 1988 s.22", "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "RT88172": "Person in charge of m/vehicle / trailer permit it to remain at rest on a road so as to involve a danger",
+      "RT88508": "Cause vehicle to be left in a dangerous position"
+    }},
+    {"provision": "RTA 1988 s.23", "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "RT88505": "Carry passenger improperly on a motorcycle - Road Traffic Act 1988",
+      "RT88506": "Carry more than one passenger on a motorcycle"
+    }},
+    {"provision": "RTA 1988 s.2B", "disqualification": "obligatory", "points": [3, 11], "least": 12, "test": "extended", "half": true, "codes": {
+      "RT88564": "Cause death by careless / inconsiderate driving"
+    }},
+    {"provision": "RTA 1988 s.2C", "disqualification": "obligatory", "points": [3, 11], "least": 12, "test": "extended", "codes": {
+      "RA88050": "Cause serious injury by careless / inconsiderate driving"
+    }},
+    {"provision": "RTA 1988 s.3", "disqualification": "discretionary", "points": [3, 9], "test": "ordinary", "codes": {
+      "RT88575": "Drive a mechanically propelled vehicle on a road / in a public place without due care and attention",
+      "RT88576": "Drive a mechanically propelled vehicle on a road / in a public place without reasonable consideration to other users"
+    }},
+    {"provision": "RTA 1988 s.3", "aiding": true, "disqualification": "discretionary", "points": [3, 9], "test": "ordinary", "codes": {
+      "RT88575B": "Aid / abet driving of a mechanically propelled vehicle without due care and attention",
+      "RT88576B": "Aid / abet drive a mechanically propelled vehicle without reasonable consideration"
+    }},
+    {"provision": "RTA 1988 s.35", "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "PL02034": "Fail to stop a vehicle as directed by an accredited person while escorting load - Police Reform",
+      "PL02035": "Person driving a vehicle fail to proceed as directed by an accredited person while escorting load - Police Reform",
+      "RT88076": "Fail to stop vehicle when directed by PC / traffic warden / traffic officer / CSO engaged in regulation of road traffic",
+      "RT88079": "Driver of motor vehicle fail to proceed as directed by PC / Traffic Warden / Traffic Officer",
+      "RT88082": "Fail to stop vehicle for traffic survey when directed by constable / traffic warden / traffic officer",
+      "RT88085": "Fail to keep to a particular line for traffic survey when directed by PC / traffic warden / traffic officer",
+      "RT88088": "Fail to proceed to a particular point for traffic survey when directed by constable / traffic warden / traffic officer"
+    }},
+    {"provision": "RTA 1988 s.36", "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "RT88756": "Motor vehicle fail to comply with a stop sign - manned equipment",
+      "RT88757": "Motor vehicle fail to comply with a stop sign - automatic equipment",
+      "RT88760": "Motor vehicle fail to comply with solid white line road markings - manned equipment",
+      "RT88761": "Motor vehicle fail to comply with solid white line road markings - automatic equipment",
+      "RT88966": "Motor vehicle fail to comply with endorsable section 36 traffic sign - manned equipment",
+      "RT88967": "Motor vehicle fail to comply with endorsable section 36 traffic sign - automatic equipment",
+      "RT88970": "Motor vehicle fail to comply with endorsable section 36 traffic sign - other than manned or automatic equipment",
+      "RT88973": "Drive on motorway, fail to comply with red / green arrow / lane closure signals - manual detection",
+      "RT88974": "Drive on motorway, fail to comply with red / green arrow / lane closure signals - automatic equipment",
+      "RT88975": "Drive on road other than motorway, fail comply with red / green arrow / lane closure light signals",
+      "RT88976": "Drive on road other than motorway, fail comply with red / green arrow / lane closure light signals - automatic equipment",
+      "TR68249": "Fail to comply with automatic level crossing driver to phone",
+      "TS16004": "Overtake within controlled area of Zebra / Puffin pedestrian crossing",
+      "TS16005": "Stopping vehicle in Zebra / Puffin pedestrian crossing controlled area",
+      "TS16006": "Fail to comply with red light at puffin crossing",
+      "TS16010": "Overtake while approaching controlled area of parallel crossing",
+      "TS16011": "Stopping vehicle in parallel crossing controlled area",
+      "TS16012": "Fail to comply with red light at signal-controlled crossing",
+      "TS16013": "Stopping vehicle in controlled area of signal control crossing",
+      "TS16014": "Overtake while approaching controlled area of signal controlled crossing"
+    }},
+    {"provision": "RTA 1988 s.3A", "disqualification": "obligatory", "points": [3, 11], "least": 60, "tenYears": true, "test": "extended", "mustTest": true, "half": true, "codes": {
+      "RA88043": "Cause death by driving without due care and attention / reasonable consideration while unfit through drink",
+      "RA88044": "Cause death by driving without due care / consideration while unfit through drugs",
+      "RA88045": "Cause death by driving without due care / consideration while over specified limit - specified controlled drug",
+      "RA88047": "Cause death by due care while over prescribed limit",
+      "RA88048": "Cause death by due care and fail to provide specimen",
+      "RA88049": "Fail to give permission for a laboratory test on a blood specimen having caused a death",
+      "RT88501": "Cause death by due care while over prescribed limit"
+    }},
+    {"provision": "RTA 1988 s.3ZB", "disqualification": "obligatory", "points": [3, 11], "least": 12, "test": "extended", "half": true, "codes": {
+      "RA88042": "Cause death by driving a vehicle - driver unlicensed / uninsured"
+    }},
+    {"provision": "RTA 1988 s.3ZB", "aiding": true, "disqualification": "discretionary", "points": [10, 10], "test": "extended", "half": true, "codes": {
+      "RT88565B": "Aid abet counsel procure the causing of death by driving a vehicle - driver unlicensed / uninsured"
+    }},
+    {"provision": "RTA 1988 s.3ZC", "disqualification": "obligatory", "points": [3, 11], "least": 24, "test": "extended", "mustTest": true, "half": true, "codes": {
+      "RT88530": "Cause death by driving whilst disqualified"
+    }},
+    {"provision": "RTA 1988 s.3ZD", "disqualification": "obligatory", "points": [3, 11], "least": 24, "test": "extended", "mustTest": true, "codes": {
+      "RT88531": "Cause serious injury by driving whilst disqualified"
+    }},
+    {"provision": "RTA 1988 s.4(1)", "disqualification": "obligatory", "points": [3, 11], "least": 12, "tenYears": true, "test": "extended", "course": "yes", "highRisk": "second", "codes": {
+      "RT88339": "Drive whilst unfit through drink",
+      "RT88343": "Attempt to drive vehicle whilst unfit through drink"
+    }},
+    {"provision": "RTA 1988 s.4(1)", "disqualification": "obligatory", "points": [3, 11], "least": 12, "tenYears": true, "test": "extended", "codes": {
+      "RT88340": "Drive a vehicle whilst unfit through drugs",
+      "RT88344": "Attempt to drive vehicle whilst unfit through drugs"
+    }},
+    {"provision": "RTA 1988 s.4(2)", "disqualification": "discretionary", "points": [10, 10], "test": "ordinary", "course": "yes", "highRisk": "second", "codes": {
+      "RT88347": "In charge of vehicle whilst unfit through drink"
+    }},
+    {"provision": "RTA 1988 s.4(2)", "disqualification": "discretionary", "points": [10, 10], "test": "ordinary", "codes": {
+      "RT88348": "In charge of vehicle whilst unfit through drugs"
+    }},
+    {"provision": "RTA 1988 s.40A", "disqualification": "discretionary", "points": [3, 3], "again": true, "test": "ordinary", "unknown": "danger", "codes": {
+      "RT88253": "Use a motor vehicle / trailer in a condition likely to cause danger of injury",
+      "RT88457": "Use a motor vehicle / trailer with equipment likely to cause danger of injury",
+      "RT88458": "Cause use of motor vehicle / trailer - equipment in a condition likely to cause danger of injury",
+      "RT88459": "Permit use of a motor vehicle / trailer with equipment likely to cause danger of injury",
+      "RT88520": "Use a motor vehicle / trailer the number of passenger / manner carried likely to cause danger",
+      "RT88521": "Use on a road a motor vehicle / trailer - danger of injury due to weight / position / distribution / security of load",
+      "RT88553": "Cause use of a motor vehicle / trailer in a condition likely to cause danger of injury",
+      "RT88636": "Cause use of a motor vehicle / trailer with load likely to cause danger of injury",
+      "RT88853": "Permit use of a motor vehicle / trailer in a condition likely to cause danger of injury",
+      "RT88856": "Use a motor vehicle / trailer when the purpose for which it was used involved danger of injury",
+      "RT88857": "Cause use of a motor vehicle / trailer when the purpose for which it was used involved danger of injury",
+      "RT88858": "Permit use of a motor vehicle / trailer when the purpose for which it was used involved danger of injury",
+      "RT88936": "Permit use of a motor vehicle / trailer with load likely to cause danger of injury"
+    }},
+    {"provision": "RTA 1988 s.40A", "aiding": true, "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "RT88022B": "Aid / abet danger of injury due to vehicle condition",
+      "RT88023B": "Aid/abet danger of injury due to vehicle accessories",
+      "RT88033B": "Aid / abet danger of injury to passenger load",
+      "RT88474B": "Aid/abet danger of injury due to purpose of use"
+    }},
+    {"provision": "RTA 1988 s.41A", "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "unknown": "defect", "codes": {
+      "RC86020": "Fail to operate / apply brakes fitted to trailer",
+      "RC86024": "Use motor vehicle mixing tyres on the same axle",
+      "RC86026": "Use a motor vehicle fitted with mixed tyres on front and rear axles",
+      "RC86027": "Use a passenger vehicle with tyres with insufficient tread - less than 1.6mm",
+      "RC86028": "Use goods vehicle max gross weight of 3500kgs - tyre with less than 1.6mm depth of tread",
+      "RC86029": "Vehicle defect - use a light trailer - tyres with insufficient tread",
+      "RC86035": "Use a motor vehicle with defective steering gear",
+      "RC86121": "Use motor vehicle - mixing tyres on steerable and driven axles",
+      "RC86251": "Use a motor vehicle / trailer with defective brakes",
+      "RC86324": "Cause use of motor vehicle fitted with mixed tyres on the same axle",
+      "RC86326": "Cause the use of motor vehicle fitted with mixed tyres on front and rear axles",
+      "RC86327": "Vehicle defect - cause the use of a passenger vehicle fitted with tyres with insufficient tread",
+      "RC86328": "Cause use of a goods vehicle max gross weight of 3500kgs - tyre with less than 1.6mm depth of tread",
+      "RC86329": "Vehicle defect - cause use of light trailer - tyres with insufficient tread",
+      "RC86335": "Cause the use of a motor vehicle with defective steering gear",
+      "RC86376": "Tyres - Bulging (cause)",
+      "RC86377": "Tyres - Bulging (permit)",
+      "RC86379": "Tyres - Break/cut (cause)",
+      "RC86380": "Tyres - Break/cut (permit)",
+      "RC86382": "Cause use of motor vehicle / trailer with tyre with any of the ply / cord exposed",
+      "RC86383": "Permit use of motor vehicle / trailer with tyre with any of the ply / cord exposed",
+      "RC86393": "Use a moped - original tread pattern of a tyre fitted to the moped not clearly visible",
+      "RC86400": "Use a motor vehicle / trailer with incorrectly inflated tyre",
+      "RC86401": "Use a motor vehicle / trailer with tyre with cut in the fabric",
+      "RC86402": "Use a motor vehicle / trailer with tyre with lump / bulge / tear",
+      "RC86403": "Use a motor vehicle / trailer with tyre with any of the ply / cord exposed",
+      "RC86421": "Cause use of motor vehicle fitted with mixed tyres on steerable and driven axles",
+      "RC86422": "Cause use of a moped - original tread pattern of a tyre fitted to the moped not clearly visible - Con and Use Regs",
+      "RC86470": "Permit use of a moped - original tread pattern of a tyre fitted to the moped not clearly visible - Con and Use Regs",
+      "RC86530": "Vacuum/pressure warning device not fitted",
+      "RC86549": "Use motor vehicle / trailer - tyre less than 1 mm tread",
+      "RC86551": "Vehicle defect - cause the use of a motor vehicle / trailer with defective brakes",
+      "RC86556": "Use a motor cycle with tyre less than 1 mm tread",
+      "RC86624": "Permit the use of motor vehicle fitted with mixed tyres on the same axle",
+      "RC86626": "Permit the use of a motor vehicle fitted with mixed tyres on front and rear axles",
+      "RC86627": "Vehicle defect - permit the use of a passenger vehicle fitted with tyres with insufficient tread",
+      "RC86628": "Permit use goods vehicle max gross weight of 3500kgs - tyre with less than 1.6mm depth of tread",
+      "RC86629": "Permit use of light trailer - tyres with insufficient tread",
+      "RC86633": "Vehicle defect - cause the use of a motor vehicle / trailer ( not car / van ) with insufficient tyre tread",
+      "RC86635": "Permit the use of a motor vehicle with defective steering gear",
+      "RC86721": "Permit use of motor vehicles fitted with mixed tyres on steerable and driven axles",
+      "RC86851": "Vehicle defect - permit use of a motor vehicle / trailer with defective brakes",
+      "RC86885": "Use motor vehicle - tyres unsuitable",
+      "RC86886": "Cause use of motor vehicle - tyres unsuitable",
+      "RC86887": "Permit use of motor vehicle - tyres unsuitable",
+      "RC86888": "Use vehicle / trailer - tyre(s) not maintained",
+      "RC86889": "Cause use of vehicle tyres not maintained",
+      "RC86890": "Permit use of vehicle tyres not maintained",
+      "RC86994": "Use a wheeled motor vehicle / trailer with tyre unsuitable for use to which vehicle being put",
+      "RV86001": "Use goods vehicle max gross weight of 3500kgs - tyre manufacture date of more than 10 years old",
+      "RV86002": "Use bus - tyre manufacture date of more than 10 years old",
+      "RV86003": "Use minibus - tyre manufacture date of more than 10 years old",
+      "RV86004": "Use bus - tyre without week of manufacturing marking complying with ECE reg 30 / 54",
+      "RV86005": "Use minibus - tyre without week of manufacturing marking complying with ECE reg 30 / 54",
+      "RV86006": "Use goods vehicle max gross weight of 3500kgs - tyre without week of manufacturing marking complying with ECE 30 / 54",
+      "RV86007": "Use goods vehicle max gross weight of 3500kgs - re-treaded tyre - manufacture date of more than 10 years old",
+      "RV86008": "Use minibus - re-treaded tyre - manufacture date of more than 10 years old",
+      "RV86009": "Use bus - re-treaded tyre - manufacture date of more than 10 years old",
+      "RV86010": "Use goods vehicle max gross weight of 3500kgs - re-treaded tyre - without week of manufacturing marking",
+      "RV86011": "Use minibus - re-treaded tyre - without week of manufacturing marking",
+      "RV86012": "Use bus - re-treaded tyre - without week of manufacturing marking",
+      "RV86013": "Use goods vehicle max gross weight of 3500kgs - illegible date marked on re-treaded tyre sidewall",
+      "RV86014": "Use bus / minibus - illegible date marked on re-treaded tyre sidewall"
+    }},
+    {"provision": "RTA 1988 s.41D(a)", "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "RC86814": "Driver not in position to have proper control - endorsable offence",
+      "RC86815": "Driver of motor vehicle not in position to have full view - endorsable offence",
+      "RC86816": "Cause use of motor vehicle driver not having proper control - endorsable offence",
+      "RC86817": "Cause use of motor vehicle - driver not having full view - endorsable offence",
+      "RC86818": "Permit use of motor vehicle - driver not having proper control - endorsable offence",
+      "RC86819": "Permit use of motor vehicle - driver not having full view - endorsable offence"
+    }},
+    {"provision": "RTA 1988 s.41D(b)", "disqualification": "discretionary", "points": [6, 6], "test": "ordinary", "codes": {
+      "RC86823": "Supervisor of provisional licence holder use hand-held mobile phone / device - endorsable offence",
+      "RV86019": "Use a handheld mobile phone / device while driving a motor vehicle on a road - endorsable offence",
+      "RV86020": "Cause use of a hand-held mobile phone/ device while driving a motor vehicle on a road - endorseable offence",
+      "RV86021": "Permit use of a handheld mobile phone / device while driving a motor vehicle on a road - endorsable offence"
+    }},
+    {"provision": "RTA 1988 s.5(1)(a)", "disqualification": "obligatory", "points": [3, 11], "least": 12, "tenYears": true, "test": "extended", "course": "yes", "highRisk": "level", "codes": {
+      "RT88007": "Drive motor vehicle when alcohol level above limit",
+      "RT88326": "Attempt to drive motor vehicle - alcohol level above limit"
+    }},
+    {"provision": "RTA 1988 s.5(1)(a)", "aiding": true, "disqualification": "discretionary", "points": [10, 10], "test": "extended", "course": "yes", "codes": {
+      "RT88007B": "Aid / abet driving of a motor vehicle on a road / public place when alcohol level above the prescribed limit"
+    }},
+    {"provision": "RTA 1988 s.5(1)(b)", "disqualification": "discretionary", "points": [10, 10], "test": "ordinary", "course": "yes", "highRisk": "level", "codes": {
+      "RT88008": "In charge of motor vehicle - alcohol level above limit"
+    }},
+    {"provision": "RTA 1988 s.5A(1)(a) and (2)", "disqualification": "obligatory", "points": [3, 11], "least": 12, "tenYears": true, "test": "extended", "codes": {
+      "RT88584": "Drive motor vehicle with a proportion of a specified controlled drug above the specified limit",
+      "RT88586": "Attempt to drive a motor vehicle with a proportion of a specified controlled drug above the specified limit"
+    }},
+    {"provision": "RTA 1988 s.5A(1)(a) and (2)", "aiding": true, "disqualification": "discretionary", "points": [10, 10], "test": "extended", "codes": {
+      "RT88584B": "Aid abet the driving of a motor vehicle with a proportion of a specified controlled drug above the specified limit"
+    }},
+    {"provision": "RTA 1988 s.5A(1)(b) and (2)", "disqualification": "discretionary", "points": [10, 10], "test": "ordinary", "codes": {
+      "RT88585": "In charge of a motor vehicle with proportion of specified controlled drug above specified limit"
+    }},
+    {"provision": "RTA 1988 s.6", "disqualification": "discretionary", "points": [4, 4], "test": "ordinary", "codes": {
+      "RT88496": "Fail to co-operate with a preliminary test - motor vehicle offence"
+    }},
+    {"provision": "RTA 1988 s.7(6), driving or attempting", "disqualification": "obligatory", "points": [3, 11], "least": 12, "tenYears": true, "test": "extended", "course": "drink", "highRisk": "always", "codes": {
+      "RT88010": "Fail to provide specimen for analysis - vehicle driver"
+    }},
+    {"provision": "RTA 1988 s.7(6), in charge", "disqualification": "discretionary", "points": [10, 10], "test": "ordinary", "course": "drink", "highRisk": "always", "codes": {
+      "RT88011": "Fail to provide specimen - person in charge of vehicle"
+    }},
+    {"provision": "RTA 1988 s.7A(6), driving or attempting", "disqualification": "obligatory", "points": [3, 11], "least": 12, "tenYears": true, "test": "extended", "course": "drink", "highRisk": "always", "codes": {
+      "RT88652": "Drive / attempt to drive vehicle and fail to allow blood specimen taken while incapable of giving consent to be analysed"
+    }},
+    {"provision": "RTA 1988 s.7A(6), in charge", "disqualification": "discretionary", "points": [10, 10], "test": "ordinary", "course": "drink", "highRisk": "always", "codes": {
+      "RT88651": "In charge of a vehicle and fail to allow specimen of blood taken while incapable of giving consent to be analysed"
+    }},
+    {"provision": "RTA 1988 s.87(1)", "disqualification": "discretionary", "points": [3, 6], "test": "ordinary", "codes": {
+      "RT88334": "Drive a motor vehicle otherwise than in accordance with a licence - endorsable offence"
+    }},
+    {"provision": "RTA 1988 s.87(1)", "aiding": true, "disqualification": "discretionary", "points": [3, 6], "test": "ordinary", "codes": {
+      "RT88334B": "Aid / abet the driving of a motor vehicle otherwise than in accordance with a licence - endorseable offence"
+    }},
+    {"provision": "RTA 1988 s.92(10)", "disqualification": "discretionary", "points": [3, 6], "test": "ordinary", "codes": {
+      "RT88136": "Driving after making false declaration about physical fitness"
+    }},
+    {"provision": "RTA 1988 s.94(3A)", "disqualification": "discretionary", "points": [3, 6], "test": "ordinary", "codes": {
+      "RT88137": "Driving after failing to notify Secretary of State of disability"
+    }},
+    {"provision": "RTA 1988 s.94A", "disqualification": "discretionary", "points": [3, 6], "test": "ordinary", "codes": {
+      "RT88139": "Drive a motor vehicle on a road after refusal of grant / revocation of driving licence on account of disability"
+    }},
+    {"provision": "RTA 1988 s.96", "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "RT88147": "Drive a motor vehicle on a road with eyesight which did not comply with requirements",
+      "RT88148": "Refuse to submit to eyesight test required under section 96(2) RTA 1988"
+    }},
+    {"provision": "RTRA 1984 s.17(4)", "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "HV19016": "Drive HCV on M2 motorway on during traffic restriction period",
+      "HV19017": "Drive HCV on M20 without permission / direction",
+      "ME82001": "Drive vehicle the wrong way on a motorway",
+      "ME82002": "Drive a vehicle the wrong way on a motorway slip road",
+      "ME82003": "Drive a vehicle other than on the carriageway of a motorway",
+      "ME82004": "Vehicle enter motorway at prohibited place",
+      "ME82005": "Drive / move vehicle making 'u' turn on the motorway",
+      "ME82006": "Stop / cause to remain at rest a vehicle on a carriageway of motorway",
+      "ME82007": "Drive a vehicle backwards on a motorway",
+      "ME82009": "Drive on motorway hard shoulder / emergency refuge area",
+      "ME82011": "Drive / stop a vehicle on motorway central reservation / verge",
+      "ME82012": "Learner driver drive a vehicle while on motorway",
+      "ME82015": "Drive / stop / cause to remain at rest a motor vehicle drawing a trailer in offside lane of a motorway",
+      "ME82016": "Drive / move / cause to remain at rest a passenger carrying vehicle in right hand lane of a motorway",
+      "ME82017": "Prohibited vehicle in offside lane of motorway",
+      "ME82019": "In charge of animal carried in vehicle fail to prevent it remaining on motorway other than hard shoulder / refuge area",
+      "ME82020": "Fail to secure that animal not removed / permitted to leave a vehicle on a motorway",
+      "ME82021": "In charge of animal carried in a vehicle on a motorway fail ensure it was on a lead / otherwise kept under control",
+      "RR84012": "Use a vehicle on a special road which was not a class of traffic authorised for use on that road"
+    }},
+    {"provision": "RTRA 1984 s.17(4)", "aiding": true, "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "ME82012B": "Aid / abet a learner driver to drive on a motorway"
+    }},
+    {"provision": "RTRA 1984 s.25(5)", "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "TS16001": "Fail to accord precedence to pedestrian at zebra crossing",
+      "TS16002": "Stop a vehicle within pedestrian crossing limits of Zebra / Puffin crossing",
+      "TS16007": "Fail to accord precedence to pedestrian / cyclist at parallel crossing",
+      "TS16008": "Stop a vehicle within crossing limits of parallel crossing",
+      "ZP97001": "Stop a vehicle within pelican pedestrian crossing limits",
+      "ZP97003": "Stop vehicle in pelican crossing controlled area",
+      "ZP97004": "Fail to stop at red light at pelican crossing",
+      "ZP97005": "Overtake within pedestrian crossing limits",
+      "ZP97007": "Fail to accord precedence at a pelican crossing"
+    }},
+    {"provision": "RTRA 1984 s.28(3)", "disqualification": "discretionary", "points": [3, 3], "test": "ordinary", "codes": {
+      "RR84030": "Vehicle fail to stop for a person at a school crossing patrol - endorsable",
+      "RR84034": "Vehicle fail to wait at a school crossing patrol - endorsable"
+    }},
+    {"provision": "RTRA 1984 s.29(3)", "disqualification": "discretionary", "points": [2, 2], "test": "ordinary", "codes": {
+      "RR84081": "Use motor vehicle in a designated play street - outside London"
+    }},
+    {"provision": "RTRA 1984 s.89(1) (s.17(4) or s.16(1) where so charged)", "disqualification": "discretionary", "points": [3, 6], "test": "ordinary", "codes": {
+      "RR84018": "Speeding - exceed 70 mph motorway limit - automatic camera device",
+      "RR84019": "Speeding - exceed 70 mph motorway limit - manned equipment",
+      "RR84070": "Speeding - passenger motor vehicle and trailer exceeding 60 mph - motorway - ACD",
+      "RR84071": "Speeding - passenger motor vehicle and trailer exceeding 60 mph - motorway - manned equipment",
+      "RR84113": "Exceed a variable speed limit - automatic camera device",
+      "RR84129": "Speeding - passenger motor vehicle and trailer exceeding 50 mph - single carriageway road - ACD",
+      "RR84130": "Speeding - passenger motor vehicle and trailer exceeding 50 mph - single carriageway - manned equipment",
+      "RR84160": "Speeding - exceed temporary 60 mph restriction on a motorway ( road works ) - manned equipment",
+      "RR84161": "Speeding - exceed temporary 60 mph restriction on a motorway ( road works ) - automatic camera device",
+      "RR84162": "Speeding - passenger motor vehicle and trailer exceeding 60 mph - dual carriageway - ACD",
+      "RR84163": "Speeding - passenger motor vehicle and trailer exceeding 60 mph - dual carriageway - manned equipment",
+      "RR84166": "Drive a motor vehicle on a special road / motorway and exceed 50 mph speed limit - manned equipment",
+      "RR84167": "Drive a motor vehicle on a special road / motorway and exceed 60 mph speed limit - manned equipment",
+      "RR84168": "Exceed a 50mph speed restriction on a special road / motorway - automatic camera device",
+      "RR84169": "Speeding - exceed 60 mph special road / motorway limit - ACD",
+      "RR84197": "Exceed temporary 30mph speed restriction - roadworks - ACD",
+      "RR84198": "Exceed temporary 40mph speed restriction - roadworks - ACD",
+      "RR84199": "Exceed temporary 50 mph speed restriction in contravention of a Local Traffic Order - ACD",
+      "RR84200": "Speeding - exceed temporary restriction of 30mph on a motorway (road works) - ACD",
+      "RR84203": "Speeding - exceed 5 / 18 / 20 / 30 / 40 / 50 / 60 mph limit for a goods vehicle - manned equipment",
+      "RR84204": "Speeding - exceed 5 / 18 / 20 / 30 / 40 / 50 / 60 mph limit for a goods vehicle - unmanned automatic equipment",
+      "RR84205": "Speeding - exceed limit for type of vehicle (not goods/passenger vehicle) - manned equipment",
+      "RR84206": "Speeding - exceed limit for type of vehicle ( not goods / passenger vehicle) - unmanned automatic equipment",
+      "RR84207": "Speeding - exceed limit for passenger vehicle - manned equipment",
+      "RR84208": "Speeding - exceed limit for passenger vehicle - automatic camera device",
+      "RR84210": "Speeding - exceed 20 mph - Local Order - manned equipment",
+      "RR84211": "Exceed 40 mph speed limit in contravention of a Local Traffic Order - manned equipment",
+      "RR84212": "Exceed 50 mph speed limit in contravention of a Local Traffic Order - manned equipment",
+      "RR84213": "Exceed 30 mph speed limit in contravention of a Local Traffic Order - manned equipment",
+      "RR84214": "Exceed 60 mph speed limit in contravention of a Local Traffic Order - manned equipment",
+      "RR84215": "Exceed a temporary 40mph speed restriction on a motorway - manned equipment",
+      "RR84216": "Exceed a temporary 50mph speed restriction on a motorway - manned equipment",
+      "RR84217": "Exceed a temporary 30mph speed limit in contravention of a Local Traffic Order - manned equipment",
+      "RR84218": "Exceed temporary 40 mph speed restriction in contravention of a Local Traffic Order - manned equipment",
+      "RR84219": "Exceed temporary 50 mph speed restriction in contravention of a Local Traffic Order - manned equipment",
+      "RR84220": "Exceed a 20 mph speed limit in contravention of a Local Traffic Order - automatic camera device",
+      "RR84221": "Exceed a 30 mph speed limit in contravention of a Local Traffic Order - automatic camera device",
+      "RR84222": "Exceed a 40 mph speed limit in contravention of a Local Traffic Order - automatic camera device",
+      "RR84223": "Exceed a 50 mph speed limit in contravention of a Local Traffic Order - automatic camera device",
+      "RR84224": "Exceed a 60 mph speed limit in contravention of a Local Traffic Order - automatic camera device",
+      "RR84225": "Exceed a temporary 40mph speed restriction on a motorway - automatic camera device",
+      "RR84226": "Exceed a temporary 50mph speed restriction on a motorway in contravention of a Local Traffic Order - ACD",
+      "RR84228": "Exceed a variable speed limit - manned equipment",
+      "RR84231": "Speeding - motor caravan / car derived van / DPV and trailer exceeding 60 mph - motorway - manned equipment",
+      "RR84232": "Exceed variable speed limit in contravention of a Traffic Regulation Order - automatic camera device",
+      "RR84233": "Exceed variable speed limit in contravention of Secretary of State Order - automatic camera device",
+      "RR84234": "Exceed temporary 50mph speed restriction - roadworks - ACD",
+      "RR84235": "Speeding - exceed 20 mph on restricted road in Wales - automatic camera device",
+      "RR84236": "Speeding - exceed 20 mph on restricted road in Wales - manned equipment",
+      "RR84237": "Speeding - exceed temporary 60mph restriction (roadworks) - manned equipment",
+      "RR84242": "Exceed a temporary 20mph speed restriction - roadworks - manned equipment",
+      "RR84243": "Exceed a temporary 20mph speed restriction - roadworks - ACD",
+      "RR84702": "Speeding - exceed 40 mph special road / motorway limit - ACD",
+      "RR84703": "Drive a motor vehicle on a special road / motorway and exceed 40 mph speed limit - manned equipment",
+      "RR84705": "Speeding - exceed 40 mph on restricted road - manned equipment",
+      "RR84706": "Speeding - exceed 30 mph on restricted road in England - manned equipment",
+      "RR84707": "Speeding - exceed 30 mph on restricted road in England - automatic camera device",
+      "SV77006": "Exceeding 50 mph on dual carriageway (offence detected by unmanned automatic equipment as provided for by Road Traffic",
+      "SV77007": "Exceeding 50 mph on dual carriageway (other than detected by unmanned automatic equipment under Road Traffic Act 1991s",
+      "SV77009": "Exceeding 60mph on dual carriageway (other than detected by unmanned automatic equipment under Road Traffic Act 1991 s",
+      "SV77010": "Speeding - motor vehicle exceed 70 mph on a dual carriageway - automatic camera device",
+      "SV77011": "Speeding - motor vehicle exceed 70 mph on a dual carriageway - manned equipment",
+      "SV77012": "Exceeding 50mph on single carriageway (offence detected by unmanned automatic equipment as provided for by Road Traffi",
+      "SV77013": "Exceeding 50mph on single carriageway (other than detected by unmanned automatic equipment under Road Traffic Act 1991",
+      "SV77014": "Speeding - motor vehicle - exceed 60 mph - automatic camera device",
+      "SV77015": "Motor vehicle exceed 60 mph on single carriageway - manned equipment"
+    }},
+    {"provision": "Stealing or attempting to steal a motor vehicle", "disqualification": "discretionary", "points": null, "codes": {
+      "TH68013": "Theft of motor vehicle",
+      "TH68013A": "Attempt theft of motor vehicle"
+    }},
+    {"provision": "Theft Act 1968 s.12 (motor vehicle)", "disqualification": "discretionary", "points": null, "codes": {
+      "TH68050": "Take a motor vehicle without the owners consent",
+      "TH68052": "Drive a motor vehicle which had been taken without the owner's consent",
+      "TH68054": "Carried in / on a motor vehicle taken without the owners consent"
+    }},
+    {"provision": "Theft Act 1968 s.12A", "disqualification": "obligatory", "points": [3, 11], "least": 12, "test": "extended", "codes": {
+      "TH68141": "Aggravated vehicle taking - ( initial taker ) and dangerous driving",
+      "TH68142": "Aggravated vehicle taking - ( initial taker ) and injury caused by accident",
+      "TH68143": "Aggravated vehicle taking - ( initial taker ) and property damage £5000 or over",
+      "TH68144": "Aggravated vehicle taking - (initial taker) and property damage under £5000",
+      "TH68145": "Aggravated vehicle taking - ( initial taker ) and vehicle damage of £5000 or over",
+      "TH68146": "Aggravated vehicle taking - (initial taker) and vehicle damage under £5000",
+      "TH68147": "Aggravated vehicle taking - ( driver did not take ) and dangerous driving",
+      "TH68148": "Aggravated vehicle taking - ( driver did not take ) and injury caused by accident",
+      "TH68149": "Aggravated vehicle taking - ( driver did not take ) and property damage £5000 or over",
+      "TH68150": "Aggravated vehicle taking - (driver did not take) and property damage under £5000",
+      "TH68151": "Aggravated vehicle taking - ( driver did not take ) and vehicle damage of £5000 or over",
+      "TH68152": "Aggravated vehicle taking - (driver did not take) and vehicle damage under £5000",
+      "TH68153": "Aggravated vehicle taking - ( being carried on ) and dangerous driving",
+      "TH68154": "Aggravated vehicle taking - ( being carried on ) and injury caused by an accident",
+      "TH68155": "Aggravated vehicle taking - ( being carried on ) and property damage of £5000 or over",
+      "TH68156": "Aggravated vehicle taking - ( being carried on ) and property damage under £5000",
+      "TH68157": "Aggravated vehicle taking - ( being carried on ) and vehicle damage of £5000 or over",
+      "TH68158": "Aggravated vehicle taking - (being carried on) and vehicle damage under £5000",
+      "TH68159": "Aggravated vehicle taking - (driver did not take) vehicle and property damage under £5000",
+      "TH68160": "Aggravated vehicle taking - (initial taker) vehicle and property damage under £5000",
+      "TH68161": "Aggravated vehicle taking - (being carried on) vehicle and property damage under £5000",
+      "TH68162": "Aggravated vehicle taking - ( initial taker ) death caused by accident",
+      "TH68163": "Aggravated vehicle taking - ( driver did not initially take ) death caused by accident",
+      "TH68164": "Aggravated vehicle taking - ( being carried in / on ) and death caused by an accident",
+      "TH68166": "Aggravated vehicle taking - (driver did not take) vehicle and property damage over £5000"
+    }},
+    {"provision": "Theft Act 1968 s.25 (theft or taking of motor vehicles)", "disqualification": "discretionary", "points": null, "codes": {
+      "TH68079": "Going equipped for theft of a motor vehicle",
+      "TH68080": "Going equipped for the taking of a motor vehicle without consent"
+    }}
+  ]
+}

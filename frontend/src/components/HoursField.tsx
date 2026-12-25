@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Adds } from './Icons'
 import { apart, changed, DAY, DAYS, lengthInWords, lengthOf, minutesOf, NO_HOURS, timeOf, type Hours } from '../hours'
 
 const STEP = 15
@@ -48,7 +49,8 @@ function DayBar({ value, starts, onChange }: { value: Hours; starts: number; onC
     setDraft(next)
   }
 
-  const spans = a === null || b === null ? [] : a < b ? [[a, b]] : [[0, b], [a, DAY]]
+  // The same time twice is a time alone.
+  const spans = a === null || b === null || from === until ? [] : a < b ? [[a, b]] : [[0, b], [a, DAY]]
   const pct = (m: number) => `${(m / DAY) * 100}%`
 
   return (
@@ -192,7 +194,7 @@ export default function HoursField({
             ])
           }
         >
-          + Add different hours for other days
+          <Adds>Add different hours for other days</Adds>
         </button>
       )}
     </div>

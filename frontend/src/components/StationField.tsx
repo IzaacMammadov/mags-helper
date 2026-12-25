@@ -2,45 +2,30 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import OpeningTimes from './OpeningTimes'
 import { fuzzyFind } from '../fuzzy'
 import { likePostcode, loadPostcodes, milesBetween, placeOf, postcodeIn, type Place } from '../places'
-import stations from '../policeStations.json'
 import { onMoved } from '../moved'
-
-// Every police station in the UK whose details could be had, as at 23 December 2026: the
-// forces' shared station finder, Police Scotland, Avon and Somerset Police, the Metropolitan
-// Police and nidirect; and for Northern Ireland, names, and some addresses there, in London and in Scotland, © OpenStreetMap contributors (ODbL).
-// The same list, with each source, is police_stations.csv.
-// Found by name, town, street or postcode alike.
-const plain = (text: string) => text.toLowerCase().replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
-const STATIONS = stations.map((s) => ({
-  name: s.name,
-  address: s.address,
-  hours: s.hours,
-  at: s.at as Place,
-  shut: 'shut' in s,
-  label: s.name,
-  byName: ` ${plain(s.name)}`,
-  byAll: ` ${plain(`${s.name} ${s.address}`)}`,
-}))
+import { STATIONS, wordsOf, type Station } from '../stations'
+import { couldNotLoad } from '../tables'
 
 /** The stations that match, by name before address. Only what matches nothing as spelt is
  * put to the slower search that allows for a misspelling. */
-function find(typed: string) {
-  const parts = plain(typed).split(' ').filter(Boolean).map((w) => ` ${w}`)
+function find(stations: Station[], typed: string) {
+  const parts = wordsOf(typed)
   if (parts.length === 0) return []
-  const named = STATIONS.filter((s) => parts.every((w) => s.byName.includes(w)))
+  const named = stations.filter((s) => parts.every((w) => s.byName.includes(w)))
   const first = named.filter((s) => s.byName.startsWith(parts[0]))
-  const placed = STATIONS.filter((s) => !named.includes(s) && parts.every((w) => s.byAll.includes(w)))
+  const placed = stations.filter((s) => !named.includes(s) && parts.every((w) => s.byAll.includes(w)))
   const found = [...first, ...named.filter((s) => !first.includes(s)), ...placed]
-  return (found.length > 0 ? found : fuzzyFind(STATIONS, typed)).slice(0, 30)
+  return (found.length > 0 ? found : fuzzyFind(stations, typed)).slice(0, 30)
 }
 
 /** The stations nearest a place, those open to the public or not. */
-const nearest = (from: Place) =>
-  STATIONS.map((s) => ({ ...s, miles: milesBetween(from, s.at) }))
+const nearest = (stations: Station[], from: Place) =>
+  stations
+    .map((s) => ({ ...s, miles: milesBetween(from, s.at) }))
     .sort((a, b) => a.miles - b.miles)
     .slice(0, 12)
 
-type Shown = (typeof STATIONS)[number] & { miles?: number }
+type Shown = Station & { miles?: number }
 
 /** A police station: found by typing part of its name or address, or
  * the nearest found by typing a postcode, or typed in where it is not listed.
@@ -102,7 +87,9 @@ export default function StationField({
   }
 
   const sought = useDeferredValue(text)
-  const picked = useMemo(() => STATIONS.find((s) => s.name === text.trim()), [text])
+  // They can come after the page is drawn, and what is in the box is then looked for again.
+  const stations = STATIONS
+  const picked = useMemo(() => stations.find((s) => s.name === text.trim()), [stations, text])
   const [near, setNear] = useState<{ typed: string; stations: Shown[] | null; failed?: boolean } | null>(null)
   const postcode = postcodeIn(text) !== null
   const begun = likePostcode(text)
@@ -112,24 +99,24 @@ export default function StationField({
     if (begun) loadPostcodes().then(() => setLoaded(true), () => {})
   }, [begun])
   useEffect(() => {
-    if (!postcode) return
+    if (!postcode || stations.length === 0) return
     let current = true
     placeOf(text).then(
       (at) => {
         if (!current) return
-        const stations = at && nearest(at)
-        setNear({ typed: text, stations })
+        const close = at && nearest(stations, at)
+        setNear({ typed: text, stations: close })
         // Enter takes the nearest that is open to the public.
-        setActive(Math.max(0, stations?.findIndex((s) => !s.shut) ?? 0))
+        setActive(Math.max(0, close?.findIndex((s) => !s.shut) ?? 0))
       },
       () => current && setNear({ typed: text, stations: null, failed: true }),
     )
     return () => {
       current = false
     }
-  }, [text, postcode])
+  }, [stations, text, postcode])
   const nearby = postcode && near?.typed === text ? near : null
-  const named = useMemo<Shown[]>(() => (sought.trim().length > 1 ? find(sought) : []), [sought])
+  const named = useMemo<Shown[]>(() => (sought.trim().length > 1 ? find(stations, sought) : []), [stations, sought])
   const found = postcode ? (nearby?.stations ?? []) : named
   const shown = open && !picked ? found : []
 
@@ -178,7 +165,7 @@ export default function StationField({
             } else if (e.key === 'Enter' && open && !picked && text.trim().length > 1) {
               e.preventDefault()
               // The list on screen may be a letter behind what has been typed.
-              const now = postcode || sought === text ? found : find(text)
+              const now = postcode || sought === text ? found : find(stations, text)
               if (now[active]) choose(now[active].name)
             } else if (e.key === 'Escape' || e.key === 'Tab') setOpen(false)
           }}
@@ -208,7 +195,14 @@ export default function StationField({
           </ul>
         )}
       </div>
-      {postcode && !nearby && !loaded && <p className="mh-hint mh-cond__note">Loading postcodes…</p>}
+      {stations.length === 0 && text.trim().length > 1 && (couldNotLoad('stations.json') || open) && (
+        <p className="mh-hint mh-cond__note" role={couldNotLoad('stations.json') ? 'alert' : undefined}>
+          {couldNotLoad('stations.json')
+            ? 'The police stations could not be loaded. Check the internet connection and try again.'
+            : 'Loading police stations…'}
+        </p>
+      )}
+      {stations.length > 0 && postcode && !nearby && !loaded && <p className="mh-hint mh-cond__note">Loading postcodes…</p>}
       {nearby && !nearby.stations && (
         <p className="mh-hint mh-cond__note" role="alert">
           {nearby.failed

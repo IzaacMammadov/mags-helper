@@ -2,6 +2,7 @@ import { dischargesOf, type CdEntry, type Discharge } from './breaches'
 import { CO_LABEL, type CoEntry, type CoLeft } from './community'
 import {
   committalRoute,
+  onlyFined,
   routeOf,
   summaryReach,
   SCH_2_PARA_5_4,
@@ -10,8 +11,10 @@ import {
   type OrderCourt,
   type SummaryReach,
 } from './orders'
+import { drivingRule } from './drivingRules'
 import { SSO_LABEL, type SsoEntry } from './sso'
 import { isSmallValue } from './caseSentence'
+import type { Minimum, RecordQuestion } from './minimum'
 import type { Offence } from './types'
 
 /** One Crown Court prior matter that has to travel to the Crown Court, and the
@@ -60,8 +63,12 @@ export interface CommittalName {
   co?: CoLeft | null
   /** Of a prior order, every offence it stands for here, by key. */
   its?: string[]
+  /** And each of them by its title, for the words read to the Defendant. */
+  offences?: string[]
   /** Of a discharge left running, that another offence it was imposed with is dealt with. */
   apart?: boolean
+  /** What is ordered for it all the same, to follow in the same line: ", with compensation of £50 to Tesco". */
+  also?: string
 }
 
 /** A charge sent for trial under s.51 of the Crime and Disorder Act 1998. */
@@ -79,7 +86,20 @@ export interface ChargeEntry {
   /** And if so, whether the Defendant pleaded guilty to it at an earlier hearing, so that there is
    * nothing left to try. */
   pleaded?: boolean | null
+  /** What is said of the Defendant's record, or of the offence, where a minimum sentence turns on it. */
+  record?: Partial<Record<RecordQuestion, boolean | null>>
+  /** Whether the goods taken from a shop were worth more than £200. */
+  worthMore?: boolean | null
+  /** Worked out from the record each time: what has been asked of it, which of that is waiting, and the minimum
+   * sentence it leaves here. */
+  asked?: RecordQuestion[]
+  waiting?: RecordQuestion
+  minimum?: Minimum
 }
+
+/** Whether the charge is triable only on indictment waits on an answer. */
+const undecided = ({ offence, waiting }: ChargeEntry): boolean =>
+  waiting !== undefined && offence.limits?.least !== 'second'
 
 /** A new offence in a partial result, which has to carry its own route: the ones
  * that could be committed in their own right are what the section 14 question is
@@ -120,6 +140,9 @@ interface CommittalBase {
   /** What the bench has marked as taking no separate penalty, and so does not send up. The
    * new offences and this court's orders named below are without them. */
   passed: CommittalName[]
+  /** The charges among those which cannot be committed whatever the bench says, as their classification gives
+   * them no route. */
+  barred: CommittalName[]
   /** The charges sent for trial and not committed: the indictable-only ones, and those related to
    * them. Nothing else goes up with them of itself, but a related offence there is already a
    * conviction for can be committed because of them. */
@@ -140,13 +163,15 @@ interface CarriedCommittal extends CommittalBase {
 }
 
 /** The single instruction the whole case resolves to, where every new offence is
- * summary but a Crown Court order still has to go up. Nothing is left to decide:
+ * summary, or carries only a fine in either court, but a Crown Court order still has to go up. Nothing is left to decide:
  * this court's powers would have been enough for everything else, so the question
  * of committing for sentence cannot arise. */
 export interface FullCommittal extends CarriedCommittal {
   kind: 'full'
   /** The new offences, labelled as the charges are. */
   charges: CommittalName[]
+  /** How they are described: some triable either way carry only a fine in either court. */
+  described: string
   /** Where every charge is sent for trial: the prior orders, whichever court made them, which the
    * Crown Court can deal with once it convicts. Empty otherwise. */
   left: LeftMatter[]
@@ -189,8 +214,7 @@ export interface PartialCommittal extends CarriedCommittal {
  * separate penalty with the rest. */
 export interface RestrictedCommittal extends CommittalBase {
   kind: 'restricted'
-  /** The new offences in charge order, each knowing whether it travels. Never empty,
-   * and all summary. */
+  /** The new offences in charge order, each knowing whether it travels. All summary. */
   charges: RestrictedCharge[]
   /** This court's own suspended sentence order, committed under s.20(4)(b). Zero or
    * one, and only ever one where the Crown Court order going up is of another kind. */
@@ -269,7 +293,7 @@ function oneOrder(entries: { id: number; court: OrderCourt | null; offence: Offe
 /** The route a new offence gives. Small-value criminal damage is classed as either-way but
  * dealt with as summary, and cannot be committed under s.14 (Magistrates' Courts Act 1980,
  * ss.22 and 33). */
-const chargeRoute = (offence: Offence) => (isSmallValue(offence) ? 'summary' : committalRoute(offence))
+export const chargeRoute = (offence: Offence) => (isSmallValue(offence) ? 'summary' : committalRoute(offence))
 
 /** Triable only on indictment, so that this court can only send it for trial. */
 export const isIndictableOnly = (offence: Offence): boolean => offence.classification?.kind === 'indictable'
@@ -280,6 +304,7 @@ export const isIndictableOnly = (offence: Offence): boolean => offence.classific
  * either-way offence is judged against the indictable-only ones, and a summary one against the
  * either-way offences going with them as well. */
 export function couldGoWith(entry: ChargeEntry, all: ChargeEntry[]): CommittalName[] {
+  if (undecided(entry)) return []
   const summary = summaryReach(entry.offence) !== null
   if (!summary && entry.offence.classification?.kind !== 'either_way') return []
   return named(all).filter(
@@ -293,10 +318,35 @@ export function couldGoWith(entry: ChargeEntry, all: ChargeEntry[]): CommittalNa
 /** Where a charge goes: sent for trial, or dealt with as a conviction, whether that is here or on a
  * committal for sentence. Null until what settles it is answered. */
 export function destination(entry: ChargeEntry, all: ChargeEntry[]): 'trial' | 'sentence' | null {
+  if (undecided(entry)) return null
   if (isIndictableOnly(entry.offence)) return 'trial'
   if (couldGoWith(entry, all).length === 0 || entry.related === false) return 'sentence'
   if (entry.related == null || entry.pleaded == null) return null
   return entry.pleaded ? 'sentence' : 'trial'
+}
+
+/** The charges as changed, with whether one is related to others asked again wherever what was said no longer
+ * answers it: a Yes, where one of those it was said of has gone, and a No, where there is now another. An
+ * answer can itself bring a charge in among those another is asked about, or take it out, so this goes on until
+ * nothing more changes. */
+export function stillRelated(before: ChargeEntry[], after: ChargeEntry[]): ChargeEntry[] {
+  const askedOf = (id: number, all: ChargeEntry[]): number[] => {
+    const entry = all.find((c) => c.id === id)
+    return entry ? couldGoWith(entry, all).map((c) => Number(c.key.replace('charge-', ''))) : []
+  }
+  for (let now = after; ; ) {
+    const next = now.map((entry) => {
+      if (entry.related == null) return entry
+      const was = askedOf(entry.id, before)
+      const is = askedOf(entry.id, now)
+      const holds = entry.related
+        ? was.length > 0 && was.every((id) => is.includes(id))
+        : is.every((id) => was.includes(id))
+      return holds ? entry : { ...entry, related: null, pleaded: null }
+    })
+    if (next.every((entry, i) => entry === now[i])) return now
+    now = next
+  }
 }
 
 /** Each charge with the name its card carries, numbered before any is left out. */
@@ -309,10 +359,16 @@ export const sentForTrial = (all: ChargeEntry[]): SentName[] =>
     .filter((c) => destination(c, all) === 'trial')
     .map(({ key, label, title, offence }) => ({ key, label, title, related: !isIndictableOnly(offence) }))
 
-/** What lets a new offence follow an order made for a summary offence under s.20(4)(a).
- * Every either-way offence is punishable with imprisonment. */
-const chargeReach = (offence: Offence): SummaryReach | null =>
-  offence.classification?.kind === 'either_way' ? 'imprisonment' : summaryReach(offence)
+/** What lets a new offence follow an order made for a summary offence under s.20(4)(a). Some
+ * either-way offences are punishable with imprisonment in neither court. */
+export function chargeReach(offence: Offence): SummaryReach | null {
+  if (onlyFined(offence)) return drivingRule(offence) ? 'disqualification' : null
+  return offence.classification?.kind === 'either_way' ? 'imprisonment' : summaryReach(offence)
+}
+
+/** Whether an offence raises the question of committing under s.14. One which carries only a fine in either
+ * court does not, though it is triable either way: a Magistrates' Court can fine as much. */
+export const raisesPowers = (offence: Offence): boolean => chargeRoute(offence) === 'indictment' && !onlyFined(offence)
 
 /** What to do where a Crown Court order has to be committed to the Crown Court.
  *
@@ -335,15 +391,17 @@ const chargeReach = (offence: Offence): SummaryReach | null =>
  * An offence related to one sent for trial, and already pleaded guilty to, compels the case up as
  * well. It is the second kind again, s.18 taking the place of s.20(2) for that offence and carrying the rest under it.
  *
- * Null where none arises: no charges, nothing to send up, or an order or
- * a new offence the tool cannot classify well enough to say. */
+ * A charge the classification does not settle, being civil proceedings or enforcement, cannot go up with
+ * the order, and takes no separate penalty as whatever else cannot. The order goes up all the same.
+ *
+ * Null where none arises: no charges, or nothing to send up. */
 export function committalAdvice(
   all: ChargeEntry[],
   ssos: SsoEntry[],
   cos: CoEntry[],
   cds: CdEntry[],
   /** The charges and orders marked as taking no separate penalty, by key. */
-  marked: Set<string> = new Set(),
+  ticked: Set<string> = new Set(),
   /** What becomes of this court's own community order where it takes none. */
   coLeft: CoLeft | null = null,
 ): CommittalAdvice | null {
@@ -358,6 +416,7 @@ export function committalAdvice(
       key,
       label,
       title: madeFor(offences).title,
+      offences: offences.map((o) => o.title),
     })
     const left: LeftMatter[] = [
       ...(ssos.length > 0
@@ -372,8 +431,12 @@ export function committalAdvice(
       ...(cos.length > 0 ? [{ ...order(`co-${cos[0].id}`, CO_LABEL, cos.map((e) => e.offence)), ...LEAVE_CO }] : []),
       ...dischargesOf(cds).map((d) => ({ ...order(`cd-${d.id}`, d.label, d.entries.map((e) => e.offence)), ...LEAVE_CD })),
     ]
-    return { kind: 'full', matters: [], passed: [], sent, carriers: [], ownMatters: [], charges: [], left }
+    return { kind: 'full', matters: [], passed: [], barred: [], sent, carriers: [], ownMatters: [], charges: [], described: '', left }
   }
+  const barred: CommittalName[] = charges
+    .filter((c) => chargeRoute(c.offence) === null)
+    .map((c) => ({ key: `charge-${c.id}`, label: c.label, title: c.offence.title }))
+  const marked = new Set([...ticked, ...barred.map((c) => c.key)])
   const isRelated = (c: ChargeEntry) =>
     sent.length > 0 && c.related === true && c.pleaded === true && chargeRoute(c.offence) === 'indictment'
 
@@ -436,11 +499,11 @@ export function committalAdvice(
   // depends on which footing the committal turns out to rest on.
   const ownSso: CommittalName[] =
     sso && sso.court === 'magistrates'
-      ? [{ key: `sso-${sso.id}`, label: SSO_LABEL, title: madeFor(sso.offences).title }]
+      ? [{ key: `sso-${sso.id}`, label: SSO_LABEL, title: madeFor(sso.offences).title, offences: madeFor(sso.offences).offences }]
       : []
   const ownCo: CommittalName[] =
     co && co.court === 'magistrates'
-      ? [{ key: `co-${co.id}`, label: CO_LABEL, title: madeFor(co.offences).title, co: coLeft, its: cos.map((e) => `co-${e.id}`) }]
+      ? [{ key: `co-${co.id}`, label: CO_LABEL, title: madeFor(co.offences).title, offences: madeFor(co.offences).offences, co: coLeft, its: cos.map((e) => `co-${e.id}`) }]
       : []
   // An order for conditional discharge is for one offence (s.80(1)), so of those imposed together some
   // can be left running and the rest go.
@@ -460,14 +523,8 @@ export function committalAdvice(
   // on s.20(4) instead, which is a different and narrower instruction.
   const carriers = matters.filter((m) => m.carries)
   if (carriers.length === 0 && !eighteen) {
-    // Section 20(4) applies where the order's offence is summary — which has to be
-    // known of every one of them, not assumed of an order the classification leaves
-    // unsettled.
-    if (!matters.every((m) => m.route === 'summary')) return null
-
-    // One the classification leaves unsettled is not assumed to be anything: nothing is said
-    // and the cards' advice stands.
-    if (!charges.every((c) => chargeRoute(c.offence) !== null)) return null
+    // Section 20(4) applies where the order's offence is summary. An order whose offence the
+    // classification leaves unsettled goes up on this footing too, being the narrower of the two.
 
     // Only an offence punishable with imprisonment or driving disqualification can
     // follow such an order. One that is not takes no separate penalty.
@@ -477,6 +534,7 @@ export function committalAdvice(
         label: c.label,
         title: c.offence.title,
         ownRight: chargeRoute(c.offence) === 'indictment',
+        raises: raisesPowers(c.offence),
         reach: chargeReach(c.offence),
         related: false,
       }))
@@ -494,8 +552,8 @@ export function committalAdvice(
 
     // An either-way offence raises the s.14 question, which settles what goes up with it as
     // well as the power it goes under.
-    if (going.some((c) => c.ownRight)) {
-      return { kind: 'partial', narrow: true, matters, passed, sent, carriers, ownMatters: ownSso.filter(up), ownOrders, charges: going }
+    if (going.some((c) => c.raises)) {
+      return { kind: 'partial', narrow: true, matters, passed, barred, sent, carriers, ownMatters: ownSso.filter(up), ownOrders, charges: going }
     }
 
     const committedForSentence = going.some((c) => c.reach !== null)
@@ -504,6 +562,7 @@ export function committalAdvice(
       kind: 'restricted',
       matters,
       passed,
+      barred,
       sent,
       charges: going,
       // The one order of this court's that s.20(4) does name.
@@ -517,13 +576,13 @@ export function committalAdvice(
   // under it as well, so it is all dealt with together.
   const own = [...ownSso, ...ownCo, ...ownCds].filter(up)
 
-  // The new offences, each with the route its classification allows. An offence the
-  // classification does not settle gets null, and is never assumed either way.
+  // The new offences, each with the route its classification allows.
   const going = charges.map((c) => ({
     key: `charge-${c.id}`,
     label: c.label,
     title: c.offence.title,
     route: chargeRoute(c.offence),
+    raises: raisesPowers(c.offence),
     reach: chargeReach(c.offence),
     related: isRelated(c),
   })).filter(up)
@@ -533,12 +592,13 @@ export function committalAdvice(
   // that decides which power the new offences travel under, and so what the Crown
   // Court can do with them. Not a judgement the tool can make, so it stops here and
   // says why.
-  if (going.some((c) => c.route === 'indictment')) {
+  if (going.some((c) => c.raises || c.related)) {
     return {
       kind: 'partial',
       narrow: false,
       matters,
       passed,
+      barred,
       sent,
       carriers,
       ownMatters: own,
@@ -554,18 +614,19 @@ export function committalAdvice(
     }
   }
 
-  // Otherwise every new offence must be summary before anything can be said. One
-  // whose classification does not settle the point is not assumed to be summary.
-  if (!going.every((c) => c.route === 'summary')) return null
-
   return {
     kind: 'full',
     matters,
     passed,
+    barred,
     sent,
     carriers,
     ownMatters: own,
     charges: going.map((c) => ({ key: c.key, label: c.label, title: c.title })),
+    described: [
+      ...(going.some((c) => c.route === 'summary') ? ['summary'] : []),
+      ...(going.some((c) => c.route === 'indictment') ? ['non-imprisonable'] : []),
+    ].join(' or '),
     left: [],
   }
 }
@@ -583,6 +644,9 @@ export interface CommittalHeading {
   title: string
   /** Said after everything else, as a sentence of its own. */
   after?: string
+  /** What stands in place of both in the last result of all, which leaves it to its bullets to say what goes and what
+   * takes no separate penalty. */
+  final?: string
 }
 
 export function committalHeading(going: string[], passed: string[], sent: string[] = []): CommittalHeading {
@@ -591,11 +655,21 @@ export function committalHeading(going: string[], passed: string[], sent: string
   if (going.length + passed.length === 0 && sent.length > 0)
     return { title: `Send ${named(sent)} to the Crown Court for trial` }
   const what = passed.length > 0 ? named(going) : sent.length > 0 ? 'all other sentencing' : 'all sentencing'
+  const does = sent.length > 0 ? `Send ${named(sent)} for trial and commit` : 'Commit'
+  const final = `${does} ${passed.length === 0 ? what : sent.length > 0 ? 'other sentencing' : 'sentencing'} to the Crown Court`
+  // One discharge can be left running for some of its offences and go up for the rest, under one label, which then
+  // cannot say which is which.
+  if (passed.some((label) => going.includes(label))) return { title: final }
   return {
-    title: `${sent.length > 0 ? `Send ${named(sent)} for trial and commit` : 'Commit'} ${what} to the Crown Court`,
+    title: `${does} ${what} to the Crown Court`,
+    final,
     ...(passed.length > 0 ? { after: `No separate penalty for ${named(passed)}` } : {}),
   }
 }
+
+/** The heading as the last result has it. */
+export const lastHeading = (heading: CommittalHeading): CommittalHeading =>
+  heading.final === undefined ? heading : { title: heading.final }
 
 /** The heading in one, with how the Defendant is held where that is known. */
 export const headed = ({ title, after }: CommittalHeading, held = ''): string =>
@@ -616,6 +690,7 @@ function dividedBy(marked: Set<string>, { label, entries }: Discharge): Committa
     key: `cd-${its[0].id}`,
     label,
     title: madeFor(its.map((e) => e.offence)).title,
+    offences: its.map((e) => e.offence.title),
     its: its.map((e) => `cd-${e.id}`),
   })
   return [

@@ -9,6 +9,25 @@ let
 
   python = pkgs.python3.withPackages (ps: with ps; [ fastapi rapidfuzz beautifulsoup4 ]);
 
+  # What the jobs hold between nights, and where the server notes how its own jobs ended.
+  held = "${site}/held";
+  notes = "/var/lib/magshelper-notes";
+  data = {
+    MAGSHELPER_HELD = held;
+    MAGSHELPER_DATA = "${site}/live/frontend/public/data";
+    PYTHONDONTWRITEBYTECODE = "1";
+  };
+
+  script = name: env: pkgs.writeShellApplication {
+    name = "magshelper-${name}";
+    runtimeInputs = with pkgs; [ bash coreutils git jq nodejs python3 systemd util-linux ];
+    runtimeEnv = env;
+    text = builtins.readFile (./. + "/${name}.sh");
+  };
+  # Run at the end of a job, however it went, for the morning's email.
+  note = job: "+${lib.getExe (script "note" { NOTES = notes; })} ${job}";
+  publish = work: script "publish" { WORK = work; SITE = site; OWNER = "magshelper"; TAKE = "${./take_data.py}"; };
+
   # A page may ask for nothing but this site's own files, and send nothing anywhere: the browser
   # itself holds it to that. The script named by its hash is the one in index.html.
   policy = lib.concatStringsSep "; " [
@@ -100,13 +119,7 @@ in
   # ---- What is on GitHub, published each night ----
   # Built by a user who can write to its own folder and nowhere else, and only what builds is
   # published. deploy.sh does not wait for this.
-  systemd.services.magshelper-site = let
-    script = name: pkgs.writeShellApplication {
-      inherit name;
-      runtimeInputs = with pkgs; [ bash git nodejs python3 diffutils ];
-      text = builtins.readFile (./. + "/${name}.sh");
-    };
-  in {
+  systemd.services.magshelper-site = {
     description = "Publish the site as it is on GitHub";
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
@@ -116,14 +129,14 @@ in
       HOME = "/var/lib/magshelper-site";
       SITE = site;
       THEME = theme;
-      OWNER = "magshelper:magshelper";
     };
     serviceConfig = {
       Type = "oneshot";
       User = "magshelper-site";
       StateDirectory = "magshelper-site";
-      ExecStart = lib.getExe (script "build");
-      ExecStartPost = "+${lib.getExe (script "publish")}";
+      ExecStart = lib.getExe (script "build" { });
+      ExecStartPost = "+${lib.getExe (publish "/var/lib/magshelper-site")}";
+      ExecStopPost = note "site";
       ProtectSystem = "strict";
       ProtectHome = true;
       PrivateTmp = true;
@@ -139,23 +152,33 @@ in
   users.users.magshelper-site = { isSystemUser = true; group = "magshelper-site"; };
   users.groups.magshelper-site = { };
 
-  # ---- The offences and guidelines, looked for afresh each night ----
+  # ---- What the site looks up and rests on, brought up to date each night ----
   users.users.magshelper = { isSystemUser = true; group = "magshelper"; };
   users.groups.magshelper = { };
-  systemd.tmpfiles.rules = [ "d ${site} 0755 root root -" "d ${site}/live 0755 magshelper magshelper -" ];
+  systemd.tmpfiles.rules = [
+    "d ${site} 0755 root root -"
+    "d ${site}/live 0755 magshelper magshelper -"
+    "d ${held} 0755 magshelper magshelper -"
+    "d ${notes} 0755 root root -"
+    "d /etc/magshelper 0755 root root -"
+  ];
   systemd.services.magshelper-data = {
-    description = "Bring the offences and guidelines up to date";
+    description = "Bring everything the site looks up and rests on up to date";
     wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
+    after = [ "network-online.target" "magshelper-site.service" ];
+    environment = data;
     # Nothing to do until the site has been put here.
-    unitConfig.ConditionPathExists = "${site}/live/backend/build_data.py";
+    unitConfig.ConditionPathExists = "${site}/live/backend/nightly.py";
     serviceConfig = {
       Type = "oneshot";
       User = "magshelper";
-      ExecStart = "${python}/bin/python3 ${site}/live/backend/build_data.py";
+      ExecStart = "${python}/bin/python3 ${site}/live/backend/nightly.py";
+      # Once a month it goes through every postcode, which is slow here.
+      TimeoutStartSec = "4h";
+      MemoryMax = "1G";
       # It may write to its own files, and nothing else.
       ProtectSystem = "strict";
-      ReadWritePaths = [ "${site}/live" ];
+      ReadWritePaths = [ "${site}/live" held ];
       ProtectHome = true;
       PrivateTmp = true;
       NoNewPrivileges = true;
@@ -164,6 +187,42 @@ in
   systemd.timers.magshelper-data = {
     wantedBy = [ "timers.target" ];
     timerConfig = { OnCalendar = "*-*-* 04:10"; RandomizedDelaySec = "30m"; Persistent = true; };
+  };
+
+  # ---- The morning's email ----
+  # Whatever happened in the night, and whether or not anything did. Two files say where it goes, and are
+  # on the server only: /etc/magshelper/mail-to has the address, and /etc/magshelper/mail-server the mail
+  # server of that address, as `<server> smtp --starttls`. Until they are there nothing is sent.
+  systemd.services.magshelper-email = {
+    description = "Email what the night's jobs did";
+    # Where they are still going, it waits for them.
+    after = [ "nullmailer.service" "nixos-upgrade.service" "magshelper-site.service" "magshelper-data.service" ];
+    unitConfig.ConditionPathExists = [ "/etc/magshelper/mail-to" "${site}/live/backend/daily_email.py" ];
+    path = [ "/run/wrappers" pkgs.systemd ];
+    environment = data // { MAGSHELPER_NOTES = notes; MAGSHELPER_SITE = site; MAGSHELPER_MAIL_TO = "%d/to"; };
+    serviceConfig = {
+      Type = "oneshot";
+      User = "magshelper";
+      LoadCredential = "to:/etc/magshelper/mail-to";
+      ExecStart = "${python}/bin/python3 ${site}/live/backend/daily_email.py";
+      ProtectHome = true;
+      PrivateTmp = true;
+    };
+  };
+  systemd.timers.magshelper-email = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnCalendar = "*-*-* 06:30"; Persistent = true; };
+  };
+  # Holds each email until the mail server it is for has taken it, trying again for as long as that is.
+  services.nullmailer = {
+    enable = true;
+    remotesFile = "/etc/magshelper/mail-server";
+    config = {
+      me = "magshelper.co.uk";
+      allmailfrom = "site@magshelper.co.uk";
+      maxpause = 3600;
+      sendtimeout = 300;
+    };
   };
 
   # ---- Looking after itself ----
@@ -175,6 +234,7 @@ in
     dates = "03:10";
     allowReboot = true;
   };
+  systemd.services.nixos-upgrade.serviceConfig.ExecStopPost = note "upgrade";
   nix = {
     settings.experimental-features = [ "nix-command" "flakes" ];
     gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 14d"; };
@@ -185,6 +245,7 @@ in
 
   boot.initrd.availableKernelModules = [ "virtio_pci" "virtio_blk" "virtio_scsi" "virtio_net" "ata_piix" "sd_mod" ];
   boot.loader.grub.enable = true;
-  environment.systemPackages = [ pkgs.htop pkgs.rsync ];
+  # With magshelper-publish, which deploy.sh runs on what it has sent.
+  environment.systemPackages = [ pkgs.htop pkgs.rsync (publish site) ];
   system.stateVersion = "26.11";
 }

@@ -19,6 +19,9 @@ export function ukToday(now: Date = new Date()): Date {
   return at(part('year'), part('month'), part('day'))
 }
 
+/** The last day of so many days after today, as a date box holds it: "2027-01-22". */
+export const dayAfter = (days: number, today: Date = ukToday()): string => iso(plus(today, days))
+
 /** Easter Sunday, by the Gregorian calendar's own reckoning. */
 function easter(year: number): Date {
   const a = year % 19
@@ -34,9 +37,18 @@ function easter(year: number): Date {
 /** The first Monday on or after a date. */
 const monday = (from: Date) => plus(from, (8 - from.getUTCDay()) % 7)
 
-/** The bank holidays of a year, and Christmas Day and Good Friday with them. One that falls on a
- * weekend is kept on the next working day. A holiday proclaimed for one year only is not known here. */
+/** The bank holidays of each year gov.uk has published, by year, those proclaimed for that year only with
+ * them. Loaded from bank_holidays.json, which backend/lists.py keeps. */
+let PUBLISHED: Record<string, Record<string, string>> = {}
+
+export function takeHolidays(sent: unknown): void {
+  PUBLISHED = sent as typeof PUBLISHED
+}
+
+/** The bank holidays of a year, and Christmas Day and Good Friday with them: as published, or, for a year
+ * that has not been, as they fall by rule. One that falls on a weekend is kept on the next working day. */
 export function bankHolidays(year: number): Set<string> {
+  if (PUBLISHED[year]) return new Set(Object.keys(PUBLISHED[year]))
   const days = new Set<string>()
   for (const day of [at(year, 1, 1), at(year, 12, 25), at(year, 12, 26)]) {
     let kept = day

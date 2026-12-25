@@ -5,6 +5,9 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0c0c" />
+    <!-- The page waits for these two (src/tables.ts), so they are asked for before all else. -->
+    <link rel="preload" href="/data/figures.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/bank_holidays.json" as="fetch" crossorigin />
     <title>MagsHelper</title>
     <script>
       // Settle the theme before the first paint, so a dark page never flashes light

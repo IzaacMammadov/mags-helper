@@ -4,10 +4,12 @@ import { custodyAt, type CustodyScale, type Term } from '../sentence'
 /** The longest whole number of the unit that the line runs to. */
 const longest = (days: number, unit: TermUnit) => Math.max(1, Math.floor(days / termDays({ value: 1, unit }) + 1e-9))
 
+/** The longest term the line runs to. */
+export const longestTerm = (scale: CustodyScale, unit: TermUnit): Term => ({ value: longest(scale.days, unit), unit })
+
 /** What the line ends at, in whatever the term is stated in: "18 months", "78 weeks", "547 days",
  * or the most the offence carries. */
-export const lineEnd = (scale: CustodyScale, unit: TermUnit): string =>
-  formatTerm({ value: longest(scale.days, unit), unit })
+export const lineEnd = (scale: CustodyScale, unit: TermUnit): string => formatTerm(longestTerm(scale, unit))
 
 /** Round numbers to step by, the smallest that leaves room for each to be written. */
 const STEPS: Record<TermUnit, number[]> = {

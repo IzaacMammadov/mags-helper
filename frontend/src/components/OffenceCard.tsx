@@ -2,9 +2,10 @@ import type { Category } from '../category'
 import type { Offence } from '../types'
 import OffenceHead from './OffenceHead'
 import OffenceInformation from './OffenceInformation'
-import GuidelineAssessment from './GuidelineAssessment'
-import { useGuideline } from '../useGuideline'
-import { assessmentTarget } from '../missing'
+import Categorisation from './Categorisation'
+import { ImpossibleBox } from './ImpossibleOffence'
+import { ONLY_THERE, RECORD_QUESTIONS, type RecordQuestion } from '../minimum'
+import { notAnOffence } from '../missing'
 import { LAW } from '../sentencingLaw'
 import Law from './Law'
 import { YesNo } from './Section'
@@ -16,10 +17,13 @@ export default function OffenceCard({
   badge,
   heading,
   onRemove,
+  onOffence,
   onOutcome,
   noSeparatePenalty = false,
+  record,
   related,
   forSentence = true,
+  impossibleId,
   collapseSignal = 0,
 }: {
   /** A DOM id for the card, where something elsewhere on the page points at it. */
@@ -31,11 +35,20 @@ export default function OffenceCard({
   /** Title level, so the card fits the surrounding document outline. */
   heading?: 'h2' | 'h3'
   onRemove?: () => void
+  /** Given the offence again where which guideline applies to it is said, or has changed. */
+  onOffence?: (offence: Offence) => void
   /** Reports this charge's resolved starting point / range (or null), and whether
    * it still has a question waiting to be answered. */
   onOutcome?: (fields: [string, string][] | null, pending: boolean, categories: Category[]) => void
   /** The bench is sentencing on another charge instead of this one. */
   noSeparatePenalty?: boolean
+  /** What is asked of the Defendant's record, where a minimum sentence turns on it: those reached. */
+  record?: {
+    question: RecordQuestion
+    id: string
+    value: boolean | null
+    onChange: (value: boolean) => void
+  }[]
   /** Whether it is related to a charge sent for trial, and so goes with it, asked where it could be:
    * which, the answer, and where it is given. Then whether there is already a conviction for it. */
   related?: {
@@ -48,6 +61,8 @@ export default function OffenceCard({
   /** It is to be sentenced, and so categorised: not where it is sent for trial, nor until that is
    * settled. */
   forSentence?: boolean
+  /** The DOM id of the box which says it cannot be a charge, where it cannot. */
+  impossibleId: string
   /** Bumped when the bench moves past the charges; folds this card's panels away. */
   collapseSignal?: number
 }) {
@@ -56,7 +71,18 @@ export default function OffenceCard({
   // card here is a charge — the offences prior orders were made for have their own —
   // so there is no need to ask which this is.
   const indictableOnly = offence.classification?.kind === 'indictable'
-  const guideline = useGuideline(offence)
+  // Triable either way but for the record, which is then why.
+  const least = offence.limits?.least
+  const onlyThere = indictableOnly && least && least in ONLY_THERE ? ONLY_THERE[least as keyof typeof ONLY_THERE] : null
+
+  // Asked of the record before the offence is categorised, but of the weapon after, since it turns on what that was.
+  const asked = record && record.length > 0 && (
+    <div className="mh-ga mh-card__related">
+      {record.map(({ question, ...rest }) => (
+        <YesNo key={question} label={RECORD_QUESTIONS[question].ask} {...rest} />
+      ))}
+    </div>
+  )
 
   return (
     <div className="mh-card" id={id}>
@@ -77,16 +103,29 @@ export default function OffenceCard({
         </div>
       )}
 
+      {notAnOffence(offence) && (
+        <ImpossibleBox id={impossibleId}>This is not an offence, and cannot be sentenced as a charge!</ImpossibleBox>
+      )}
+
       {/* In the prior matters' idiom — a bold statement, then the guidance — since
           it is the same kind of thing: something this court has no power to do. */}
       {indictableOnly && (
         <div className="mh-notice mh-cd__stop mh-card__notice" role="alert">
           <p className="mh-notice__title">
             <span aria-hidden="true">⚠</span>
-            <span>Magistrates’ Courts cannot try or sentence indictable-only offences!</span>
+            <span>
+              {onlyThere ? (
+                <>
+                  Under <Law href={onlyThere.law.href}>{onlyThere.law.text}</Law>, this offence can only be tried
+                  in the Crown Court, because {onlyThere.why}.
+                </>
+              ) : (
+                'Magistrates’ Courts cannot try or sentence indictable-only offences!'
+              )}
+            </span>
           </p>
           <p>
-            This offence can only be tried and sentenced in the Crown Court. You must send
+            {!onlyThere && 'This offence can only be tried and sentenced in the Crown Court. '}You must send
             the Defendant there for trial under{' '}
             <Law href={LAW.cda51.href}>{LAW.cda51.text}</Law>
             .
@@ -108,9 +147,10 @@ export default function OffenceCard({
 
       <OffenceInformation
         offence={offence}
-        guideline={guideline.data}
         collapseSignal={collapseSignal}
       />
+
+      {least !== 'firearm' && asked}
 
       {related && (
         <div className="mh-ga mh-card__related">
@@ -140,18 +180,17 @@ export default function OffenceCard({
         </div>
       )}
 
-      {forSentence && offence.guidelineUrl && (
-        <GuidelineAssessment
-          id={id && assessmentTarget(id)}
-          data={guideline.data}
-          loading={guideline.loading}
-          error={guideline.error}
-          guidelineUrl={offence.guidelineUrl}
-          offenceTitle={offence.title}
+      {forSentence && id && !notAnOffence(offence) && (
+        <Categorisation
+          card={id}
+          offence={offence}
+          onOffence={onOffence}
           onOutcome={onOutcome}
           collapseSignal={collapseSignal}
         />
       )}
+
+      {least === 'firearm' && asked}
     </div>
   )
 }

@@ -1,0 +1,4566 @@
+[
+ {
+  "code": "CE79161",
+  "title": "Import / export goods with intent to evade prohibition / restriction",
+  "paragraph": "14",
+  "always": false,
+  "condition": {
+   "goodsIncluded": "indecent photographs of persons under 16"
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "goodsIncluded": "indecent photographs of persons under 16"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "CE79166",
+  "title": "Possess goods - prohibition / restriction on export / import with intent to defraud His Majesty",
+  "paragraph": "14",
+  "always": false,
+  "condition": {
+   "goodsIncluded": "indecent photographs of persons under 16"
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "goodsIncluded": "indecent photographs of persons under 16"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "CE79167",
+  "title": "Possess goods - import / export prohibited / restricted with intent to evade duty",
+  "paragraph": "14",
+  "always": false,
+  "condition": {
+   "goodsIncluded": "indecent photographs of persons under 16"
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "goodsIncluded": "indecent photographs of persons under 16"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "CE79184",
+  "title": "Carry / remove / conceal etc goods with intent to evade restriction / prohibition",
+  "paragraph": "14",
+  "always": false,
+  "condition": {
+   "goodsIncluded": "indecent photographs of persons under 16"
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "goodsIncluded": "indecent photographs of persons under 16"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "CE79322",
+  "title": "Possess goods chargeable with duty not paid with intent to evade prohibition",
+  "paragraph": "14",
+  "always": false,
+  "condition": {
+   "goodsIncluded": "indecent photographs of persons under 16"
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "goodsIncluded": "indecent photographs of persons under 16"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "CE79390",
+  "title": "Attempt to fraudulently evade duty / prohibition / restriction / provision",
+  "paragraph": "14",
+  "always": false,
+  "condition": {
+   "goodsIncluded": "indecent photographs of persons under 16"
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "goodsIncluded": "indecent photographs of persons under 16"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "CE79391",
+  "title": "Fraudulently evade any duty / prohibition / restriction / provision",
+  "paragraph": "14",
+  "always": false,
+  "condition": {
+   "goodsIncluded": "indecent photographs of persons under 16"
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "goodsIncluded": "indecent photographs of persons under 16"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "CE79391C",
+  "title": "Conspire to fraudulently evade any duty / prohibition / restriction / provision",
+  "paragraph": "14",
+  "always": false,
+  "condition": {
+   "goodsIncluded": "indecent photographs of persons under 16"
+  },
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "goodsIncluded": "indecent photographs of persons under 16"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "CJ08001",
+  "title": "Possess an extreme pornographic image / images portraying an act which threatened life",
+  "paragraph": "35A",
+  "always": false,
+  "condition": {
+   "custodyMonths": 24
+  },
+  "ifUnder18AtOffence": "never"
+ },
+ {
+  "code": "CJ08002",
+  "title": "Possess extreme pornographic image / images portraying act likely to result in serious injury to person's private parts",
+  "paragraph": "35A",
+  "always": false,
+  "condition": {
+   "custodyMonths": 24
+  },
+  "ifUnder18AtOffence": "never"
+ },
+ {
+  "code": "CJ08003",
+  "title": "Possess extreme pornographic image / images portraying act which involved sexual interference with a corpse",
+  "paragraph": "35A",
+  "always": false,
+  "condition": {
+   "custodyMonths": 24
+  },
+  "ifUnder18AtOffence": "never"
+ },
+ {
+  "code": "CJ08003C",
+  "title": "Conspire to possess extreme pornographic image / images portraying act which involved sexual interference with a corpse",
+  "paragraph": "35A",
+  "always": false,
+  "condition": {
+   "custodyMonths": 24
+  },
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": "never"
+ },
+ {
+  "code": "CJ08004",
+  "title": "Possess extreme pornographic image / images portraying an act of intercourse / oral sex with a dead / alive animal",
+  "paragraph": "35A",
+  "always": false,
+  "condition": {
+   "custodyMonths": 24
+  },
+  "ifUnder18AtOffence": "never"
+ },
+ {
+  "code": "CJ08013",
+  "title": "Possess an extreme pornographic image / images portraying rape",
+  "paragraph": "35A",
+  "always": false,
+  "condition": {
+   "custodyMonths": 24
+  },
+  "ifUnder18AtOffence": "never"
+ },
+ {
+  "code": "CJ08014",
+  "title": "Possess an extreme pornographic image / images portraying assault by penetration",
+  "paragraph": "35A",
+  "always": false,
+  "condition": {
+   "custodyMonths": 24
+  },
+  "ifUnder18AtOffence": "never"
+ },
+ {
+  "code": "CJ09001",
+  "title": "Possess a prohibited image of a child",
+  "paragraph": "35B",
+  "always": false,
+  "condition": {
+   "custodyMonths": 24
+  },
+  "ifUnder18AtOffence": "never"
+ },
+ {
+  "code": "CJ88115",
+  "title": "Possess indecent photograph / pseudo-photograph of a child",
+  "paragraph": "15",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "CJ88115A",
+  "title": "Attempt to possess an indecent photograph / pseudo-photograph of a child",
+  "paragraph": "15",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "CL77032",
+  "title": "Conspire to commit either way offence outside England and Wales in relation to sexual offences",
+  "paragraph": "94",
+  "always": false,
+  "condition": {
+   "offence": "conspired to commit"
+  }
+ },
+ {
+  "code": "PK78001",
+  "title": "Take an indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78001A",
+  "title": "Attempt to take an indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78001B",
+  "title": "Aid and Abet - Take an indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)",
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78001C",
+  "title": "Conspire to take an indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78002",
+  "title": "Permit taking of indecent photo / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78003",
+  "title": "Distribute an indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78003A",
+  "title": "Attempt to distribute an indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78003C",
+  "title": "Conspiracy to distribute an indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78004",
+  "title": "Show an indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78005",
+  "title": "Possess to show / distribute - indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78006",
+  "title": "Publish advert re - indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78007",
+  "title": "Cause the publication of an advert relating to indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "PK78008",
+  "title": "Make indecent photograph / pseudo-photograph of a child",
+  "paragraph": "13",
+  "always": false,
+  "condition": {
+   "imageUnder": 16
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "imageUnder": 16
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SC07003",
+  "title": "Intentionally encourage / assist the commission of an either way offence",
+  "paragraph": "94A",
+  "always": false,
+  "condition": {
+   "offence": "encouraged or assisted"
+  }
+ },
+ {
+  "code": "SC07004",
+  "title": "Intentionally encourage / assist the commission of an indictable only offence",
+  "paragraph": "94A",
+  "always": false,
+  "condition": {
+   "offence": "encouraged or assisted"
+  }
+ },
+ {
+  "code": "SC07007",
+  "title": "Encourage / assist in the commission of an either way offence believing it will be committed",
+  "paragraph": "94A",
+  "always": false,
+  "condition": {
+   "offence": "encouraged or assisted"
+  }
+ },
+ {
+  "code": "SC07008",
+  "title": "Encourage / assist in the commission of an indictable only offence",
+  "paragraph": "94A",
+  "always": false,
+  "condition": {
+   "offence": "encouraged or assisted"
+  }
+ },
+ {
+  "code": "SC07011",
+  "title": "Encourage / assist in commission of eitherway offences believing one / more will be committed",
+  "paragraph": "94A",
+  "always": false,
+  "condition": {
+   "offence": "encouraged or assisted"
+  }
+ },
+ {
+  "code": "SC07011C",
+  "title": "Conspire to encourage / assist in commission of either way offences believing one / more will be committed",
+  "paragraph": "94A",
+  "always": false,
+  "condition": {
+   "offence": "encouraged or assisted"
+  },
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SC07012",
+  "title": "Encourage / assist in commission of indictable offences believing one / more will be committed",
+  "paragraph": "94A",
+  "always": false,
+  "condition": {
+   "offence": "encouraged or assisted"
+  }
+ },
+ {
+  "code": "SC15003",
+  "title": "Possess a paedophile manual",
+  "paragraph": "35C",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03001",
+  "title": "Rape a girl aged 13 / 14 / 15 - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03001A",
+  "title": "Attempt to rape a girl aged 13 / 14 / 15 years of age - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03001B",
+  "title": "Aid / abet / counsel / procure the rape of a female 13 / 14 / 15 years of age",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03001C",
+  "title": "Conspire to rape a girl 13 / 14 / 15 years of age",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03002",
+  "title": "Rape a woman 16 years of age or over - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03002A",
+  "title": "Attempt to rape a woman 16 or over - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03002B",
+  "title": "Aid / abet the rape a woman 16 years of age or over - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03002C",
+  "title": "Conspire to rape a woman 16 years of age or over",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03003",
+  "title": "Rape a boy aged 13 / 14 / 15 years of age - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03003A",
+  "title": "Attempt to rape a boy aged 13 / 14 / 15 - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03003B",
+  "title": "Aid / abet / counsel / procure the rape a boy aged 13 / 14 / 15 years of age",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03003C",
+  "title": "Conspire to rape a boy 13 / 14 / 15 years of age",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03004",
+  "title": "Rape a man 16 or over - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03004A",
+  "title": "Attempt to rape a man aged 16 or over - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03004B",
+  "title": "Aid / abet / counsel / procure the rape of a man 16 or over",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03004C",
+  "title": "Conspire to rape a male 16 years of age or over",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03005",
+  "title": "Assault a female 13 and over by penetration with part of body / a thing - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03005A",
+  "title": "Attempt to sexually assault by penetration a female aged 13 and over",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03005B",
+  "title": "Aid / abet / counsel / procure another to sexually assault a female by penetration",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03005C",
+  "title": "Conspire to sexually assault a female person 13 or over by penetration",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03006",
+  "title": "Assault a male 13 or over by penetration with part of body / a thing - SOA 2003",
+  "paragraph": "17",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03006A",
+  "title": "Attempt to sexually assault by penetration a male aged 13 or over",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03006B",
+  "title": "Aid / abet the assault of a male 13 or over by penetration with part of body / a thing",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03006C",
+  "title": "Conspire to sexually assault a male aged 13 or over by penetration",
+  "paragraph": "17",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03007",
+  "title": "Sexual assault on a female",
+  "paragraph": "18",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03007A",
+  "title": "Attempt sexual assault on a female - SOA 2003",
+  "paragraph": "18",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03007B",
+  "title": "Aid, abet, sexual assault on a female",
+  "paragraph": "18",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03007C",
+  "title": "Conspire to sexually assault a female aged 13 or over - no penetration",
+  "paragraph": "18",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03008",
+  "title": "Sexual assault on a male",
+  "paragraph": "18",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03008A",
+  "title": "Attempt sexual assault on a male person",
+  "paragraph": "18",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03008B",
+  "title": "Aid, abet, sexual assault on a male",
+  "paragraph": "18",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03008C",
+  "title": "Conspire to sexually assault a male aged 13 or over - no penetration",
+  "paragraph": "18",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03009",
+  "title": "Cause a female 13 or over to engage in a non penetrative sexual activity - SOA 2003",
+  "paragraph": "19",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03009A",
+  "title": "Attempt to cause a female aged 13 or over to engage in sexual activity - no penetration",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03009C",
+  "title": "Conspire to cause a female 13 or over to engage in sexual activity - no penetration",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03010",
+  "title": "Cause a male 13 or over to engage in a non penetrative sexual activity - SOA 2003",
+  "paragraph": "19",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03010A",
+  "title": "Attempt to cause a male aged 13 or over to engage in sexual activity - no penetration",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03010C",
+  "title": "Conspire to cause a male aged 13 or over to engage in sexual activity - no penetration",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03011",
+  "title": "Cause a female 13 or over to engage in a penetrative sexual activity - SOA 2003",
+  "paragraph": "19",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03011A",
+  "title": "Attempt to cause a female aged 13 or over to engage in a penetrative sexual activity",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03011C",
+  "title": "Conspire to cause a female aged 13 or over to engage in a penetrative sexual activity",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03012",
+  "title": "Cause a male 13 or over to engage in a penetrative sexual activity - SOA 2003",
+  "paragraph": "19",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03012A",
+  "title": "Attempt to cause a male aged 13 or over to engage in a penetrative sexual activity",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03012C",
+  "title": "Conspire to cause a male aged 13 or over to engage in a penetrative sexual activity",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03013",
+  "title": "Rape a girl under 13",
+  "paragraph": "19",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03013A",
+  "title": "Attempt rape of a girl under 13 - SOA 2003",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03013B",
+  "title": "Aid / abet the rape a girl under 13 by a male",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03013C",
+  "title": "Conspire to rape a girl under 13",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03014",
+  "title": "Rape of a boy under 13 - SOA 2003",
+  "paragraph": "19",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03014A",
+  "title": "Attempt rape of a boy under the age of 13 - SOA 2003",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03014B",
+  "title": "Aid abet the rape a male child under 13 by a male",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03014C",
+  "title": "Conspire to rape a boy under 13",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03015",
+  "title": "Assault a girl under 13 by penetration with a part of your body / a thing - SOA 2003",
+  "paragraph": "19",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03015A",
+  "title": "Attempt to assault a girl under 13 by penetration with a part of your body / a thing",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03015B",
+  "title": "Aid / abet / counsel / procure assault of girl under 13 by penetration with a part of your body / a thing - SOA 2003",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03015C",
+  "title": "Conspire to sexually assault a girl aged under 13 - penetration",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03016",
+  "title": "Assault a boy under 13 years of age by penetration with a part of your body / a thing",
+  "paragraph": "19",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03016A",
+  "title": "Attempt to sexually assault a boy under 13 - penetration",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03016B",
+  "title": "Aid / abet / counsel / procure assault of boy under 13 years of age by penetration with a part of your body / a thing",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03016C",
+  "title": "Conspire to sexually assault a boy under 13 - penetration",
+  "paragraph": "19",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03017",
+  "title": "Assault a girl under 13 by touching - SOA 2003",
+  "paragraph": "20",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03017A",
+  "title": "Attempt to sexually assault a girl under 13 by touching",
+  "paragraph": "20",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03017B",
+  "title": "Aid abet the sexual assault of a female child under 13 by touching",
+  "paragraph": "20",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03017C",
+  "title": "Conspire to sexually assault a girl aged under 13 by touching",
+  "paragraph": "20",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03018",
+  "title": "Assault a boy under 13 by touching - SOA 2003",
+  "paragraph": "20",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03018A",
+  "title": "Attempt to sexually assault a boy under 13 by touching",
+  "paragraph": "20",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03018B",
+  "title": "Aid abet the sexual assault of a male child under 13 by touching",
+  "paragraph": "20",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03018C",
+  "title": "Conspire to sexually assault a boy under 13 by touching",
+  "paragraph": "20",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03019",
+  "title": "Cause / incite a girl under 13 to engage in sexual activity - no penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03019A",
+  "title": "Attempt to cause / incite a female child aged under 13 to engage in sexual activity - no penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03019C",
+  "title": "Conspire to cause / incite a girl under the age of 13 to engage in sexual activity - no penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03020",
+  "title": "Offender of any age cause / incite a boy under 13 to engage in sexual activity - no penetration - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03020A",
+  "title": "Attempt to cause / incite a boy under 13 to engage in sexual activity - no penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03020C",
+  "title": "Conspire to cause / incite a boy under the age of 13 to engage in sexual activity - no penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03021",
+  "title": "Offender of any age cause / incite a girl under 13 to engage in sexual activity - penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03021A",
+  "title": "Attempt to cause / incite a girl under 13 to engage in sexual activity - penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03021C",
+  "title": "Conspire to cause / incite a girl under 13 to engage in a penetrative sexual activity",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03022",
+  "title": "Offender of any age cause / incite a boy under 13 to engage in sexual activity - penetration - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03022A",
+  "title": "Attempt to cause / incite a boy under 13 to engage in a penetrative sexual activity",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03022C",
+  "title": "Conspire to cause / incite a boy under 13 to engage in a penetrative sexual activity",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03023",
+  "title": "Offender 18 or over engage in penetrative sexual activity with girl under 13 - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03023A",
+  "title": "Attempt to engage in a penetrative sexual activity with a girl under 13 - offender 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03023B",
+  "title": "Aid / abet an offender 18 or over to engage in penetrative sexual activity with girl under 13",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03023C",
+  "title": "Conspire to engage in a penetrative sexual activity with a girl under 13 - offender 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03024",
+  "title": "Offender 18 or over engage in penetrative sexual activity with boy under 13 - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03024A",
+  "title": "Attempt to engage in a penetrative sexual activity with boy under 13 - offender 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03024C",
+  "title": "Conspire to engage in a penetrative sexual activity with a boy under 13 - offender 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03025",
+  "title": "Offender 18 or over engage in penetrative sexual activity with a girl 13 to 15 - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03025A",
+  "title": "Attempt to engage in a penetrative sexual activity with a girl 13 to 15 - offender 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03025C",
+  "title": "Conspire to engage in penetrative sexual activity with a girl 13 to 15 - offender 18 yrs or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03026",
+  "title": "Offender 18 or over engage in penetrative sexual activity with a boy 13 to 15 - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03026A",
+  "title": "Attempt to engage in a penetrative sexual activity with a boy aged 13 to 15 - offender aged 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03026C",
+  "title": "Conspire to engage in penetrative sexual activity with a boy aged 13 to 15 - offender aged 18 yrs or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03027",
+  "title": "Cause / incite a female child under 13 to engage in sexual activity - offender 18 or over - penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03027A",
+  "title": "Attempt to cause / incite a female child under 13 to engage in sexual activity - offender 18 or over - penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03027C",
+  "title": "Conspire to cause / incite a girl aged under 13 to engage in a penetrative sexual activity - offender aged 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03028",
+  "title": "Cause / incite a male child under 13 to engage in sexual activity - offender 18 or over - penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03028A",
+  "title": "Attempt to cause / incite a male child under 13 to engage in sexual activity - offender 18 or over - penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03028C",
+  "title": "Conspire to cause / incite a boy aged under 13 to engage in a penetrative sexual activity - offender aged 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03029",
+  "title": "Cause / incite a girl 13 to 15 to engage in sexual activity - offender 18 or over - penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03029A",
+  "title": "Attempt to cause / incite a girl 13 to 15 to engage in sexual activity - offender 18 or over - penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03029C",
+  "title": "Conspire to cause / incite a girl aged 13 to 15 to engage in a penetrative sexual activity - offender aged 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03030",
+  "title": "Cause / incite a boy 13 to 15 to engage in sexual activity - offender 18 or over - penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03030A",
+  "title": "Attempt to cause / incite a boy 13 to 15 to engage in sexual activity - offender 18 or over - penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03030C",
+  "title": "Conspire to cause / incite a boy aged 13 to 15 to engage in a penetrative sexual activity - offender aged 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03031",
+  "title": "Engage in sexual activity in presence of a child under 13 - offender 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03031A",
+  "title": "Attempt to engage in a sexual activity in presence of a child aged under 13 - offender aged 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03031B",
+  "title": "Aid abet an offender 18 or over to engage in sexual activity in presence of a child under 13",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03032",
+  "title": "Engage in sexual activity in presence of a child 13 to 15 - offender 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03032A",
+  "title": "Offender 18 or over attempt to engage in sexual activity in presence of a child 13 to 15",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03033",
+  "title": "Offender 18 or over cause a child under 13 to watch / look at an image of sexual activity - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03033A",
+  "title": "Offender 18 or over attempt to cause a child under 13 to watch / look at an image of sexual activity",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03033C",
+  "title": "Offender 18 or over conspire to cause a child under 13 to watch / look at an image of sexual activity - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03034",
+  "title": "Cause a child aged 13 to 15 to watch / look at an image of sexual activity - offender 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03034A",
+  "title": "Offender 18 or over attempt to cause a child aged 13 to 15 to watch / look at an image of sexual activity",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03034C",
+  "title": "Conspire to cause a child aged 13 to 15 to watch / look at an image of sexual activity - offender 18 or over",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03035",
+  "title": "Engage in penetrative sexual activity with girl under 13 - offender under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03035A",
+  "title": "Attempt to engage in a penetrative sexual activity with a girl under 13 - offender under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03036",
+  "title": "Offender under 18 engage in penetrative sexual activity with boy under 13 - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03036A",
+  "title": "Attempt to engage in a penetrative sexual activity with a boy aged under 13 - offender aged under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03037",
+  "title": "Engage in penetrative sexual activity with a girl 13 to 15 - offender under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03037A",
+  "title": "Attempt to engage in a penetrative sexual activity with a girl aged 13 to 15 - offender aged under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03038",
+  "title": "Offender under 18 engage in penetrative sexual activity with boy 13 - 15 SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03038A",
+  "title": "Attempt to engage in a penetrative sexual activity with a boy aged 13 to 15 - offender aged under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03039",
+  "title": "Offender under 18 cause / incite a girl under 13 to engage in sexual activity - penetration - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03039A",
+  "title": "Attempt to cause / incite a girl aged under 13 to engage in a penetrative sexual activity - offender aged under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03040",
+  "title": "Offender under 18 cause / incite a boy under 13 to engage in sexual activity - penetration - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03040A",
+  "title": "Attempt to cause / incite a boy aged under 13 to engage in a penetrative sexual activity - offender aged under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03041",
+  "title": "Offender under 18 cause / incite a girl 13 to 15 to engage in sexual activity - penetration - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03041A",
+  "title": "Attempt to cause / incite a girl aged 13 to 15 to engage in a penetrative sexual activity - offender aged under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03042",
+  "title": "Offender under 18 cause / incite a boy 13 to 15 to engage in sexual activity - penetration - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03042A",
+  "title": "Attempt to cause / incite a boy aged 13 to 15 to engage in a penetrative sexual activity - offender aged under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03043",
+  "title": "Offender under 18 engage in sexual activity in presence of a child under 13 - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03043A",
+  "title": "Attempt to engage in a sexual activity in the presence of a child aged under 13 - offender aged under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03044",
+  "title": "Offender under 18 engage in sexual activity in presence of a child 13 to 15 - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03044A",
+  "title": "Attempt to engage in a sexual activity in the presence of a child aged 13 to 15 - offender aged under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03045",
+  "title": "Offender under 18 cause a child under 13 to watch a sexual act - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03045A",
+  "title": "Attempt to cause a child under 13 to watch a sexual act - offender under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03046",
+  "title": "Offender under 18 cause a child 13 to 15 to watch a sexual act - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03047C",
+  "title": "Conspire to arrange / facilitate the commission of a child sex offence - SOA 2003",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03050",
+  "title": "Adult abuse position of trust - sexual activity with a girl U.13 - not s. 21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03051",
+  "title": "Adult abuse of position of trust - sexual activity with a boy U.13 - not s. 21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03052",
+  "title": "Sexual activity with a girl 13 to 17 - not s. 21 premises - adult abuse of position of trust",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03053",
+  "title": "Adult abuse of position of trust - sexual activity with a boy 13-17 - not s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03054",
+  "title": "Adult in position of trust - cause / incite sexual activity with girl U.13 - not s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03055",
+  "title": "Adult abuse position of trust - cause / incite sexual activity with a boy under 13 - not s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03056",
+  "title": "Adult abuse of position of trust - cause / incite sexual activity with a girl 13 to 17 - not s.21 premises",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03057",
+  "title": "Adult abuse of position of trust - cause/incite sexual activity with a boy 13 to 17 - not s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03058",
+  "title": "Adult abuse of position of trust - sexual activity in presence of a child under 13 - not s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03059",
+  "title": "Sexual activity in presence of a child 13 to 17 - not s.21 premises - adult abuse of position of trust",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03060",
+  "title": "Adult abuse of position of trust - cause child under 13 to watch a sexual act - not s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03061",
+  "title": "Adult abuse position of trust - cause a child 13 to 17 to watch a sexual act - not s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03062",
+  "title": "Sexual activity with a female child family member under 13 - offender under 18",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03062C",
+  "title": "Conspire to engage in sexual activity with a female child family member under 13 - offender under 18",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03063",
+  "title": "Sexual activity with a male child family member under 13 - offender under 18",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03063C",
+  "title": "Conspire to engage in sexual activity with a male child family member under 13 - offender under 18",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03064",
+  "title": "Adult sexual activity with a female child family member under 13 - penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03064C",
+  "title": "Adult conspire to engage in sexual activity with a female under 13 family member - penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03065",
+  "title": "Adult sexual activity with a male child family member under 13 - penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03065C",
+  "title": "Adult conspire to engage in sexual activity with a male child family member under 13 - penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03066",
+  "title": "Sexual activity with a female child family member 13 to 17 - offender under 18",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03066C",
+  "title": "Conspire to engage in sexual activity with a female child family member 13 to 17 - offender under 18",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03067",
+  "title": "Sexual activity with a male child family member aged 13 to 17 - offender under 18",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03067C",
+  "title": "Conspire to engage in sexual activity with a male child family member 13 to 17 - offender under 18",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03068",
+  "title": "Adult sexual activity with a female child family member 13 to 17 - penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03068A",
+  "title": "Adult attempt sexual activity with a female child family member 13 to 17 - penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03068C",
+  "title": "Conspire to engage in sexual activity with female family member aged 13 to 17 - offender over 18 - penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03069",
+  "title": "Adult sexual activity with male child family member aged 13 to 17 - offender over 18 - penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03069C",
+  "title": "Conspire to engage in sexual activity with male family member 13 to 17 - offender over 18 - penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03070",
+  "title": "Offender under 18 incite sexual activity with a girl under 13 family member - no penetration - SOA 2003",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03071",
+  "title": "Offender under 18 incite sexual activity with a boy under 13 family member - no penetration - SOA 2003",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03072",
+  "title": "Adult incite sexual activity with a girl under 13 family member - penetration - SOA 2003",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03073",
+  "title": "Adult incite sexual activity with a boy under 13 family member - penetration - SOA 2003",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03074",
+  "title": "Offender under 18 incite sexual activity with a family member - victim girl 13 to 17 - no penetration - SOA 2003",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03075",
+  "title": "Offender under 18 incite sexual activity with a family member - victim boy 13 to 17 - no penetration - SOA 2003",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03076",
+  "title": "Adult incite sexual activity with a family member - victim girl 13 to 17 - penetration - SOA 2003",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03077",
+  "title": "Adult incite sexual activity with a family member - victim boy 13 to 17 - penetration - SOA 2003",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03078",
+  "title": "Sexual activity with a mentally disordered female - no penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03079",
+  "title": "Sexual activity with a mentally disordered male - no penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03080",
+  "title": "Sexual activity with a mentally disordered female - penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03081",
+  "title": "Sexual activity with a mentally disordered male - penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03082",
+  "title": "Cause / incite sexual activity with a mentally disordered female - no penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03083",
+  "title": "Cause / incite sexual activity with a mentally disordered male - no penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03084",
+  "title": "Cause / incite sexual activity with a mentally disordered female - penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03085",
+  "title": "Cause / incite sexual activity with a mentally disordered male - penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03086",
+  "title": "Engage in sexual activity in presence of a mentally disordered person - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03087",
+  "title": "Cause a mentally disordered person to watch a sex act - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03088",
+  "title": "Sexual activity with mentally disordered person by inducement / threat / deception - no penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03089",
+  "title": "Sexual activity with mentally disordered person by inducement / threat / deception - penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03090",
+  "title": "Cause sexual activity with mentally disordered person by inducement / threat / deception - no penetration",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03091",
+  "title": "Cause sexual activity with mentally disordered person by inducement / threat / deception - penetration - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03092",
+  "title": "Sexual activity in presence of mentally disordered person agreed / procured by inducement etc - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03093",
+  "title": "Cause mentally disordered person to watch a sexual act by inducement etc - SOA 2003",
+  "paragraph": "27",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03094",
+  "title": "Care worker engage in sexual activity with mentally disordered female - no penetration - SOA 2003",
+  "paragraph": "28",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03095",
+  "title": "Care worker engage in sexual activity with mentally disordered male - no penetration - SOA 2003",
+  "paragraph": "28",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03096",
+  "title": "Care worker engage in sexual activity with mentally disordered female - penetration - SOA 2003",
+  "paragraph": "28",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03097",
+  "title": "Care worker engage in sexual activity with mentally disordered male - penetration - SOA 2003",
+  "paragraph": "28",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03098",
+  "title": "Care worker cause / incite sexual activity with mentally disordered person - no penetration - SOA 2003",
+  "paragraph": "28",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03099",
+  "title": "Care worker cause / incite sexual activity with mental disordered person - penetration - SOA 2003",
+  "paragraph": "28",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03102",
+  "title": "Paying for the sexual services of a girl under 13 - no penetration - SOA 2003",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03103",
+  "title": "Paying for the sexual services of a boy under 13 - no penetration - SOA 2003",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03104",
+  "title": "Paying for the sexual services of a girl under 13 - penetration - SOA 2003",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03105",
+  "title": "Paying for the sexual services of a boy under 13 - penetration - SOA 2003",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03106",
+  "title": "Paid for the sexual services of a girl 13 to 15 - no penetration - SOA 2003",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03106A",
+  "title": "Attempt to pay for the sexual services of a girl 13 to 15 - no penetration",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03107",
+  "title": "Paying for the sexual services of a boy 13 to 15 - no penetration - SOA 2003",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03107A",
+  "title": "Attempt to pay for the sexual services of a boy 13 to 15 - no penetration - SOA 2003",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03108",
+  "title": "Paying for the sexual services of a boy 13 to 15 - penetration - SOA 2003",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03109",
+  "title": "Paying for the sexual services of a girl 13 to 15 - penetration - SOA 2003",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03109A",
+  "title": "Attempt to obtain the sexual services of a girl 13 to 15 - penetration - SOA 2003",
+  "paragraph": "29",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03123",
+  "title": "Administer substance with intent to stupefy / overpower to allow sexual activity",
+  "paragraph": "30",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03123A",
+  "title": "Attempt to administer substance with intent to stupefy / overpower to allow sexual activity",
+  "paragraph": "30",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03123C",
+  "title": "Conspiracy to administer substance with intent to stupefy / overpower to allow sexual activity",
+  "paragraph": "30",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03124",
+  "title": "Commit an offence with the intention of committing a relevant sexual offence - SOA 2003",
+  "paragraph": "31",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "intendedVictimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03125",
+  "title": "Knowingly / recklessly trespassed on premises with intent to commit a relevant sexual offence - SOA 2003",
+  "paragraph": "31",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "intendedVictimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03125A",
+  "title": "Attempt to knowingly / recklessly trespass on premises with intent to commit a relevant sexual offence - SOA 2003",
+  "paragraph": "31",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "intendedVictimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03126",
+  "title": "Offender 16 or over sexual activity with an adult relative over 18 - penetration - SOA 2003",
+  "paragraph": "32",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03127",
+  "title": "Offender 16 or over consenting to sexual activity by an adult relative over 18 - penetration - SOA 2003",
+  "paragraph": "32",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03128",
+  "title": "Exposure - SOA 2003",
+  "paragraph": "33",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03128A",
+  "title": "Attempt exposure - SOA 2003",
+  "paragraph": "33",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03129",
+  "title": "Observe a person doing a private act",
+  "paragraph": "34",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03129A",
+  "title": "Attempt to observe a person doing a private act",
+  "paragraph": "34",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03130",
+  "title": "Voyeurism - operating equipment to observe - SOA 2003",
+  "paragraph": "34",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03131",
+  "title": "Voyeurism - recording a private act - SOA 2003",
+  "paragraph": "34",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03131A",
+  "title": "Voyeurism - Attempt to record a private act - SOA 2003",
+  "paragraph": "34",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03132",
+  "title": "Voyeurism - install equipment / construct / adapt a structure - SOA 2003",
+  "paragraph": "34",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03133",
+  "title": "Cause / allow sexual penetration per vagina / anus of a female person by a living animal - SOA 2003",
+  "paragraph": "35",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03133B",
+  "title": "Aid / abet a female person to allow / cause intercourse with a living animal",
+  "paragraph": "35",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    }
+   ]
+  },
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03134",
+  "title": "Sexual penetration per vagina / anus by a person with a living animal - SOA 2003",
+  "paragraph": "35",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03134A",
+  "title": "Attempted sexual penetration per vagina / anus by a person with a living animal - SOA 2003",
+  "paragraph": "35",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03134C",
+  "title": "Conspiracy to commit sexual penetration per vagina / anus by a person with a living animal - SOA 2003",
+  "paragraph": "35",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    }
+   ]
+  },
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03136",
+  "title": "Cause / allow sexual penetration per anus of a person by a living animal - SOA 2003",
+  "paragraph": "35",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03137",
+  "title": "Sexual penetration of a corpse - SOA 2003",
+  "paragraph": "35",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03156",
+  "title": "Offender 18 or over engage in non penetrative sexual activity with girl under 13 - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03157",
+  "title": "Offender 18 or over engage in non penetrative sexual activity with boy under 13 - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03157B",
+  "title": "Aid / abet Offender 18 or over engage in non penetrative sexual activity with boy under 13",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(b) (aiding, abetting, counselling or procuring)"
+ },
+ {
+  "code": "SX03158",
+  "title": "Offender 18 or over engage in non penetrative sexual activity with girl 13 to 15 - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03158A",
+  "title": "Offender 18 or over attempt to engage in non penetrative sexual activity with girl 13 to 15 - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03159",
+  "title": "Offender 18 or over engage in non penetrative sexual activity with boy 13 to 15 - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03160",
+  "title": "Offender 18 or over cause / incite a girl under 13 to engage in sexual activity - no penetration - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03161",
+  "title": "Offender 18 or over cause / incite a boy under 13 to engage in sexual activity - no penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03161A",
+  "title": "Offender 18 or over attempt to cause / incite a boy under 13 to engage in sexual activity - no penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03162",
+  "title": "Offender 18 or over cause / incite a girl 13 to 15 to engage in sexual activity - no penetration - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03162A",
+  "title": "18 or over attempt to cause / incite a girl 13 to 15 to engage in sexual activity - no penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03163",
+  "title": "Offender 18 or over cause / incite a boy 13 to 15 to engage in sexual activity - no penetration - SOA 2003",
+  "paragraph": "21",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03163A",
+  "title": "18 or over attempt to cause / incite a boy 13 to 15 to engage in sexual activity - no penetration",
+  "paragraph": "21",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03164",
+  "title": "Offender under 18 engage in non penetrative sexual activity with a girl under 13 - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03165",
+  "title": "Offender under 18 engage in non penetrative sexual activity with a boy under 13 - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03166",
+  "title": "Offender under 18 engage in non penetrative sexual activity with a girl 13 to 15 - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03167",
+  "title": "Offender under 18 engage in non penetrative sexual activity with a boy 13 to 15 - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03168",
+  "title": "Offender under 18 cause / incite a girl under 13 to engage in sexual activity - no penetration - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03169",
+  "title": "Offender under 18 cause / incite a boy under 13 to engage in sexual activity - no penetration - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03170",
+  "title": "Cause / incite a girl 13 to 15 to engage in sexual activity - no penetration - offender under 18",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03170A",
+  "title": "Offender under 18 attempt to cause / incite a girl 13 to 15 to engage in sexual activity - no penetration",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03171",
+  "title": "Offender under 18 cause / incite a boy 13 to 15 to engage in sexual activity - no penetration - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03171A",
+  "title": "Offender under 18 attempt cause / incite a boy 13 to 15 to engage in sexual activity - no penetration - SOA 2003",
+  "paragraph": "22",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03172",
+  "title": "Adult sexual activity with a girl under 13 family member - no penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03172C",
+  "title": "Adult conspire to have sexual activity - girl U.13 family member - no penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03173",
+  "title": "Adult sexual activity with a boy under 13 family member - no penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03173C",
+  "title": "Adult conspire to have sexual activity - boy U.13 family member - no penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03174",
+  "title": "Adult sexual activity with a girl 13 to 17 family member - no penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03174A",
+  "title": "18 or over Attempt sexual activity with a girl 13 to 17 family member - no penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03174C",
+  "title": "Adult conspire to have sexual activity - girl 13 - 17 family member - no penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03175",
+  "title": "Adult sexual activity with a boy 13 to 17 family member - no penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03175C",
+  "title": "Adult conspire to have sexual activity - boy 13 - 17 family member - no penetration",
+  "paragraph": "26",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03176",
+  "title": "Adult incite sexual activity with a girl under 13 family member - no penetration - SOA 2003",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03177",
+  "title": "Adult incite sexual activity with a boy under 13 family member - no penetration - SOA 2003",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03178",
+  "title": "Adult incite sexual activity with a family member - victim girl 13 to 17 - no penetration - SOA 2003",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03179",
+  "title": "Adult incite sexual activity with a family member - victim boy 13 to 17 - no penetration - SOA 2003",
+  "paragraph": "26",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03181",
+  "title": "Sexual activity with a girl under 13 family member - offender under 18 - penetration",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03181C",
+  "title": "Conspire to have sexual activity - girl U.13 family member - offender U.18 - penetration",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03182",
+  "title": "Sexual activity with a boy under 13 family member - offender under 18 - penetration",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03182C",
+  "title": "Conspire to have sexual activity - boy U.13 family member - offender U. 18 - penetration",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03183",
+  "title": "Sexual activity with a girl 13 to 17 family member - offender under 18 - penetration",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03183C",
+  "title": "Conspire to have sexual activity - girl 13 - 17 family member - offender U.18 - penetration",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03184",
+  "title": "Sexual activity with a boy 13 to 17 family member - offender under 18 - penetration",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03184C",
+  "title": "Conspire to have sexual activity - boy 13 - 17 family member - offender U.18 - penetration",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  },
+  "extendedBy": "94(a) (conspiracy)"
+ },
+ {
+  "code": "SX03185",
+  "title": "Offender under 18 incite sexual activity with a girl under 13 family member - penetration - SOA 2003",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03186",
+  "title": "Offender under 18 incite sexual activity with a boy under 13 family member - penetration - SOA 2003",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03187",
+  "title": "Offender under 18 incite sexual activity with a girl 13 -17 family member - penetration - SOA 2003",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03188",
+  "title": "Offender under 18 incite sexual activity with a boy 13 -17 family member - penetration - SOA 2003",
+  "paragraph": "26",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03189",
+  "title": "Adult abuse position of trust - sexual activity with a girl U.13 cared for in s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03190",
+  "title": "Adult abuse position of trust - sexual activity with a boy U.13 cared for in s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03191",
+  "title": "Adult abuse of position of trust - sexual activity with a girl 13-17 cared for in s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03191A",
+  "title": "Adult abuse of position of trust - Attempt sexual activity with a girl 13-17 cared for in s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03192",
+  "title": "Adult abuse of position of trust - sexual activity with a boy 13-17 cared for in s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03193",
+  "title": "Adult abuse of position of trust - cause / incite sexual activity with girl U.13 cared for in s.21 premises",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03194",
+  "title": "Adult abuse of position of trust - cause / incite sexual activity with boy U.13 cared for in s.21 premises",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03195",
+  "title": "Adult abuse of position of trust - cause / incite sexual activity with girl 13 - 17 s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03196",
+  "title": "Adult abuse of position of trust - cause / incite sexual activity with boy 13 - 17 s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03197",
+  "title": "Adult abuse of position of trust - sexual activity in presence of child U.13 cared for in s.21 premises",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03198",
+  "title": "Adult abuse of position of trust - sexual activity in presence of child 13-17 cared for in s.21 premises",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03199",
+  "title": "Adult abuse of position of trust - cause child U.13 cared for in s.21 premises to watch a sexual act - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03200",
+  "title": "Adult abuse position of trust - cause child 13 - 17 watch a sexual act cared for in s.21 premises - SOA 2003",
+  "paragraph": "25",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03201",
+  "title": "Kidnap / falsely imprison a person with intent to commit a relevant sexual offence",
+  "paragraph": "31",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "intendedVictimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03201A",
+  "title": "Attempt to kidnap / false imprison a person with intent to commit a relevant sexual offence",
+  "paragraph": "31",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "intendedVictimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03208",
+  "title": "Care worker engage in sexual activity in the presence of mentally disordered person - SOA 2003",
+  "paragraph": "28",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03209",
+  "title": "Care worker cause mentally disordered person to watch a sexual act - SOA 2003",
+  "paragraph": "28",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03224",
+  "title": "Engage in sexual communication with a child",
+  "paragraph": "24A",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03224A",
+  "title": "Adult attempt to engage in sexual communication with a child",
+  "paragraph": "24A",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03225",
+  "title": "Adult meet a girl under 16 years of age following grooming",
+  "paragraph": "24",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03225A",
+  "title": "Adult attempt to meet a girl under 16 years of age following grooming",
+  "paragraph": "24",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03226",
+  "title": "Adult meet a boy under 16 years of age following grooming",
+  "paragraph": "24",
+  "always": true,
+  "condition": null
+ },
+ {
+  "code": "SX03226A",
+  "title": "Adult attempt to meet a boy under 16 years of age following grooming",
+  "paragraph": "24",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)"
+ },
+ {
+  "code": "SX03227",
+  "title": "Arrange / facilitate the sexual exploitation of a child under 13 years of age",
+  "paragraph": "29C",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03227C",
+  "title": "Conspire to arrange / facilitate the sexual exploitation of a child under 13 years of age",
+  "paragraph": "29C",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03228",
+  "title": "Arrange / facilitate the sexual exploitation of a child aged 13 - 17 years",
+  "paragraph": "29C",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03228C",
+  "title": "Conspire to arrange / facilitate the sexual exploitation of a child aged 13 - 17 years",
+  "paragraph": "29C",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (conspiracy)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03229",
+  "title": "Cause / incite the sexual exploitation of a child under 13 - SOA 2003",
+  "paragraph": "29A",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03229A",
+  "title": "Attempt to cause / incite the sexual exploitation of a child under 13 - SOA 2003",
+  "paragraph": "29A",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03230",
+  "title": "Cause / incite the sexual exploitation of a child aged 13 - 17 - SOA 2003",
+  "paragraph": "29A",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03230A",
+  "title": "Attempt to cause / incite the sexual exploitation of a child aged 13 - 17",
+  "paragraph": "29A",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03231",
+  "title": "Control a child under 13 subject to sexual exploitation - SOA 2003",
+  "paragraph": "29B",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03232",
+  "title": "Control a child aged 13 - 17 subject to sexual exploitation - SOA 2003",
+  "paragraph": "29B",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03233",
+  "title": "Operate equipment beneath clothing of another without consent",
+  "paragraph": "34A",
+  "always": false,
+  "condition": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "any": [
+      {
+       "victimUnder": 18
+      },
+      {
+       "custody": "any"
+      },
+      {
+       "hospital": "any"
+      },
+      {
+       "communityMonths": 12
+      }
+     ]
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03233A",
+  "title": "Attempt to operate equipment beneath clothing of another without consent",
+  "paragraph": "34A",
+  "always": false,
+  "condition": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "any": [
+      {
+       "victimUnder": 18
+      },
+      {
+       "custody": "any"
+      },
+      {
+       "hospital": "any"
+      },
+      {
+       "communityMonths": 12
+      }
+     ]
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03234",
+  "title": "Record image under clothing to observe another without consent",
+  "paragraph": "34A",
+  "always": false,
+  "condition": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "any": [
+      {
+       "victimUnder": 18
+      },
+      {
+       "custody": "any"
+      },
+      {
+       "hospital": "any"
+      },
+      {
+       "communityMonths": 12
+      }
+     ]
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03234A",
+  "title": "Attempt to record image under clothing to observe another without consent",
+  "paragraph": "34A",
+  "always": false,
+  "condition": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "any": [
+      {
+       "victimUnder": 18
+      },
+      {
+       "custody": "any"
+      },
+      {
+       "hospital": "any"
+      },
+      {
+       "communityMonths": 12
+      }
+     ]
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03235",
+  "title": "Arrange / facilitate the commission of child sex offence - rape / assault by penetration of child under 13",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03235A",
+  "title": "Attempt to arrange / facilitate the commission of child sex offence - rape / assault by penetration of child under 13",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03236",
+  "title": "Arrange / facilitate the commission of a child sex offence - sexual assault of child",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03236A",
+  "title": "Attempt to arrange / facilitate the commission of a child sex offence - sexual assault of child",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03237",
+  "title": "Arrange / facilitate commission of offence of cause / incite child under 13 to engage in sexual activity - penetration",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03237A",
+  "title": "Attempt to arrange / facilitate offence of cause / incite child under 13 to engage in sexual activity - penetration",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03238",
+  "title": "Arrange / facilitate commission of offence of sexual activity with child / cause / incite child to engage - penetration",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03238A",
+  "title": "Attempt to arrange / facilitate commission of sexual activity with child / cause / incite child to engage - penetration",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03239",
+  "title": "Arrange / facilitate commission of child sex offence - sexual activity - no penetration",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03239A",
+  "title": "Attempt to arrange / facilitate commission of child sex offence - sexual activity - no penetration",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03240",
+  "title": "Arrange / facilitate commission of offence of sexual activity in presence of child / cause child to watch sexual act",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03240A",
+  "title": "Attempt to arrange / facilitate commission of sexual activity in presence of child / cause child to watch sexual act",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03241",
+  "title": "Arrange / facilitate commission of child sex offence committed by child / young person",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03241A",
+  "title": "Attempt to arrange / facilitate commission of child sex offence committed by child / young person",
+  "paragraph": "23",
+  "always": true,
+  "condition": null,
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03242",
+  "title": "Operate equipment to observe another while breast-feeding a child",
+  "paragraph": "34A",
+  "always": false,
+  "condition": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "any": [
+      {
+       "victimUnder": 18
+      },
+      {
+       "custody": "any"
+      },
+      {
+       "hospital": "any"
+      },
+      {
+       "communityMonths": 12
+      }
+     ]
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03242A",
+  "title": "Attempt to operate equipment to observe another while breast-feeding a child",
+  "paragraph": "34A",
+  "always": false,
+  "condition": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "any": [
+      {
+       "victimUnder": 18
+      },
+      {
+       "custody": "any"
+      },
+      {
+       "hospital": "any"
+      },
+      {
+       "communityMonths": 12
+      }
+     ]
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03243",
+  "title": "Record image of another while breast-feeding a child",
+  "paragraph": "34A",
+  "always": false,
+  "condition": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "any": [
+      {
+       "victimUnder": 18
+      },
+      {
+       "custody": "any"
+      },
+      {
+       "hospital": "any"
+      },
+      {
+       "communityMonths": 12
+      }
+     ]
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "all": [
+    {
+     "purpose": "sexual gratification"
+    },
+    {
+     "custodyMonths": 12
+    }
+   ]
+  }
+ },
+ {
+  "code": "SX03248",
+  "title": "Send photograph or film of genitals to cause alarm, distress or humiliation",
+  "paragraph": "33A",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03251",
+  "title": "Share photograph or film of person in intimate state for the purpose of sexual gratification",
+  "paragraph": "33B",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03251A",
+  "title": "Attempt - Share photograph or film of person in intimate state for the purpose of sexual gratification",
+  "paragraph": "33B",
+  "always": false,
+  "condition": {
+   "any": [
+    {
+     "victimUnder": 18
+    },
+    {
+     "custody": "any"
+    },
+    {
+     "hospital": "any"
+    },
+    {
+     "communityMonths": 12
+    }
+   ]
+  },
+  "extendedBy": "94(a) (attempt)",
+  "ifUnder18AtOffence": {
+   "custodyMonths": 12
+  }
+ },
+ {
+  "code": "SX03270",
+  "title": "Make / adapt / supply / offer to supply a thing for use as a generator of purported intimate images",
+  "paragraph": "33C",
+  "always": false,
+  "condition": {
+   "custodyMonths": 12
+  }
+ }
+]

@@ -1,3 +1,5 @@
+import { Chevron } from './Icons'
+
 /** The header every collapsible section of a card uses. When closed, `todo` shows
  * a red dot to flag that the section still has questions waiting. */
 export default function SectionToggle({
@@ -23,7 +25,7 @@ export default function SectionToggle({
         className={'mh-ga__chev' + (open ? ' mh-ga__chev--open' : '')}
         aria-hidden="true"
       >
-        ›
+        <Chevron />
       </span>
       {label}
       {!open && todo && (

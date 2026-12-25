@@ -1,5 +1,5 @@
 import { dayInWords, lastCourtDay } from '../courtDays'
-import { headed, type CommittalHeading } from '../committal'
+import { lastHeading, headed, type CommittalHeading } from '../committal'
 import ResultBox, { type ResultAction } from './ResultBox'
 import { Cited } from './BailQuestions'
 import { LAW, type Cite, type Outcome } from '../bailLaw'
@@ -46,6 +46,7 @@ export default function BailResult({
   outcome,
   exceptional,
   conditions,
+  only,
   lead,
 }: {
   outcome: Outcome
@@ -53,6 +54,8 @@ export default function BailResult({
   exceptional: boolean
   /** The conditions as they stand; empty for unconditional bail. */
   conditions: ConditionLine[]
+  /** The charges it is for, where the Defendant is held from today for the others. */
+  only: string | null
   /** What the court has already decided, which bail completes — a committal, an
    * adjournment. This is the last box on the page, so it states the whole of what
    * the court does: that decision first, then bail. */
@@ -67,6 +70,7 @@ export default function BailResult({
       action: granted ? (
         <>
           Defendant granted <strong>{conditional ? 'Conditional Bail' : 'Unconditional Bail'}</strong>
+          {only && ` for ${only}`}
           {exceptional && (
             <>
               {' '}
@@ -78,6 +82,7 @@ export default function BailResult({
       ) : (
         <>
           Defendant <strong>Remanded into Custody</strong>
+          {only && ` for ${only}`}
           {barred && (
             <>
               {' '}
@@ -102,7 +107,7 @@ export default function BailResult({
   return (
     <ResultBox
       id="bail-result"
-      title={lead ? headed(lead, `with the Defendant ${how}`) : `Defendant ${how}`}
+      title={lead ? headed(lastHeading(lead), `with the Defendant ${how}`) : `Defendant ${how}`}
       actions={[...(lead?.actions ?? []), ...actions]}
     />
   )

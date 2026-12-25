@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Adds } from './Icons'
 import Typed from './Typed'
 
 /** Several answers of one kind, typed one at a time. */
@@ -61,7 +62,7 @@ export default function Listed({
       <div className="mh-ticks mh-ticks--compact mh-extra" role="group" aria-label={label} id={id}>
         {rows}
         <button type="button" className="mh-tick mh-tick--bar" onClick={more}>
-          <span className="mh-tick__label">{add}</span>
+          <Adds>{add}</Adds>
         </button>
       </div>
     )
@@ -73,7 +74,7 @@ export default function Listed({
       </span>
       {rows}
       <button type="button" className="mh-clear mh-cond__more" onClick={more}>
-        {add}
+        <Adds>{add}</Adds>
       </button>
     </div>
   )

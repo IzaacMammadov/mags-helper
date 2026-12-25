@@ -1,14 +1,15 @@
 import Law from './Law'
 import PickField from './PickField'
 import PostcodeField from './PostcodeField'
-import { AUTHORITY_PICKS, guardianAuthority, type GuardianFrom } from '../guardian'
+import { AUTHORITY_PICKS, guardianAuthority, guardianPicked, type GuardianFrom } from '../guardian'
 import { authorityForPostcode, bodyForPostcode } from '../postcode'
 import Section, { Field, Options, Text, YesNo } from './Section'
 
 
 import { MENTAL_DISORDERS } from '../guidance'
 import type { SafePlace } from '../caseSentence'
-import { AREA_PICKS, ELSEWHERE, healthBody, wardPicks, type InformationFrom } from '../healthBody'
+import { hasAreas } from '../areas'
+import { AREA_PICKS, ELSEWHERE, healthBody, inSentence, wardPicks, type InformationFrom } from '../healthBody'
 import { SAFE_PLACES } from '../hospitalRoute'
 import { LAW } from '../sentencingLaw'
 
@@ -88,6 +89,8 @@ export default function MentalHealthSection({
   safetyName,
   onSafetyName,
   offences,
+  eitherWay,
+  restrictable,
   imprisonable,
   crownOrder,
 }: {
@@ -150,6 +153,10 @@ export default function MentalHealthSection({
   onSafetyName: (value: string) => void
   /** How many offences are dealt with here, for the notice to agree with. */
     offences: number
+  /** One of the charges going up is triable either way, without which there is no committing it under section 14. */
+  eitherWay: boolean
+  /** One of the charges is punishable with imprisonment, and so can be committed for a restriction order. */
+  restrictable: boolean
 
   /** Whether a guardianship order is the most suitable method instead. */
   guardianship: boolean | null
@@ -183,8 +190,9 @@ export default function MentalHealthSection({
         id="mental-information"
         label={
           <>
-            Do you wish to request information about hospital admission availability from the
-          relevant integrated care board under{' '}
+            Do you wish to request information about hospital admission availability from{' '}
+            {/* In Wales it is a Local Health Board. */}
+            {body?.endsWith('Health Board') ? inSentence(body) : 'the relevant integrated care board'} under{' '}
             <Law href={LAW.mha39.href}>{LAW.mha39.text}</Law>?
           </>
         }
@@ -208,6 +216,7 @@ export default function MentalHealthSection({
           label="In which council area does the Defendant reside, or did the Defendant last reside?"
           placeholder="Search council areas or counties…"
           items={AREA_PICKS}
+          without={hasAreas() ? null : 'council areas'}
           otherwise={{ value: ELSEWHERE, label: 'Outside England and Wales, or not known' }}
           value={area}
           onChange={(value) => onInformationFrom({ noPostcode: true, area: value })}
@@ -233,6 +242,7 @@ export default function MentalHealthSection({
           label="Which health body appears to you to be appropriate?"
           placeholder="Search health bodies…"
           items={choices.map((name) => ({ value: name, label: name }))}
+          without={hasAreas() ? null : 'health bodies'}
           value={body}
           onChange={(value) => onInformationFrom({ ...informationFrom, body: value })}
         />
@@ -349,7 +359,7 @@ export default function MentalHealthSection({
       )}
       {/* The considerations are the Act's, the same in section 41 for the Crown Court,
           which makes the order, and section 43 for this court, which commits for it. */}
-      {value === true && act === true && imprisonable && hospital === true && doctors === true && evidence === true && (
+      {value === true && act === true && restrictable && hospital === true && doctors === true && evidence === true && (
         <YesNo
           id="mental-restriction"
           label="Considering:"
@@ -390,11 +400,15 @@ export default function MentalHealthSection({
               </span>
             </p>
             <p>
-              If your sentencing powers are insufficient for the{' '}
-              {offences === 1 ? 'offence' : 'offences'} anyway (if, hypothetically, a hospital order
-              wasn’t sought, and you only consider “standard” disposals), you should as usual commit
-              under <Law href={LAW.s14.href}>{LAW.s14.text}</Law>. If your sentencing powers are
-              sufficient, you should commit under{' '}
+              {eitherWay && (
+                <>
+                  If your sentencing powers are insufficient for the{' '}
+                  {offences === 1 ? 'offence' : 'offences'} anyway (if, hypothetically, a hospital order
+                  wasn’t sought, and you only consider “standard” disposals), you should as usual commit
+                  under <Law href={LAW.s14.href}>{LAW.s14.text}</Law>.{' '}
+                </>
+              )}
+              {eitherWay ? 'If your sentencing powers are sufficient, you' : 'You'} should commit under{' '}
               <Law href={LAW.mha43.href}>{LAW.mha43.text}</Law>, in which case the Crown Court would
               only be able to either make the hospital order (with or without a restriction order)
               or sentence with powers limited to Magistrates’ Court powers.
@@ -483,7 +497,7 @@ export default function MentalHealthSection({
               {offences === 1
                 ? 'the offence being sentenced in the Magistrates’ Court is not punishable with imprisonment'
                 : 'none of the offences being sentenced in the Magistrates’ Court is punishable with imprisonment'}
-              , a hospital order is not available.
+              , neither a hospital order nor a guardianship order is available.
             </span>
           </p>
         </div>
@@ -541,7 +555,7 @@ export default function MentalHealthSection({
       {seekingGuardian && (
         <YesNo
           id="mental-willing"
-          label="Are you satisfied that a local social services authority or another person is willing to receive the Defendant into guardianship?"
+          label="Are you satisfied that a local social services authority, or another person approved by one, is willing to receive the Defendant into guardianship?"
           value={willing}
           onChange={onWilling}
         />
@@ -558,21 +572,24 @@ export default function MentalHealthSection({
           onChange={onGuardianKind}
         />
       )}
-      {seekingGuardian && willing === true && guardianKind !== null && (
-        <Field
+      {seekingGuardian && willing === true && guardianKind === 'authority' && (
+        <PickField
           id="mental-guardian-name"
-          label={
-            guardianKind === 'authority'
-              ? 'What is the name of the local social services authority?'
-              : 'What is the name of the person?'
-          }
-        >
+          label="What is the name of the local social services authority?"
+          placeholder="Search areas…"
+          items={AUTHORITY_PICKS}
+          without={hasAreas() ? null : 'local social services authorities'}
+          value={guardianPicked(guardianName)}
+          onChange={(name) => onGuardianName(name ?? '')}
+        />
+      )}
+      {seekingGuardian && willing === true && guardianKind === 'person' && (
+        <Field id="mental-guardian-name" label="What is the name of the person?">
           <Text
             id="mental-guardian-name-box"
             labelledBy="mental-guardian-name"
             value={guardianName}
             onChange={onGuardianName}
-            placeholder={guardianKind === 'authority' ? 'e.g. the London Borough of Haringey' : undefined}
           />
         </Field>
       )}
@@ -618,6 +635,7 @@ export default function MentalHealthSection({
               label="In which council area does the Defendant reside, or did the Defendant last reside?"
               placeholder="Search council areas or counties…"
               items={AREA_PICKS}
+              without={hasAreas() ? null : 'council areas'}
               otherwise={{ value: ELSEWHERE, label: 'Outside England and Wales, or not known' }}
               value={guardianArea}
               onChange={(area) => onGuardianFrom({ noPostcode: true, area })}
@@ -630,6 +648,7 @@ export default function MentalHealthSection({
               label="Which local social services authority appears to you to be appropriate?"
               placeholder="Search areas…"
               items={AUTHORITY_PICKS}
+              without={hasAreas() ? null : 'local social services authorities'}
               value={authority.area}
               onChange={(chosen) => onGuardianFrom({ ...guardianFrom, chosen })}
             />

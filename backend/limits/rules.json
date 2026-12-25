@@ -1,0 +1,65 @@
+{
+  "notConditional": {
+    "SE20001": "Section 339(3) of the Sentencing Act 2020",
+    "SE20012": "Section 354(5) of the Sentencing Act 2020",
+    "SE20013": "Section 342G(4) of the Sentencing Act 2020",
+    "SE20015": "Section 342G(4) of the Sentencing Act 2020",
+    "SE20016": "Section 342G(4) of the Sentencing Act 2020",
+    "SE20017": "Section 342G(4) of the Sentencing Act 2020",
+    "SX03244": "Section 103I(4) of the Sexual Offences Act 2003",
+    "SX03247": "Section 103I(4) of the Sexual Offences Act 2003",
+    "SX03245": "Section 122H(4) of the Sexual Offences Act 2003",
+    "SX03246": "Section 122H(4) of the Sexual Offences Act 2003",
+    "ST19001": "Section 8(4) of the Stalking Protection Act 2019",
+    "DA21001": "Section 39(6) of the Domestic Abuse Act 2021",
+    "MS15007": "Section 30(4) of the Modern Slavery Act 2015",
+    "MS15008": "Section 30(4) of the Modern Slavery Act 2015",
+    "MS15009": "Section 30(4) of the Modern Slavery Act 2015",
+    "OW19009": "Section 29(4) of the Offensive Weapons Act 2019",
+    "TR08013": "Paragraph 15(4) of Schedule 5 to the Counter-Terrorism Act 2008",
+    "TR08014": "Paragraph 15(4) of Schedule 5 to the Counter-Terrorism Act 2008"
+  },
+  "indictableOnly": {
+    "CE79321C": "Section 3(1) of the Criminal Law Act 1977",
+    "CE79353C": "Section 3(1) of the Criminal Law Act 1977",
+    "CJ08003C": "Section 3(1) of the Criminal Law Act 1977",
+    "CM90005C": "Section 3(1) of the Criminal Law Act 1977",
+    "HM12004C": "Section 3(1) of the Criminal Law Act 1977",
+    "HM12050C": "Section 3(1) of the Criminal Law Act 1977",
+    "ID10002C": "Section 3(1) of the Criminal Law Act 1977",
+    "MD71179C": "Section 3(1) of the Criminal Law Act 1977",
+    "PS16001C": "Section 3(1) of the Criminal Law Act 1977",
+    "PS22001C": "Section 3(1) of the Criminal Law Act 1977",
+    "TH68029": "Paragraph 28(b) of Schedule 1 to the Magistrates’ Courts Act 1980",
+    "TH68029A": "Paragraph 28(b) of Schedule 1 to the Magistrates’ Courts Act 1980",
+    "TH68041": "Paragraph 28(b) of Schedule 1 to the Magistrates’ Courts Act 1980"
+  },
+  "again": {
+    "RW89004": "Section 5(3) of the Regulation of Railways Act 1889",
+    "RW89005": "Section 5(3) of the Regulation of Railways Act 1889",
+    "RW89006": "Section 5(3) of the Regulation of Railways Act 1889",
+    "RW89007": "Section 5(3) of the Regulation of Railways Act 1889",
+    "RD78005": "Section 2(1) of the Refuse Disposal (Amenity) Act 1978",
+    "AG70011": "Section 71(2) of the Agriculture Act 1970",
+    "AG70016": "Section 79(10) of the Agriculture Act 1970",
+    "AG70018": "Section 83(3) of the Agriculture Act 1970"
+  },
+  "eitherWay": {
+    "BS22003": "Section 24(3) of the Building Safety Act 2022",
+    "CI05005": "Regulation 12(1) of the Civil Aviation (Insurance) Regulations 2005",
+    "WM06017": "Regulation 18(3) of the Weights and Measures (Packaged Goods) Regulations 2006",
+    "RE08015": "Regulation 14 of the REACH Enforcement Regulations 2008",
+    "RT06018": "Article 28 of the Scotland Act 1998 (River Tweed) Order 2006",
+    "ST47006": "Section 4(3) of the Statistics of Trade Act 1947",
+    "SO05023": "Section 147(1) of the Serious Organised Crime and Police Act 2005"
+  },
+  "shopTheft": {
+    "TH68010": "Section 22A of the Magistrates’ Courts Act 1980",
+    "TH68010A": "Section 22A of the Magistrates’ Courts Act 1980",
+    "TH68010B": "Section 22A of the Magistrates’ Courts Act 1980"
+  },
+  "summaryOnly": {
+    "SO05014": "Section 128(5) of the Serious Organised Crime and Police Act 2005",
+    "PT00061": "Paragraph 11(2) of Schedule 5A to the Terrorism Act 2000"
+  }
+}

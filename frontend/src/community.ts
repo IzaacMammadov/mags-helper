@@ -1,4 +1,4 @@
-import { ORDER_COURTS, type OrderCourt } from './orders'
+import { madeByCrown, ORDER_COURTS, type OrderCourt } from './orders'
 import type { Offence } from './types'
 
 /** Which court imposed the community order — it decides whether this court can
@@ -29,6 +29,11 @@ export interface CoEntry {
    * offence's, so every entry carries the same one. */
   court: CoCourt | null
 }
+
+/** The order's entries with what its offences settle of it: made by the Crown Court where any of them is
+ * triable only on indictment. */
+export const coAsMade = (entries: CoEntry[]): CoEntry[] =>
+  madeByCrown(entries.map((e) => e.offence)) ? entries.map((e) => ({ ...e, court: 'crown' })) : entries
 
 /** What becomes of an order whose offences take no separate penalty: revoked without them being
  * sentenced again (Sch 10 para 23(2)(a)), or left running. */

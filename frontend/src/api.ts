@@ -1,23 +1,14 @@
 import { guidelineOf, notesOf, offence, search } from './offences'
 import type { FactorNotes, GuidelineFactors, Offence, SearchResult } from './types'
 
+export { searchGrows } from './offences'
+
 export class NotFoundError extends Error {}
 
 export const SEARCH_PAGE_SIZE = 20
 
-/** Offences known by their initials, and the words the CJS titles use instead. */
-const ABBREVIATIONS: Record<string, string> = {
-  abh: 'actual bodily harm',
-  gbh: 'grievous bodily harm',
-  twoc: 'take a motor vehicle without the owners consent',
-  pwits: 'possess with intent to supply',
-}
-
-const inFull = (q: string): string =>
-  q.replace(/[a-z]+/gi, (word) => ABBREVIATIONS[word.toLowerCase()] ?? word)
-
 export const searchOffences = (q: string, offset = 0, signal?: AbortSignal): Promise<SearchResult[]> =>
-  search(inFull(q), offset, SEARCH_PAGE_SIZE, signal)
+  search(q, offset, SEARCH_PAGE_SIZE, signal)
 
 export async function getOffence(code: string): Promise<Offence> {
   const found = await offence(code)
@@ -36,23 +27,28 @@ export function lookupError(e: unknown, code: string): string {
 // A guideline, and what it says of its factors, is read by more than one part of the page — the
 // charge's own card, and the sentence worked out for it further down — so each is put together once
 // per offence and shared. A failed lookup is not kept, so the next reader tries again.
-function shared<T>(look: (code: string) => Promise<T>): (code: string) => Promise<T> {
+function shared<T>(look: (offence: Offence) => Promise<T>): (offence: Offence) => Promise<T> {
   const held = new Map<string, Promise<T>>()
-  return (code) => {
-    let found = held.get(code)
+  return (offence) => {
+    const key = guidelineKey(offence)
+    let found = held.get(key)
     if (!found) {
-      held.set(code, (found = look(code)))
-      found.catch(() => held.delete(code))
+      held.set(key, (found = look(offence)))
+      found.catch(() => held.delete(key))
     }
     return found
   }
 }
 
-export const getGuideline: (code: string) => Promise<GuidelineFactors> = shared(async (code) => {
-  const found = await guidelineOf(code)
-  if (!found) throw new NotFoundError(code)
+/** What an offence's guideline is held under: the offence, and which guideline applies where that was asked. */
+export const guidelineKey = (offence: Offence): string =>
+  offence.guidelineChosen ? `${offence.code} ${offence.guidelineUrl}` : offence.code
+
+export const getGuideline: (offence: Offence) => Promise<GuidelineFactors> = shared(async (offence) => {
+  const found = await guidelineOf(offence)
+  if (!found) throw new NotFoundError(offence.code)
   return found
 })
 
 /** What the guideline says about each aggravating and mitigating factor. */
-export const getFactorNotes: (code: string) => Promise<FactorNotes> = shared(notesOf)
+export const getFactorNotes: (offence: Offence) => Promise<FactorNotes> = shared(notesOf)

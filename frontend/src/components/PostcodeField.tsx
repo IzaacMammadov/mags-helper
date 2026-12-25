@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Field } from './Section'
+import NotLoaded from './NotLoaded'
+import { hasAreas } from '../areas'
 
 /** A postcode, for what it leads to. What is typed stays in the box and is not kept
  * with the case. */
@@ -28,7 +30,15 @@ export default function PostcodeField({
   // Part of a postcode is wrong only once the box is left with no more to come.
   const [left, setLeft] = useState(false)
   const found = find(text)
-  const wrong = found === null || (left && text.trim() !== '' && found === undefined)
+  // Where the postcodes come after one was typed, what it leads to is handed on then.
+  const handed = useRef<string | null>(null)
+  useEffect(() => {
+    if (!found || found === handed.current) return
+    handed.current = found
+    onFound(found)
+  }, [found, onFound])
+  const unmatched = found === null || (left && text.trim() !== '' && found === undefined)
+  const wrong = unmatched && hasAreas()
   return (
     <Field id={id} label={label}>
       <input
@@ -45,7 +55,8 @@ export default function PostcodeField({
         onChange={(e) => {
           setText(e.target.value)
           setLeft(false)
-          onFound(find(e.target.value) ?? null)
+          handed.current = find(e.target.value) ?? null
+          onFound(handed.current)
         }}
       />
       {wrong && (
@@ -56,6 +67,7 @@ export default function PostcodeField({
           </p>
         </div>
       )}
+      {unmatched && !wrong && <NotLoaded file="areas.json" what="postcodes" />}
       {settles && (
         <div className="mh-notice mh-cd__proceed mh-pick__settles" role="status">
           <p className="mh-notice__title">

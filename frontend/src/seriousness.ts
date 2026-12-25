@@ -84,7 +84,7 @@ function penaltyPoints(t: string): number {
 }
 
 /** One end of a range, ranked and sized as a starting point is. */
-function endKey(point: Point | undefined): [number, number] {
+export function endKey(point: Point | undefined): [number, number] {
   if (!point) return [0, 0]
   const letter = point.band ? point.band.charCodeAt(0) - 64 : 0
   switch (point.disposal) {

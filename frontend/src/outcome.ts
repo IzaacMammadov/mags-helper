@@ -1,4 +1,4 @@
-import { restatePoint, restateRange } from './sentence'
+import { rangeEnds, restatePoint, restateRange } from './sentence'
 import type { OutcomeFields } from './seriousness'
 
 // The only labels a resolved outcome is ever shown under. Sentence case here; the
@@ -13,7 +13,8 @@ const ENDORSEMENT = 'Points/disqualification'
  * single band, a plain guideline gives a "range".
  *
  * Where only one of the two is stated it serves as both: a Band B fine is the
- * whole of the outcome, not one end of a spread. */
+ * whole of the outcome, not one end of a spread. A spread is not where a sentence
+ * starts, though, so a range which is one is never given as a starting point. */
 export function canonicalOutcome(fields: OutcomeFields): OutcomeFields {
   let start = ''
   let range = ''
@@ -47,10 +48,8 @@ export function canonicalOutcome(fields: OutcomeFields): OutcomeFields {
   start = start && restatePoint(start)
   range = range && restateRange(range)
 
-  const out: OutcomeFields = [
-    [STARTING_POINT, start || range],
-    [SENTENCING_RANGE, range || start],
-  ]
+  const out: OutcomeFields = [[SENTENCING_RANGE, range || start]]
+  if (start || rangeEnds(range).length === 1) out.unshift([STARTING_POINT, start || range])
   if (endorsement) out.push([ENDORSEMENT, endorsement])
   return out
 }

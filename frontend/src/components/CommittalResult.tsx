@@ -10,6 +10,8 @@ import {
 import { committalHeading, headed, notCommitted } from '../committal'
 import type {
   CommittalAdvice,
+  CommittalMatter,
+  CommittalName,
   FullCommittal,
   PartialCommittal,
   RestrictedCommittal,
@@ -74,13 +76,36 @@ function shorts(matters: Named[]): string[] {
   )
 }
 
+/** The orders that carry the rest up, in short: "the CD", or "CD 2" where the Crown Court imposed others
+ * which do not. */
+function carrying(carriers: CommittalMatter[], matters: CommittalMatter[]): string {
+  const numbered = carriers.filter(
+    (c) => c.short === 'CD' && matters.some((m) => m.short === 'CD' && !carriers.includes(m)),
+  )
+  if (numbered.length === 0) return `the ${prose(shorts(carriers))}`
+  const rest = carriers.filter((c) => !numbered.includes(c))
+  const names = numbered.map((c) => c.label.replace('Conviction during ', ''))
+  return `${rest.length > 0 ? 'the ' : ''}${prose([...shorts(rest), ...names])}`
+}
+
+/** The charges which cannot go up at all, where nothing else said takes them in. */
+function Barred({ barred }: { barred: CommittalName[] }) {
+  if (barred.length === 0) return null
+  return (
+    <p>
+      {prose(barred.map((c) => c.label))} cannot be committed. Give {barred.length === 1 ? 'it' : 'them'} no
+      separate penalty.
+    </p>
+  )
+}
+
 /** Why a settled result comes out as one instruction rather than the usual weighing
  * of whether this court's powers are enough: with nothing either-way or indictable
  * left, that question cannot arise. */
-function PowersSuffice({ own }: { own: number }) {
+function PowersSuffice({ own, described }: { own: number; described: string }) {
   return (
     <p>
-      All the other sentencing concerns summary offences
+      All the other sentencing concerns {described} offences
       {own === 1 && ' and an order made by a Magistrates’ Court'}
       {own > 1 && ' and orders made by a Magistrates’ Court'}, for which Magistrates’ Court
       powers would be sufficient. There is therefore no need to consider
@@ -123,9 +148,9 @@ function SentForTrial({ sent }: { sent: SentName[] }) {
 /** Why everything else goes up with a charge sent for trial, and what the Crown Court can then do
  * with it: an either-way offence is related to that charge, and carries the rest. */
 function BecauseRelated({ advice, related }: { advice: PartialCommittal; related: { key: string; label: string }[] }) {
-  const { matters, ownMatters, charges, sent } = advice
+  const { matters, ownMatters, charges, passed, barred, sent } = advice
   const them = prose(related.map((c) => c.label))
-  const others = ownMatters.length + charges.length > related.length
+  const others = [...ownMatters, ...charges].filter((x) => !related.some((r) => r.key === x.key))
   return (
     <>
       <SentForTrial sent={sent} />
@@ -138,9 +163,9 @@ function BecauseRelated({ advice, related }: { advice: PartialCommittal; related
         {related.length === 1 ? 'it' : 'them'} at an earlier hearing, you are able to commit{' '}
         {related.length === 1 ? 'it' : 'them'} to the Crown Court under{' '}
         <Law href={LAW.s18.href}>{LAW.s18.text}</Law>, even if Magistrates’ Court powers are sufficient
-        {others && (
+        {others.length > 0 && (
           <>
-            , and all other sentencing alongside under <Law href={S_20_2}>{S_20_2_TEXT}</Law>
+            , and {passed.length > 0 ? prose(others.map((x) => x.label)) : 'all other sentencing'} alongside under <Law href={S_20_2}>{S_20_2_TEXT}</Law>
           </>
         )}
         . You should do so to allow the Crown Court to sentence everything together in totality.
@@ -151,7 +176,7 @@ function BecauseRelated({ advice, related }: { advice: PartialCommittal; related
         sentence them. Under <Law href={LAW.s18.href}>{LAW.s18.text}</Law>, its powers would be capped at
         the Magistrates’ Court’s according to <Law href={LAW.s21.href}>{LAW.s21.text}</Law>, unless the
         Defendant is convicted there of {sent.length === 1 ? sent[0].label : 'an offence sent for trial'}.
-        {others && (
+        {others.length > 0 && (
           <>
             {' '}
             Under <Law href={S_20_2}>{S_20_2_TEXT}</Law>, they would be capped according to{' '}
@@ -159,6 +184,7 @@ function BecauseRelated({ advice, related }: { advice: PartialCommittal; related
           </>
         )}
       </p>
+      <Barred barred={barred} />
     </>
   )
 }
@@ -167,7 +193,7 @@ function BecauseRelated({ advice, related }: { advice: PartialCommittal; related
  * on its own, but a Crown Court order made for an either-way or indictable offence
  * has to go up and carries them with it. */
 function FullResult({ advice }: { advice: FullCommittal }) {
-  const { matters, carriers, ownMatters, charges, passed, sent, left } = advice
+  const { matters, carriers, ownMatters, charges, described, passed, barred, sent, left } = advice
   const s20 = { text: S_20_2_TEXT, href: S_20_2 }
   // Whether anything goes up with the Crown Court's own orders, the rest being passed over.
   const others = [...ownMatters, ...charges]
@@ -220,7 +246,7 @@ function FullResult({ advice }: { advice: FullCommittal }) {
             {others.length > 0 && (
               <>
                 {' '}
-                Because the {prose(shorts(carriers))} {oneCarrier ? 'was' : 'were'} originally imposed
+                Because {carrying(carriers, matters)} {oneCarrier ? 'was' : 'were'} originally imposed
                 for {carriedFor(carriers)}, you are able to commit{' '}
                 {passed.length > 0 ? prose(others.map((x) => x.label)) : 'all other sentencing'} to the
                 Crown Court alongside {oneCarrier ? 'it' : 'them'} under{' '}
@@ -230,7 +256,8 @@ function FullResult({ advice }: { advice: FullCommittal }) {
             )}
           </p>
           )}
-          {charges.length > 0 && <PowersSuffice own={ownMatters.length} />}
+          <Barred barred={barred} />
+          {charges.length > 0 && <PowersSuffice own={ownMatters.length} described={described} />}
         </>
       }
     />
@@ -248,14 +275,15 @@ function FullResult({ advice }: { advice: FullCommittal }) {
  * becomes of this court's own community order and conditional discharges, which
  * this footing gives no power to commit. */
 function RestrictedResult({ advice }: { advice: RestrictedCommittal }) {
-  const { matters, charges, ownSso, left, kept, passed, sent } = advice
+  const { matters, charges, ownSso, left, kept, passed, barred, sent } = advice
   // Subsection (4) throughout, and by name: it is the whole of the footing here, and
   // the limits this result explains are its limits rather than the section's.
   const s20 = { text: S_20_4_TEXT, href: S_20_4 }
   // The new offences that can follow the order up, and the ones that cannot. Either
   // list can be empty, but not both.
   const going = charges.filter((c) => c.reach !== null)
-  const staying = charges.filter((c) => c.reach === null)
+  const cannot = [...charges.filter((c) => c.reach === null), ...barred].map((c) => c.key)
+  const staying = notCommitted(advice).filter((c) => cannot.includes(c.key))
   const split = staying.length > 0
   // Number agreement. Every Crown Court order here was made for a summary offence,
   // so the sentence about them counts them all, where the result above counts only
@@ -310,10 +338,19 @@ function RestrictedResult({ advice }: { advice: RestrictedCommittal }) {
           <SentForTrial sent={sent} />
           <p>
             Only the Crown Court can deal with the {prose(nouns(matters))} above, which it
-            imposed. Because the {prose(shorts(matters))} {oneMatter ? 'was' : 'were'}{' '}
-            originally imposed for{' '}
-            {oneMatter && !matters[0].several ? 'a summary offence' : 'summary offences'},
-            the only new offences you are able to commit to the Crown Court alongside{' '}
+            imposed.{' '}
+            {/* What an order was made for is not said where its classification leaves that open. */}
+            {matters.every((m) => m.route === 'summary') ? (
+              <>
+                Because the {prose(shorts(matters))} {oneMatter ? 'was' : 'were'}{' '}
+                originally imposed for{' '}
+                {oneMatter && !matters[0].several ? 'a summary offence' : 'summary offences'},
+                the
+              </>
+            ) : (
+              'The'
+            )}{' '}
+            only new offences you are able to commit to the Crown Court alongside{' '}
             {oneMatter ? 'it' : 'them'} under{' '}
             <Law href={S_20_4}>{S_20_4_TEXT}</Law>{' '}
             are those which are imprisonable or for which the Defendant can be
@@ -408,14 +445,17 @@ function RestrictedResult({ advice }: { advice: RestrictedCommittal }) {
 function PartialResult({
   advice,
   restriction,
+  dangerous,
 }: {
   advice: PartialCommittal
   /** The new offences go up for a restriction order, the Defendant detained in
    * hospital: where this court's powers are sufficient, those punishable with
    * imprisonment then go under section 43 of the Mental Health Act 1983. */
   restriction: Set<string>
+  /** Those committed because the Defendant is dangerous, with which everything else goes up under section 20(2). */
+  dangerous: string[]
 }) {
-  const { matters, carriers, ownMatters, ownOrders, charges, narrow, passed, sent } = advice
+  const { matters, carriers, ownMatters, ownOrders, charges, narrow, passed, barred, sent } = advice
   const s20 = { text: S_20_2_TEXT, href: S_20_2 }
   // Never empty — an offence committable in its own right is what made this partial.
   const ownRight = charges.filter((c) => c.ownRight)
@@ -434,9 +474,11 @@ function PartialResult({
   const going = [...matters, ...ownMatters, ...charges.filter((c) => !stuck.includes(c))].map((x) => x.label)
   // Committed under s.18 where they are not under s.14, being related to an offence sent for trial.
   const related = charges.filter((c) => c.related)
+  // Those which carry only a fine follow the others there, and are not what sends the rest.
+  const leading = ownRight.filter((c) => !stuck.includes(c))
   const onOwnAccount = (
     <>
-      {prose(ownRight.map((c) => c.label))} {one ? 'is' : 'are'} committed under{' '}
+      {prose(leading.map((c) => c.label))} {leading.length === 1 ? 'is' : 'are'} committed under{' '}
       <Law href={S_14}>{S_14_TEXT}</Law>
     </>
   )
@@ -486,13 +528,20 @@ function PartialResult({
                 <strong>{c.label}</strong> ({c.title}) — commit to the Crown Court
                 under{' '}
                 <Law href={S_14}>{S_14_TEXT}</Law>{' '}
-                if Magistrates’ Court powers are insufficient, otherwise under{' '}
-                {restriction.has(c.key) ? (
-                  <Law href={LAW.mha43.href}>{LAW.mha43.text}</Law>
-                ) : c.related ? (
-                  <Law href={LAW.s18.href}>{LAW.s18.text}</Law>
+                if Magistrates’ Court powers are insufficient, otherwise{' '}
+                {stuck.includes(c) ? (
+                  'no separate penalty'
                 ) : (
-                  <Law href={sufficient.href}>{sufficient.text}</Law>
+                  <>
+                    under{' '}
+                    {restriction.has(c.key) ? (
+                      <Law href={LAW.mha43.href}>{LAW.mha43.text}</Law>
+                    ) : c.related ? (
+                      <Law href={LAW.s18.href}>{LAW.s18.text}</Law>
+                    ) : (
+                      <Law href={sufficient.href}>{sufficient.text}</Law>
+                    )}
+                  </>
                 )}
                 .
               </>
@@ -525,6 +574,44 @@ function PartialResult({
     ...passed.map(noPenalty),
   ]
 
+  // Then nothing is left to be decided.
+  if (dangerous.length > 0) {
+    const s15 = { text: LAW.s15.text, href: LAW.s15.href }
+    return (
+      <ResultBox
+        id="committal"
+        variant="partial"
+        title={headed(
+          committalHeading(
+            [...matters, ...ownMatters, ...ownOrders, ...charges].map((x) => x.label),
+            passed.map((n) => n.label),
+            sent.map((n) => n.label),
+          ),
+        )}
+        actions={[
+          ...sent.map(send),
+          ...matters.map((m) => commit(m.key, m.label, m.title, m.provision)),
+          ...[...ownMatters, ...ownOrders].map((m) => commit(m.key, m.label, m.title, s20)),
+          ...charges.map((c) => commit(c.key, c.label, c.title, dangerous.includes(c.key) ? s15 : s20)),
+          ...passed.map(noPenalty),
+        ]}
+        explanation={
+          <>
+            <SentForTrial sent={sent} />
+            {matters.length > 0 && (
+              <p>
+                Only the Crown Court can deal with the {prose(nouns(matters))} above, which it imposed.
+              </p>
+            )}
+            <Barred barred={barred} />
+          </>
+        }
+      />
+    )
+  }
+
+  const heading = committalHeading(going, stuck.length > 0 ? ['some'] : passed.map((n) => n.label), sent.map((n) => n.label))
+
   return (
     <ResultBox
       id="committal"
@@ -532,13 +619,11 @@ function PartialResult({
       /* The outcome, then what is still open — the heading says both, so the box is
          recognisable as the unfinished one before any of it is read. */
       title={
-        `${headed({
-          title: committalHeading(going, stuck.length > 0 ? ['some'] : passed.map((n) => n.label), sent.map((n) => n.label)).title,
-        })}. To be decided: Under which sections` +
+        `${heading.title}. To be decided: Under which sections` +
         (stuck.length > 0
           ? `, and whether ${prose(stuck.map((c) => c.label))} ${oneStuck ? 'is committed or takes' : 'are committed or take'} no separate penalty`
           : '') +
-        (passed.length > 0 ? `. No separate penalty for ${prose(passed.map((n) => n.label))}` : '')
+        (passed.length > 0 && heading.after ? `. No separate penalty for ${prose(passed.map((n) => n.label))}` : '')
       }
       actions={actions}
       explanation={
@@ -557,7 +642,7 @@ function PartialResult({
               <>You are</>
             ) : (
               <>
-                Because the {prose(shorts(carriers))} {oneCarrier ? 'was' : 'were'} originally
+                Because {carrying(carriers, matters)} {oneCarrier ? 'was' : 'were'} originally
                 imposed for {carriedFor(carriers)}, you are
               </>
             )}{' '}
@@ -623,6 +708,7 @@ function PartialResult({
               {oneStuck ? 'it' : 'them'} no separate penalty.
             </p>
           )}
+          <Barred barred={barred} />
         </>
         )
       }
@@ -637,10 +723,13 @@ function PartialResult({
 export default function CommittalResult({
   advice,
   restriction = new Set(),
+  dangerous = [],
 }: {
   advice: CommittalAdvice
   /** The charges, by key, that go up for a restriction order. */
   restriction?: Set<string>
+  /** And those that go up because the Defendant is dangerous. */
+  dangerous?: string[]
 }) {
   switch (advice.kind) {
     case 'full':
@@ -648,6 +737,6 @@ export default function CommittalResult({
     case 'restricted':
       return <RestrictedResult advice={advice} />
     case 'partial':
-      return <PartialResult advice={advice} restriction={restriction} />
+      return <PartialResult advice={advice} restriction={restriction} dangerous={dangerous} />
   }
 }

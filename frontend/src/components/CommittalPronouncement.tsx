@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react'
 import BailDetermination from './BailDetermination'
+import InterimDisqualification from './InterimDisqualification'
+import Law from './Law'
 import { CO_LEFT_CHOICE, CoLeftChoice } from './NoSeparatePenalty'
 import Section from './Section'
 import type { CoLeft } from '../community'
@@ -7,7 +9,7 @@ import CommittalReport, { COMMITTAL_REPORT_ID } from './CommittalReport'
 import { useMissingMarks } from './MissingMarks'
 import type { AtStake } from './Prospect'
 import PronouncementSection from './PronouncementSection'
-import { NO_ANCILLARY } from '../ancillary'
+import { NO_ANCILLARY, NO_CONTEXT } from '../ancillary'
 import type { BailCharge } from '../bailLaw'
 import {
   assessCase,
@@ -26,11 +28,13 @@ import {
   orderKept,
 } from '../committal'
 import { committalActions } from '../committalActions'
-import { NO_DRIVING } from '../driving'
+import { assessLicence, NO_DRIVING } from '../driving'
+import { drivingRule } from '../drivingRules'
 import type { Missing } from '../missing'
 import { pronounce, type BailDecision, type Details } from '../pronouncement'
 import { useSaved } from '../saved'
 import { NO_SENTENCE } from '../sentence'
+import { LAW } from '../sentencingLaw'
 
 /** What follows a committal of the whole case: the bail decision, and then the
  * pronouncement of both — the committal and the bail or remand.
@@ -41,17 +45,25 @@ export default function CommittalPronouncement({
   advice,
   matters,
   stake,
+  custodial,
+  coAsked,
   onCoLeft,
 }: {
   /** Everything the Defendant is facing, for the bail decision. */
   stake: AtStake
   advice: CommittalAdvice
   matters: BailCharge[]
+  /** An offence going up is punishable with imprisonment. */
+  custodial: boolean
+  /** What becomes of this court's own community order is asked above, where it was marked as taking no
+   * separate penalty, and so not here again. */
+  coAsked: boolean
   /** What becomes of this court's own community order, where it takes no separate penalty. */
   onCoLeft: (value: CoLeft) => void
 }) {
   const [details, setDetails] = useSaved<Details>('sentence.details', {})
   const [report, setReport] = useSaved<boolean | null>('sentence.committalPsr', null)
+  const [interim, setInterim] = useSaved('sentence.interim', false)
   const [bail, setBail] = useState<BailDecision | null>(null)
   const reportBail = useCallback((decision: BailDecision | null) => setBail(decision), [])
 
@@ -64,6 +76,11 @@ export default function CommittalPronouncement({
         ? [...advice.ownMatters, ...advice.left]
         : advice.ownMatters
   const passed = notCommitted(advice)
+  // What goes up that the Defendant can be disqualified for, who can be meanwhile.
+  const licensable = matters.filter(
+    (m) => m.next === 'committed' && drivingRule(m.offence) && !passed.some((p) => p.key === `charge-${m.id}`),
+  )
+  const disqualifying = interim && licensable.length > 0
   const heading = committalHeading(
     [
       ...advice.matters,
@@ -93,7 +110,16 @@ export default function CommittalPronouncement({
       order: NO_ORDER,
       money: NO_MONEY,
       driving: NO_DRIVING,
+      licence: assessLicence(NO_DRIVING, []),
       ancillary: NO_ANCILLARY,
+      ancillaryContext: NO_CONTEXT,
+      notification: {
+        convicted: matters
+          .filter((c) => c.convicted)
+          .map((c) => ({ key: `charge-${c.id}`, name: `${c.label} (${c.offence.title})`, offence: c.offence, disposal: { kind: 'pending' } })),
+        activated: null,
+        under21: false,
+      },
       prior: NO_PRIOR,
       nsp: [],
       sso: null,
@@ -102,21 +128,24 @@ export default function CommittalPronouncement({
       co: [],
       cdsResentenced: [],
       sent: advice.sent,
-      endorsable: [],
+      heldToday: false,
+      brokenOrder: null,
       committal: {
         s14: [],
         s20: advice.charges.filter((c) => !passed.some((p) => p.key === c.key)).map((c) => c.title),
         s18: [],
         noSeparate: passed,
         notSent: passed.filter((p) => p.key.startsWith('charge-')).map((p) => p.title),
-        orders: own.map((m) => `${m.label} (${m.title})`),
+        orders: own,
+        combined: false,
+        custodial,
         crownOrders: crownOrdersUp(advice.matters),
         alongside:
           advice.kind === 'restricted'
             ? 'Section 20(4) of the Sentencing Act 2020'
             : 'Section 20(2) of the Sentencing Act 2020',
       },
-      interim: false,
+      interim: disqualifying ? licensable.map((m) => m.offence.title) : [],
       psrToday: false,
       committalPsr: report === true,
       detained: null,
@@ -141,7 +170,7 @@ export default function CommittalPronouncement({
             label: co.label,
             title: co.title,
             todo: 'say whether the Community Order is revoked or left running.',
-            target: 'committal-co',
+            target: coAsked ? 'nsp' : 'committal-co',
             at: [CO_LEFT_CHOICE],
           },
         ]
@@ -164,6 +193,18 @@ export default function CommittalPronouncement({
   useMissingMarks('committal', missing)
   const actions = [
     ...committalActions(advice),
+    ...(disqualifying
+      ? [
+          {
+            key: 'interim',
+            action: (
+              <>
+                Under <Law href={LAW.rtoa26.href}>{LAW.rtoa26.text}</Law>, impose an interim disqualification from driving.
+              </>
+            ),
+          },
+        ]
+      : []),
     ...(report
       ? [{ key: 'psr', action: <>Request a <strong>Pre-Sentence Report</strong> for the Crown Court.</> }]
       : []),
@@ -171,9 +212,14 @@ export default function CommittalPronouncement({
 
   return (
     <>
-      {co && (
+      {co && !coAsked && (
         <Section id="committal-co" title="No separate penalty" phase="bail" todo={co.co == null ? 1 : 0}>
           <CoLeftChoice value={co.co ?? null} onChange={onCoLeft} />
+        </Section>
+      )}
+      {licensable.length > 0 && (
+        <Section id="sentence-interim" title="Interim disqualification">
+          <InterimDisqualification value={interim} onChange={setInterim} />
         </Section>
       )}
       <CommittalReport value={report} onChange={setReport} />

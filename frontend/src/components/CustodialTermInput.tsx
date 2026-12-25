@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import {
   clampTerm,
-  convertTerm,
   formatTerm,
+  inUnit,
   TERM_BOUNDS,
   TERM_UNITS,
   type SsoTerm,
@@ -14,7 +14,7 @@ import {
  * term, the box to land on it exactly.
  *
  * The term is a figure the bench reads off an existing order rather than one it
- * chooses, so the scale spans every term an order could lawfully state (see
+ * chooses, so the scale spans every term such an order could state (see
  * TERM_BOUNDS) and starts unset: an untouched slider must not read as an answer. */
 export default function CustodialTermInput({
   id,
@@ -34,6 +34,8 @@ export default function CustodialTermInput({
   // What is being typed into the box, so it can be cleared and retyped without
   // the committed term fighting the keystrokes.
   const [draft, setDraft] = useState<string | null>(null)
+  // The figure as it was typed, which a unit pressed after it is the unit of.
+  const [typed, setTyped] = useState<number | null>(null)
 
   const active = value?.unit ?? unit
   const { min, max } = TERM_BOUNDS[active]
@@ -46,14 +48,17 @@ export default function CustodialTermInput({
   function pickUnit(next: TermUnit) {
     setUnit(next)
     setDraft(null)
-    // Keep the length already dialled in, rather than reading the same number in
-    // the new unit.
-    if (value) onChange(convertTerm(value, next))
+    if (!value || value.unit === next) return
+    const { term, kept } = inUnit(value, next, typed, (u) => TERM_BOUNDS[u])
+    setTyped(kept)
+    onChange(term)
   }
 
   function type(raw: string) {
     setDraft(raw)
-    if (raw.trim() !== '' && Number.isFinite(Number(raw))) set(Number(raw))
+    if (raw.trim() === '' || !Number.isFinite(Number(raw))) return
+    setTyped(Number(raw))
+    set(Number(raw))
   }
 
   return (
@@ -62,7 +67,7 @@ export default function CustodialTermInput({
         {question}
       </p>
 
-      <div className={'mh-term' + (value ? '' : ' mh-term--unset')}>
+      <div className={'mh-term mh-term--wide' + (value ? '' : ' mh-term--unset')}>
         <div className="mh-term__row">
           <input
             id={`${id}-box`}
@@ -76,7 +81,7 @@ export default function CustodialTermInput({
             onChange={(e) => type(e.target.value)}
             onBlur={() => setDraft(null)}
             aria-labelledby={id}
-            aria-describedby={noteId}
+            aria-describedby={value ? undefined : noteId}
           />
           <div className="mh-term__units" role="radiogroup" aria-label="Term stated in">
             {TERM_UNITS.map((u) => (
@@ -96,37 +101,41 @@ export default function CustodialTermInput({
           </div>
         </div>
 
-        <input
-          className="mh-term__slider"
-          type="range"
-          min={min}
-          max={max}
-          step={1}
-          /* Unset, the thumb rests at the floor of the range; the muted styling and
-             the note below are what say it is not yet an answer. */
-          value={value ? value.value : min}
-          onChange={(e) => set(Number(e.target.value))}
-          aria-labelledby={id}
-          aria-describedby={noteId}
-          aria-valuetext={
-            value ? formatTerm(value) : `Not set. Statutory minimum ${min} ${active}.`
-          }
-        />
+        <div className="mh-ms">
+          <input
+            className="mh-term__slider"
+            type="range"
+            min={min}
+            max={max}
+            step={1}
+            /* Unset, the thumb rests at the floor of the range; the muted styling and
+               the note below are what say it is not yet an answer. */
+            value={value ? value.value : min}
+            onChange={(e) => {
+              setTyped(null)
+              set(Number(e.target.value))
+            }}
+            aria-labelledby={id}
+            aria-describedby={value ? undefined : noteId}
+            aria-valuetext={
+              value ? formatTerm(value) : `Not set. Statutory minimum ${min} ${active}.`
+            }
+          />
 
-        <p className="mh-term__scale" aria-hidden="true">
-          <span>{formatTerm({ value: min, unit: active })}</span>
-          <span>{formatTerm({ value: max, unit: active })}</span>
-        </p>
+          <p className="mh-term__scale" aria-hidden="true">
+            <span>{formatTerm({ value: min, unit: active })}</span>
+            <span>{formatTerm({ value: max, unit: active })}</span>
+          </p>
+        </div>
 
-        <p className="mh-term__note" id={noteId}>
-          {value ? (
-            <strong>{formatTerm(value)}</strong>
-          ) : (
+        {/* The box and the unit beside it say the term once there is one. */}
+        {!value && (
+          <p className="mh-term__note" id={noteId}>
             <span className="mh-muted">
               Not set — drag the slider or type the term the order states.
             </span>
-          )}
-        </p>
+          </p>
+        )}
       </div>
     </>
   )

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import NotLoaded from './NotLoaded'
 import { Field } from './Section'
 import { fuzzyFind } from '../fuzzy'
 import type { Pick } from '../healthBody'
@@ -13,8 +14,10 @@ export default function PickField({
   items,
   value,
   onChange,
+  by,
   otherwise,
   settles,
+  without,
 }: {
   id: string
   label: React.ReactNode
@@ -22,14 +25,24 @@ export default function PickField({
   items: Pick[]
   value: string | null
   onChange: (value: string | null) => void
+  /** Finds more of them by what they are known by and not called: their values, the likeliest first. */
+  by?: (typed: string) => Promise<string[]>
   /** Offered under whatever is found, for when none of it is the answer. */
   otherwise?: Pick
   /** What the answer comes to, stated under the box. */
   settles?: string | null
+  /** What the list is of, where it is one that comes from areas.json and has yet to: nothing is offered until then. */
+  without?: string | null
 }) {
   const all = otherwise ? [...items, otherwise] : items
   const picked = all.find((i) => i.value === value)?.label ?? null
   const [text, setText] = useState(picked ?? '')
+  // An answer saved with the case is named in the box once the list it is in has come.
+  const [named, setNamed] = useState(picked)
+  if (picked !== named) {
+    setNamed(picked)
+    if (picked) setText(picked)
+  }
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const wrap = useRef<HTMLDivElement>(null)
@@ -44,7 +57,22 @@ export default function PickField({
   }, [])
 
   const sought = picked ? '' : text.trim()
-  const shown = [...fuzzyFind(items, sought), ...(otherwise ? [otherwise] : [])]
+  // What is known by the words typed is in order of likelihood, so comes first. What is only spelt nearly so is then
+  // left out.
+  const [known, setKnown] = useState<{ typed: string; values: string[] } | null>(null)
+  useEffect(() => {
+    if (!by || !sought) return
+    let cancelled = false
+    by(sought)
+      .then((values) => !cancelled && setKnown({ typed: sought, values }))
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [by, sought])
+  const also = sought && known?.typed === sought ? known.values.flatMap((v) => items.find((i) => i.value === v) ?? []) : []
+  const found = [...new Set([...also, ...fuzzyFind(items, sought, also.length === 0)])]
+  const shown = without ? [] : [...found, ...(otherwise ? [otherwise] : [])]
 
   // Keep the highlighted option in view.
   useEffect(() => {
@@ -112,6 +140,7 @@ export default function PickField({
           </ul>
         )}
       </div>
+      {without && !picked && <NotLoaded file="areas.json" what={without} />}
       {settles && (
         <div className="mh-notice mh-cd__proceed mh-pick__settles" role="status">
           <p className="mh-notice__title">

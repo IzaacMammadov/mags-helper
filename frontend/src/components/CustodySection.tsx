@@ -8,17 +8,24 @@ import {
   type CaseAssessment,
   type CustodyAnswers,
   type DefendantAnswers,
+  curfewCredit,
   type TermItem,
   totalOf,
 } from '../caseSentence'
 import { listed } from '../committal'
 import { IMPOSITION, IMPOSITION_CUSTODY } from '../guidance'
 import { formatMonths } from '../sentence'
-import { LAW, MIN_SUSPENDED_DAYS, SSO_PERIOD_MONTHS } from '../sentencingLaw'
+import { LAW, LIMIT_MONTHS, MIN_CUSTODY_DAYS, MIN_SUSPENDED_DAYS, SSO_PERIOD_MONTHS } from '../sentencingLaw'
 
 const SUSPEND = [
   { value: 'suspended' as const, label: 'Suspend the sentence' },
   { value: 'immediate' as const, label: 'Immediate custody' },
+]
+
+/** Against the sentence the Defendant is already serving. */
+const WITH_SERVING = [
+  { value: 'concurrent' as const, label: 'Concurrently with that sentence' },
+  { value: 'consecutive' as const, label: 'Consecutively to that sentence' },
 ]
 
 /** Which terms a rule about length has caught, and what each of them is in days, as the rule is put. */
@@ -28,16 +35,98 @@ const lengths = (terms: TermItem[]): string =>
 /** The DOM id of the question whether an exemption from the presumption to suspend is made out. */
 export const exemptionId = (key: AskedExemption): string => `custody-exempt-${key}`
 
-/** The supervision orders within s.277A(8) which the prior orders are not asked about, made only for those under
- * 18. */
-const YOUTH_ORDERS = 'a youth rehabilitation order, a referral order or a detention and training order'
+/** The supervision orders within s.277A(8), but for a suspended sentence order. Of a community order, whether there is one
+ * in force is asked with the prior orders, and not whether the offence was committed during one. */
+const SUPERVISION_ORDERS =
+  'a Community Order, a youth rehabilitation order, a referral order or a detention and training order'
 
 /** What each is waiting for. */
 export const EXEMPTION_TODO: Record<AskedExemption, string> = {
   a: 'say whether the Defendant is in custody or detained in hospital for anything else.',
-  f: 'say whether an offence was committed during one of the orders for young people.',
+  f: 'say whether an offence was committed during a Community Order or one of the orders for young people.',
   g: 'say whether a court order was breached.',
   h: 'say whether suspending the sentence would put an individual at risk.',
+}
+
+/** What the days on bail under a tagged curfew count for, and those on which it was broken where there were any. */
+function TaggedCurfew({
+  label,
+  days,
+  broken,
+  onChange,
+}: {
+  label: string
+  days: number
+  broken: number
+  onChange: (days: number, broken: number) => void
+}) {
+  const inDays = (n: number) => (n === 0 ? 'None' : `${n} ${n === 1 ? 'day' : 'days'}`)
+  return (
+    <>
+      <Field
+        id="custody-tagged"
+        label={label}
+        hint={
+          <>
+            A curfew of 9 hours or more a day, electronically monitored. Under{' '}
+            <Law href={LAW.s325.href}>{LAW.s325.text}</Law>, half the days count towards the
+            sentence, rounded up, and you must state the number in open court. Leave at
+            none where there were
+            none.
+          </>
+        }
+      >
+        <NumberSlider
+          id="custody-tagged"
+          value={days}
+          onChange={(n) => onChange(n, Math.min(broken, n))}
+          min={0}
+          max={365}
+          unit="days"
+          // At the end of the scale there are none broken.
+          format={(n) => (n === 0 ? 'None' : `${inDays(n)} — ${curfewCredit(n, n === days ? broken : 0).credit} to count`)}
+        />
+      </Field>
+      {days > 0 && (
+        <Field id="custody-broken" label="On how many of those days was the curfew broken?">
+          <NumberSlider
+            id="custody-broken"
+            value={broken}
+            onChange={(n) => onChange(days, n)}
+            min={0}
+            max={days}
+            unit="days"
+            format={inDays}
+          />
+        </Field>
+      )}
+    </>
+  )
+}
+
+/** Custody where a suspended sentence is activated and nothing else is to be served: it counts as a sentence passed today,
+ * so what a tagged curfew counts for has to be settled (s.325(6)). */
+export function ActivatedCustody({
+  assessment,
+  onChange,
+  several,
+}: {
+  assessment: CaseAssessment
+  onChange: (patch: Partial<CustodyAnswers>) => void
+  /** The suspended sentence was imposed for more than one offence. */
+  several: boolean
+}) {
+  const { days, broken } = assessment.curfew
+  return (
+    <Section id="sentence-custody" title="Custody" guideline={{ label: 'View overarching guideline', href: IMPOSITION }}>
+      <TaggedCurfew
+        label={`How many days did the Defendant spend on bail under a qualifying tagged curfew for the ${several ? 'offences' : 'offence'} the suspended sentence was imposed for?`}
+        days={days}
+        broken={broken}
+        onChange={(ssoTaggedDays, ssoBrokenDays) => onChange({ ssoTaggedDays, ssoBrokenDays })}
+      />
+    </Section>
+  )
 }
 
 /** Custody, for the case as a whole: whether the sentence is suspended, which is the
@@ -67,14 +156,14 @@ export default function CustodySection({
   /** What is said of the offences in the questions and in what they come to. */
   offences: {
     several: boolean
-    /** The orders in force, as "a Community Order". */
-    orders: string[]
+    /** One was committed during a suspended sentence order. */
+    duringSso: boolean
     /** One which is itself the breach of a court order: a charge by its label, or null for one behind an order.
      * Undefined where none is. */
     breach?: string | null
   }
 }) {
-  const { terms, presumption, exemption, asked, mustServe, tooShort, leastDays, evenly, unsuspendable } = assessment
+  const { terms, presumption, exemption, asked, mustServe, tooShort, leastDays, evenly, unsuspendable, partly } = assessment
   const several = terms.length > 1
   // A least length is each sentence's own, and is not met by what several come to one after another: R v
   // Dover Youth Court, ex p K (1998), on section 1A of the Criminal Justice Act 1982, now section 263.
@@ -85,14 +174,14 @@ export default function CustodySection({
   // The same presumption, under the section for the Defendant's age.
   const [presumed, exemptions] = defendant.adult21 === false ? [LAW.s264A, LAW.s264A_3] : [LAW.s277A, LAW.s277A_3]
   const source = exemption === 'd' ? presumed : exemptions
-  const { several: more, orders, breach } = offences
+  const { several: more, duringSso, breach } = offences
   const wasCommitted = `${more ? 'at least one of the offences was' : 'the offence was'} committed while the Defendant was subject to`
   const questions: Record<AskedExemption, { label: string }> = {
     a: {
       label: `Is the Defendant in custody or detained in hospital for anything other than ${more ? 'these offences' : 'this offence'}?`,
     },
     f: {
-      label: `${more ? 'Were any of the offences' : 'Was the offence'} committed while the Defendant was subject to ${YOUTH_ORDERS}?`,
+      label: `${more ? 'Were any of the offences' : 'Was the offence'} committed while the Defendant was subject to ${SUPERVISION_ORDERS}?`,
     },
     g: {
       label: `Was ${more ? 'any of the offences' : 'the offence'} a breach of a court order, or closely connected with a breach of one?`,
@@ -112,7 +201,7 @@ export default function CustodySection({
       case 'e':
         return 'the Defendant is being re-sentenced for an offence for which they were given a Community Order'
       case 'f':
-        return `${wasCommitted} ${orders.length > 0 ? orders[0] : YOUTH_ORDERS}`
+        return `${wasCommitted} ${duringSso ? 'a Suspended Sentence Order' : SUPERVISION_ORDERS}`
       case 'g':
         return breach
           ? `${breach} is a breach of a court order`
@@ -139,6 +228,18 @@ export default function CustodySection({
     return { more: `${lead} should make ${who} and mark them concurrent.`, action: { label, onClick: onLengthen } }
   }
 
+  const tooShortToSuspend = unsuspendable.length > 0 && (
+    <Notice
+      id="custody-lengthen"
+      {...longEnough('If you would like to consider suspending the sentences, you', MIN_SUSPENDED_DAYS)}
+    >
+      Under <Law href={LAW.s277.href}>{LAW.s277.text}</Law>, a term of less than {MIN_SUSPENDED_DAYS} days
+      cannot be suspended. {lengths(unsuspendable)}
+    </Notice>
+  )
+  // Once each: every offence an order was imposed for carries the order's one label.
+  const beyond = [...new Set(assessment.beyond.map((r) => r.matter.label))]
+
   return (
     <Section
       id="sentence-custody"
@@ -151,17 +252,14 @@ export default function CustodySection({
           <p className="mh-notice__title">
             <span aria-hidden="true">⚠</span>
             <span>
-              {assessment.beyond.map((r) => r.matter.label).join(' and ')}{' '}
-              {assessment.beyond.length === 1 ? 'carries' : 'carry'} a term beyond Magistrates’
-              Court powers.
+              {listed(beyond)} {beyond.length === 1 ? 'carries' : 'carry'}{' '}
+              {assessment.beyond.length === 1 ? 'a term' : 'terms'} beyond Magistrates’ Court powers.
             </span>
           </p>
           <p>
             Under <Law href={LAW.s224.href}>{LAW.s224.text}</Law>, a magistrates’ court may not impose
-            more than 6 months for a summary offence or 12 months for an offence triable either
+            more than {LIMIT_MONTHS.summary} months for a summary offence or {LIMIT_MONTHS.eitherWay} months for an offence triable either
             way.
-            If that is the sentence the offence requires, commit it to the Crown Court for sentence
-            under <Law href={LAW.s14.href}>{LAW.s14.text}</Law>.
           </p>
         </div>
       )}
@@ -172,7 +270,7 @@ export default function CustodySection({
           <>
             Under <Law href={LAW.s227.href}>{LAW.s227.text}</Law> and{' '}
             <Law href={LAW.s263.href}>{LAW.s263.text}</Law>, the sentence for a Defendant under 21
-            is detention in a young offender institution, of at least 21 days, and not
+            is detention in a young offender institution, of at least {MIN_CUSTODY_DAYS.youngAdult} days, and not
             imprisonment.
           </>
         }
@@ -209,13 +307,8 @@ export default function CustodySection({
             <Notice>
               Because you are activating a suspended sentence, the sentence must be immediate custody.
             </Notice>
-          ) : unsuspendable.length > 0 ? (
-            <Notice
-              {...longEnough('If you would like to consider suspending the sentences, you', MIN_SUSPENDED_DAYS)}
-            >
-              Under <Law href={LAW.s277.href}>{LAW.s277.text}</Law>, a term of less than {MIN_SUSPENDED_DAYS} days
-              cannot be suspended. {lengths(unsuspendable)}
-            </Notice>
+          ) : tooShortToSuspend && !partly ? (
+            tooShortToSuspend
           ) : (
             <>
               {asked.map((key) => (
@@ -231,7 +324,8 @@ export default function CustodySection({
 
               {/* What that has come to, and what is to be done about it. */}
               {presumption === 'exempt' && (
-                <Notice more="It is your decision whether to suspend the sentence.">
+                // There is no such decision while one of the terms is too short to be suspended.
+                <Notice more={partly ? undefined : 'It is your decision whether to suspend the sentence.'}>
                   Under <Law href={source.href}>{source.text}</Law>, the presumption to suspend does not apply,
                   because {because()}.
                 </Notice>
@@ -252,7 +346,9 @@ export default function CustodySection({
                 </Notice>
               )}
 
-              {presumption === 'exempt' && (
+              {partly && presumption !== 'open' && tooShortToSuspend}
+
+              {presumption === 'exempt' && !partly && (
                 <p className="mh-hint mh-sec__after">
                   Under <Guide href={IMPOSITION_CUSTODY}>Section 8 of the Imposition guideline</Guide>, suspension
                   may be appropriate where there is a realistic prospect of rehabilitation, no high risk of
@@ -263,7 +359,7 @@ export default function CustodySection({
                 </p>
               )}
 
-              {presumption !== 'open' && (
+              {presumption !== 'open' && !(partly && presumption === 'exempt') && (
                 <Options
                   id="custody-suspend"
                   label={
@@ -339,32 +435,31 @@ export default function CustodySection({
             </>
           )}
 
-          {(mustServe || unsuspendable.length > 0 || (assessment.suspend === 'immediate' && presumption !== 'open')) && (
-            <Field
-              id="custody-tagged"
+          {assessment.asksServing && (
+            <YesNo
+              id="custody-serving"
+              label="Is the Defendant serving a custodial sentence, other than on recall?"
+              value={value.serving ?? null}
+              onChange={(serving) => onChange({ serving })}
+            />
+          )}
+          {assessment.asksServing && value.serving && (
+            <Options
+              id="custody-with-serving"
+              label={several ? 'How are these sentences to be served?' : 'How is this sentence to be served?'}
+              options={WITH_SERVING}
+              value={assessment.withServing}
+              onChange={(withServing) => onChange({ withServing })}
+            />
+          )}
+
+          {assessment.toServe && (
+            <TaggedCurfew
               label="How many days has the Defendant spent on bail under a qualifying tagged curfew?"
-              hint={
-                <>
-                  A curfew of 9 hours or more a day, electronically monitored. Under{' '}
-                  <Law href={LAW.s325.href}>{LAW.s325.text}</Law>, half the days count towards the
-                  sentence, rounded up, and you must state the number in open court. Leave at
-                  none where there were
-                  none.
-                </>
-              }
-            >
-              <NumberSlider
-                id="custody-tagged"
-                value={value.taggedDays ?? 0}
-                onChange={(taggedDays) => onChange({ taggedDays })}
-                min={0}
-                max={365}
-                unit="days"
-                format={(n) =>
-                  n === 0 ? 'None' : `${n} ${n === 1 ? 'day' : 'days'} — ${Math.ceil(n / 2)} to count`
-                }
-              />
-            </Field>
+              days={assessment.curfew.days}
+              broken={assessment.curfew.broken}
+              onChange={(taggedDays, brokenDays) => onChange({ taggedDays, brokenDays })}
+            />
           )}
         </>
       )}

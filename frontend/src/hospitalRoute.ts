@@ -1,5 +1,6 @@
-import { isEitherWay, isImprisonable, type DefendantAnswers, type SafePlace } from './caseSentence'
+import { finedOnlyHere, isEitherWay, isImprisonable, type DefendantAnswers, type SafePlace } from './caseSentence'
 import { summaryReach } from './orders'
+import type { Minimum } from './minimum'
 import type { OutcomeFields } from './seriousness'
 import type { Offence } from './types'
 
@@ -10,6 +11,8 @@ export interface RouteCharge {
   label: string
   offence: Offence
   outcome: OutcomeFields
+  /** The minimum sentence there is for it. */
+  minimum?: Minimum
 }
 
 /** The places of safety, as they are picked, and as the one in question is asked for. */
@@ -43,6 +46,25 @@ export interface Admission {
  * the Defendant within 28 days, or one that will until the Crown Court has dealt with
  * the case. */
 export type Awaiting = 'reports' | 'medical' | 'reportPlace' | 'place' | 'crownPlace' | 'guardian'
+
+/** Whether a hospital or guardianship order is made is being asked about, and what settles it is not
+ * all answered. The sentence it would take the place of is not asked for until it is. */
+export function orderOpen(defendant: DefendantAnswers): boolean {
+  const waiting = (answer: unknown) => (answer ?? null) === null
+  if (defendant.mental !== true) return false
+  if (defendant.mentalAct !== true) return waiting(defendant.mentalAct)
+  if (defendant.hospitalSuitable !== true && defendant.guardianshipSuitable !== true)
+    return waiting(defendant.hospitalSuitable) || waiting(defendant.guardianshipSuitable)
+  if (waiting(defendant.hospitalDoctors)) return true
+  // Without them sentencing is adjourned, whatever else is still to be said of that.
+  if (defendant.hospitalDoctors === false) return false
+  if (waiting(defendant.hospitalEvidence)) return true
+  if (defendant.hospitalEvidence === false) return waiting(defendant.withoutEvidence)
+  if (defendant.hospitalSuitable !== true) return waiting(defendant.guardianWilling)
+  if (waiting(defendant.restriction)) return true
+  if (defendant.restriction === false) return waiting(defendant.hospitalWithin)
+  return waiting(defendant.hospitalUntil) || (defendant.hospitalUntil === false && waiting(defendant.withoutHospital))
+}
 
 /** Where each offence goes once the court would make a hospital order.
  *
@@ -89,10 +111,14 @@ export interface HospitalRoute {
   place: 'hospital' | 'custody'
   /** Null where the Defendant is not going to a hospital, or that is not yet known. */
   admission: Admission | null
-  /** The offences punishable with imprisonment. Never empty. */
+  /** The offences charged that are punishable with imprisonment. Empty only where the one that is lies behind an
+   * order made earlier. */
   up: RouteCharge[]
   /** Those of them triable either way. */
   eitherWay: RouteCharge[]
+  /** Going up for a restriction order, there is a charge which section 14 could commit instead: one of those, or one
+   * only the Crown Court can imprison for. */
+  weighed: boolean
   /** The rest that section 20 sends up alongside them. */
   along: RouteCharge[]
   /** The rest that it does not, which take no separate penalty in this court. */
@@ -108,12 +134,15 @@ export function hospitalRoute(
   charges: RouteCharge[],
   /** An order the Crown Court made is taking the whole case up. */
   wholeUp: boolean,
+  /** An offence behind an order dealt with here is punishable with imprisonment, so an order can be made for it
+   * though none of the charges is. There is then no charge to commit for a restriction order, and none is in view. */
+  behind = false,
 ): HospitalRoute | null {
   const suitable =
     defendant.mental === true &&
     defendant.mentalAct === true &&
     (defendant.hospitalSuitable === true || defendant.guardianshipSuitable === true)
-  const guardianship = defendant.hospitalSuitable !== true && defendant.guardianshipSuitable === true
+  const guardianship = suitable && defendant.hospitalSuitable !== true
   const satisfied =
     suitable && defendant.hospitalDoctors === true && defendant.hospitalEvidence === true && (defendant.restriction ?? null) !== null
   const up = charges.filter((c) => isImprisonable(c.offence))
@@ -122,7 +151,7 @@ export function hospitalRoute(
     today === null
       ? null
       : { hospital: (defendant.hospitalName ?? '').trim(), today, safety: today || !placePicked(defendant.safety) ? null : (defendant.safetyName ?? '').trim() || null }
-  if (up.length === 0) return null
+  if (up.length === 0 && !behind) return null
   // Adjourned for evidence, every charge waits for the next hearing.
   const adjourned = (awaiting: Awaiting, remand = false): HospitalRoute => ({
     phase: 'adjourn',
@@ -134,6 +163,7 @@ export function hospitalRoute(
     admission: remand ? admission : null,
     up,
     eitherWay: up.filter((c) => isEitherWay(c.offence)),
+    weighed: false,
     along: [],
     here: [],
     going: charges,
@@ -179,6 +209,7 @@ export function hospitalRoute(
       admission,
       up,
       eitherWay: up.filter((c) => isEitherWay(c.offence)),
+      weighed: false,
       along: [],
       here: charges.filter((c) => !isImprisonable(c.offence)),
       going: [],
@@ -188,6 +219,7 @@ export function hospitalRoute(
   const without = defendant.hospitalUntil === false ? (defendant.withoutHospital ?? null) : null
   if (defendant.hospitalUntil !== true && without === null) return null
   const eitherWay = up.filter((c) => isEitherWay(c.offence))
+  const weighed = eitherWay.length > 0 || charges.some((c) => finedOnlyHere(c.offence))
   // An order the Crown Court made carries the rest up on the same footing.
   const reached = (c: RouteCharge) =>
     wholeUp || eitherWay.length > 0 || summaryReach(c.offence) === 'disqualification'
@@ -202,7 +234,7 @@ export function hospitalRoute(
     phase:
       without === 'adjourn'
         ? 'adjourn'
-        : eitherWay.length === 0 || powers === 'sufficient'
+        : !weighed || powers === 'sufficient'
         ? 'detain'
         : powers === null
           ? 'decide'
@@ -210,6 +242,7 @@ export function hospitalRoute(
     place: without === 'custody' ? 'custody' : 'hospital',
     up,
     eitherWay,
+    weighed,
     along,
     here,
     going: charges.filter((c) => !here.includes(c)),

@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import MarkedSlider, { type SliderBand, type SliderMark } from './MarkedSlider'
 
+/** Whether the words only repeat the figure in the box and what it counts, as "6 months" does beside a 6 and "None"
+ * beside a 0. */
+const said = (words: string, value: number) =>
+  new RegExp(`^${value}(%| \\w+)?$`).test(words) || (value === 0 && words === 'None')
+
 /** A plain quantity dialled in on a marked slider with a box beside it: hours of
  * unpaid work, months of an order, a share of income. The same instrument as the
  * custodial term's, for anything counted in one unit. */
@@ -86,7 +91,7 @@ export default function NumberSlider({
         valueText={value !== null ? format(value) : 'Not set'}
       />
 
-      {(value === null || !plain) && (
+      {(value === null || (!plain && !said(format(value), value))) && (
         <p className="mh-term__note">
           {value !== null ? <strong>{format(value)}</strong> : <span className="mh-muted">{unsetNote}</span>}
         </p>

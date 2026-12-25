@@ -1,27 +1,35 @@
-import { type Payable, sumOf, withinMeans } from './means'
+import { type Payable, reducible, sumOf, withinMeans } from './means'
+import { borrowed } from './analogous'
 import type { Category } from './category'
+import { creditOver, isShort, type Minimum } from './minimum'
+import { isExcisePenalty } from './excise'
 import { asLongAs, termDays, type Length } from './sso'
-import { turnsOnCompliance, type SsoBreach, type SsoCompliance, type SsoPenalty } from './ssoBreach'
+import { turnsOnCompliance, type SsoBreach, type SsoCompliance, type SsoPenalty, type SsoUnjust } from './ssoBreach'
 import type { GuardianFrom } from './guardian'
 import type { InformationFrom } from './healthBody'
 import {
+  asksBenefit,
   fineCap,
+  type SaidFine,
+  mostAsked,
   fineFor,
-  motorwayMaximum,
+  vehicleAsked,
   surchargeFor,
   weeklyIncome,
   type IncomePeriod,
   type SurchargeBasis,
 } from './fines'
-import { imposed, requirementGaps, type OrderGap, type Requirements } from './requirements'
+import { outsideRange } from './offenceRange'
+import { imposed, requirementGaps, type OrderGap, type Requirements, type Span } from './requirements'
+import { onerous, onerousGaps } from './ssoRequirements'
 import {
   type Band,
   beforePlea,
   CO_LEVELS,
   type CustodyScale,
   daysBefore,
-  durationDays,
   finalCustody,
+  FULL_CREDIT,
   formatMonths,
   formatReduced,
   isPastLine,
@@ -46,7 +54,7 @@ import {
   PRESUMPTION,
 } from './sentencingLaw'
 import type { OutcomeFields } from './seriousness'
-import type { GuidelineFactors, Offence, Uplift } from './types'
+import type { GuidelineFactors, Limits, Offence, Uplift } from './types'
 
 /** One thing this court is passing sentence for: a charge, or the offence an
  * earlier order was made for where that order is being re-sentenced. */
@@ -61,6 +69,8 @@ export interface SentenceMatter {
   outcome: OutcomeFields
   /** What was picked in categorising it. */
   categories?: Category[]
+  /** The minimum sentence there is for it, where it is to be sentenced here. */
+  minimum?: Minimum
 }
 
 /** A scheduled offence of small value: criminal damage, or aggravated vehicle-taking where only
@@ -73,11 +83,6 @@ export function isSmallValue(offence: Offence): boolean {
   )
 }
 
-/** Of those, the ones whose sentence is limited to 3 months or a level 4 fine, which aggravated
- * vehicle-taking is not (s.17D(4)). */
-const isSmallDamage = (offence: Offence): boolean =>
-  isSmallValue(offence) && !/aggravated vehicle/i.test(offence.title)
-
 /** Triable either way for the purposes of this court's powers on sentence — which a
  * small-value scheduled offence is not. */
 export function isEitherWay(offence: Offence): boolean {
@@ -85,18 +90,26 @@ export function isEitherWay(offence: Offence): boolean {
 }
 
 /** Whether the offence can be punished with imprisonment by this court — the
- * condition for both custody (s.230) and a community order (s.202(1)(b)). */
+ * condition for both custody (s.230) and a community order (s.202(1)(b)). Some triable
+ * either way can be only in the Crown Court, and some in neither. */
 export function isImprisonable(offence: Offence): boolean {
+  if (offence.limits?.months === 0) return false
   const kind = offence.classification?.kind
   return kind === 'summary_imprisonable' || kind === 'either_way' || kind === 'indictable'
 }
 
-/** Whether the offence carries endorsement, read from its DVLA code as the
- * committal advice reads it: a code other than an "NE" one. */
-export function isEndorsable(offence: Offence): boolean {
-  const code = offence.dvlaCode.trim().toUpperCase()
-  return code !== '' && !code.startsWith('NE')
-}
+/** Whether an offence triable either way is one for which a Magistrates' Court can only fine and the Crown Court can
+ * imprison. A community order or custody is then for the Crown Court alone, and one so serious that it calls for either
+ * is committed there. */
+export const finedOnlyHere = ({ limits, ...offence }: Offence): boolean =>
+  isEitherWay(offence) &&
+  limits?.months === 0 &&
+  (limits.indictment === undefined ? !limits.unknown?.includes('indictment') : limits.indictment !== 0)
+
+/** The offence as it stands once it is said that the Defendant has not been convicted of it before, where that is what
+ * would make it imprisonable. */
+export const firstTime = (offence: Offence, s: MatterSentence | undefined): Offence =>
+  offence.limits?.again && s?.again === false ? { ...offence, limits: { ...offence.limits, months: 0 } } : offence
 
 /** Whether the charge is of a form sentenced by uplift, on top of the range for the basic
  * offence. */
@@ -117,6 +130,19 @@ export function chargedUplift(offence: Offence, uplifts: Uplift[]): Uplift | nul
   return kind ? (uplifts.find((u) => u.kind === kind) ?? null) : null
 }
 
+/** The level of an uplift which goes by the category of the basic offence ("Category A2 or B1"), as the
+ * categorisation has settled it. Null where it goes by anything else, and so has to be asked. */
+export function upliftSettled(uplift: Uplift, categories: Category[]): number | null {
+  const labelled = (title: RegExp) => categories.find((c) => title.test(c.title))?.label ?? ''
+  const letter = /^([A-D])\b/.exec(labelled(/culpab/i))?.[1]
+  const harm = /(\d)$/.exec(labelled(/^harm/i))?.[1]
+  if (!letter || !harm) return null
+  const fits = uplift.levels.flatMap((l, i) =>
+    /^category/i.test(l.label) && [...l.label.matchAll(/\b[A-D]\d\b/g)].some(([c]) => c === letter + harm) ? [i] : [],
+  )
+  return fits.length === 1 ? fits[0] : null
+}
+
 // ---- What this court can pass -------------------------------------------------
 
 export interface CustodyLimits {
@@ -130,35 +156,38 @@ export interface CustodyLimits {
   scale: CustodyScale
 }
 
-/** The offence's own maximum term in days, from the guideline's statement of it, or
- * null where it states none (or states only a fine). */
-function statutoryMaxDays(maximum: string | null): number | null {
-  if (!maximum) return null
-  // The caveat in brackets is about a different case — low-value shoplifting, say.
-  const head = maximum.split('(')[0]
-  return /custody|imprisonment/i.test(head) ? durationDays(head) : null
-}
-
-export function custodyLimits(
-  offence: Offence,
-  maximum: string | null,
-  under21: boolean,
-): CustodyLimits {
-  const eitherWay = offence.classification?.kind === 'either_way' && !isSmallDamage(offence)
-  const months = eitherWay ? LIMIT_MONTHS.eitherWay : LIMIT_MONTHS.summary
-  const general = monthsToDays(months)
-  // The guideline for criminal damage states the maximum of the aggravated offence
-  // on indictment; the small-value offence's own is the 3 months of s.33.
-  const statutory = isSmallDamage(offence) ? monthsToDays(3) : statutoryMaxDays(maximum)
-  const limitDays = statutory !== null && statutory < general ? statutory : general
-  const line = monthsToDays(LINE_MONTHS)
+/** The general limit for an offence tried as this one is, or its own maximum where that is less. For one triable
+ * either way the line goes on past it, since a sentence is set there before any reduction for a guilty plea, and the
+ * Crown Court could pass more. */
+export function custodyLimits(offence: Offence, under21: boolean): CustodyLimits {
+  const eitherWay = isEitherWay(offence)
+  const { months = eitherWay ? LIMIT_MONTHS.eitherWay : LIMIT_MONTHS.summary, line } = offence.limits ?? {}
   return {
     minDays: under21 ? MIN_CUSTODY_DAYS.youngAdult : MIN_CUSTODY_DAYS.adult,
-    limitDays,
-    scale: eitherWay
-      ? { days: Math.min(statutory ?? line, line), capped: statutory === null || statutory > line + 0.5 }
-      : { days: limitDays, capped: false },
+    limitDays: monthsToDays(months),
+    scale: {
+      days: monthsToDays(line ?? (eitherWay ? LINE_MONTHS : months)),
+      capped: eitherWay && line === undefined,
+    },
   }
+}
+
+/** A sentence for the offence with nothing in it that cannot be passed for it, which there can be where the offence
+ * is not what it was when the sentence was set: goods found to be worth £200 or less, or a case saved before its
+ * maximum was known. `further` is that what cannot be passed here can still be set, for the Crown Court. */
+export function lawful(offence: Offence, s: MatterSentence, further = false): MatterSentence {
+  const { scale } = custodyLimits(offence, false)
+  const imprisonable = further || isImprisonable(offence)
+  const can = (pick: Pick | null): boolean => {
+    if (pick?.disposal === 'community') return imprisonable
+    if (pick?.disposal === 'custody')
+      return imprisonable && (scale.capped || (!pick.over && termDays(pick.term) <= scale.days + 0.5))
+    if (pick?.disposal === 'discharge') return pick.kind === 'absolute' || !offence.limits?.notConditional
+    return true
+  }
+  return can(s.basic) && can(s.uplifted)
+    ? s
+    : { ...s, basic: can(s.basic) ? s.basic : null, uplifted: can(s.uplifted) ? s.uplifted : null }
 }
 
 // ---- Terms run together -------------------------------------------------------
@@ -311,9 +340,16 @@ export interface PriorAnswers {
   /** How serious the new offence is, and how far the order was complied with, which between them settle
    * the penalty; or which penalty, where they leave a choice. */
   ssoBreach: SsoBreach | null
+  /** By key, the charges committed during the order, where it matters which. */
+  ssoDuring: string[]
+  /** Whether it would be unjust to activate the sentence though the new offence requires custody, and what
+   * makes it so. */
+  ssoUnjust: boolean | null
+  ssoUnjustWhy: SsoUnjust[]
   ssoCompliance: SsoCompliance | null
   ssoPenalty: SsoPenalty | null
-  /** Whether the order imposes community requirements, which decides how it can be amended. */
+  /** Whether the order imposes community requirements, which decides how it can be amended, and whether there
+   * is anything to have complied with. */
   ssoRequirements: boolean | null
   /** The lesser term substituted, where the sentence takes effect reduced. */
   ssoReducedTerm: Term | null
@@ -321,12 +357,15 @@ export interface PriorAnswers {
   /** How far each period is extended, in months; 0 leaves it as it is. */
   ssoExtendOperational: number
   ssoExtendSupervision: number
-  /** The more onerous requirements imposed, as the bench words them. */
-  ssoOnerous: string
+  /** The more onerous requirements imposed. */
+  ssoMore: Requirements
 }
 
 export const NO_PRIOR: PriorAnswers = {
   ssoBreach: null,
+  ssoDuring: [],
+  ssoUnjust: null,
+  ssoUnjustWhy: [],
   ssoCompliance: null,
   ssoPenalty: null,
   ssoRequirements: null,
@@ -334,20 +373,24 @@ export const NO_PRIOR: PriorAnswers = {
   ssoFine: null,
   ssoExtendOperational: 0,
   ssoExtendSupervision: 0,
-  ssoOnerous: '',
+  ssoMore: {},
+}
+
+/** The penalty the answers come to. Where the sentence would be unjust to activate, a lesser term is no more open
+ * than the whole of it. An order without requirements leaves nothing to reduce it for. */
+function penaltyOf(p: PriorAnswers): SsoPenalty | 'full' | null {
+  if (p.ssoBreach === null) return null
+  if (p.ssoBreach === 'noCustody') return p.ssoPenalty ?? null
+  if (p.ssoUnjust === null) return null
+  if (p.ssoUnjust) return p.ssoUnjustWhy.length === 0 || p.ssoPenalty === 'reduced' ? null : (p.ssoPenalty ?? null)
+  if (!turnsOnCompliance(p.ssoBreach) || p.ssoRequirements === false) return 'full'
+  return p.ssoCompliance ? ({ low: 'full', high: 'reduced' } as const)[p.ssoCompliance] : null
 }
 
 /** What is done about the order, null until that is settled. Given its whole term, a sentence activated with
  * nothing taken off it is activated in full. */
 export function ssoAction(p: PriorAnswers, whole?: Length): SsoAction | null {
-  const penalty =
-    p.ssoBreach === 'graver'
-      ? 'full'
-      : p.ssoBreach === 'noCustody'
-        ? (p.ssoPenalty ?? null)
-        : turnsOnCompliance(p.ssoBreach) && p.ssoCompliance
-          ? ({ low: 'full', high: 'reduced' } as const)[p.ssoCompliance]
-          : null
+  const penalty = penaltyOf(p)
   if (penalty === 'amend' && p.ssoRequirements === false) return 'extend'
   if (penalty === 'reduced' && whole && p.ssoReducedTerm && asLongAs(p.ssoReducedTerm, whole)) return 'full'
   return penalty
@@ -356,12 +399,14 @@ export function ssoAction(p: PriorAnswers, whole?: Length): SsoAction | null {
 /** The suspended sentence takes effect, in full or with a lesser term. */
 export const activates = (p: PriorAnswers): boolean => ['full', 'reduced'].includes(ssoAction(p) ?? '')
 
-/** How the order is amended where the sentence is not activated, each as an instruction. */
-export function ssoAmendments(p: PriorAnswers): string[] {
+/** The more onerous requirements imposed, where the order is amended by any. */
+export const ssoImposed = (p: PriorAnswers) => (ssoAction(p) === 'amend' ? onerous(p.ssoMore) : [])
+
+/** How long its periods are extended where the sentence is not activated, each as an instruction. */
+export function ssoExtensions(p: PriorAnswers): string[] {
   const action = ssoAction(p)
   const amend = action === 'amend'
   return [
-    ...(amend && p.ssoOnerous.trim() ? [`impose ${p.ssoOnerous.trim()}`] : []),
     ...(amend && p.ssoExtendSupervision > 0
       ? [`extend the supervision period by ${formatMonths(p.ssoExtendSupervision)}`]
       : []),
@@ -382,21 +427,30 @@ export interface SsoGap {
 export function ssoGap(p: PriorAnswers, several: boolean): SsoGap | null {
   switch (ssoAction(p)) {
     case null:
-      return turnsOnCompliance(p.ssoBreach)
-        ? { at: 'sent-sso-compliance', todo: 'say what the level of compliance with the order was.' }
-        : p.ssoBreach
-          ? { at: 'sent-sso-action', todo: 'say how the suspended sentence is dealt with.' }
-          : { at: 'sent-sso-breach', todo: `say how serious the new ${several ? 'offences are' : 'offence is'}.` }
+      if (p.ssoBreach === null)
+        return { at: 'sent-sso-breach', todo: `say how serious the new ${several ? 'offences are' : 'offence is'}.` }
+      if (p.ssoBreach !== 'noCustody') {
+        if (p.ssoUnjust === null)
+          return { at: 'sent-sso-unjust', todo: 'say whether it would be unjust to activate the suspended sentence.' }
+        if (p.ssoUnjust && p.ssoUnjustWhy.length === 0)
+          return { at: 'sent-sso-unjust-why', todo: 'say what the new and exceptional circumstances are.' }
+        if (!p.ssoUnjust) return { at: 'sent-sso-compliance', todo: 'say what the level of compliance with the order was.' }
+      }
+      return { at: 'sent-sso-action', todo: 'say how the suspended sentence is dealt with.' }
     case 'full':
       return null
     case 'reduced':
       return p.ssoReducedTerm ? null : { at: 'sent-sso-term', todo: 'set the lesser term.' }
     case 'fine':
-      return p.ssoFine === null ? { at: 'sent-sso-fine', todo: 'set the fine.' } : null
+      return !p.ssoFine ? { at: 'sent-sso-fine', todo: 'set the fine.' } : null
     default:
       if (p.ssoRequirements === null)
         return { at: 'sent-sso-requirements', todo: 'say whether the order imposes community requirements.' }
-      if (ssoAmendments(p).length > 0) return null
+      if (p.ssoRequirements) {
+        const [gap] = onerousGaps(p.ssoMore)
+        if (gap) return gap
+      }
+      if (ssoExtensions(p).length + ssoImposed(p).length > 0) return null
       return p.ssoRequirements
         ? { at: 'sent-sso-onerous', todo: 'impose a more onerous requirement, or extend a period.' }
         : { at: 'sent-sso-operational', todo: 'say by how long the operational period is extended.' }
@@ -415,23 +469,19 @@ export type AskedExemption = Exclude<Exemption, 'd' | 'e'>
 export interface KnownExemptions {
   /** A suspended sentence order was in force when an offence was committed. */
   duringSso: boolean
-  /** A community order is or was in force. */
-  duringCo: boolean
-  /** An offence it was made for is being re-sentenced. */
+  /** An offence a community order was made for is being re-sentenced. */
   resentencingCo: boolean
   /** An offence being dealt with is itself the breach of a court order. */
   breach: boolean
 }
 
-export const NOTHING_KNOWN: KnownExemptions = { duringSso: false, duringCo: false, resentencingCo: false, breach: false }
+export const NOTHING_KNOWN: KnownExemptions = { duringSso: false, resentencingCo: false, breach: false }
 
 /** Whether the presumption to suspend applies. What the case already says is not asked; the rest is asked in
  * turn, and no further than the first answer which takes the sentence out of it. */
 export function presumptionOf(
   known: KnownExemptions,
   answers: Partial<Record<AskedExemption, boolean>>,
-  /** Under 21, and so may still have been under an order made for a child or young person. */
-  under21: boolean,
   /** The sentences come to no more than the presumption reaches. */
   within: boolean,
 ): { presumption: 'applies' | 'exempt' | 'open'; exemption: Exemption | null; asked: AskedExemption[] } {
@@ -439,16 +489,14 @@ export function presumptionOf(
     ? 'f'
     : known.resentencingCo
       ? 'e'
-      : known.duringCo
-        ? 'f'
-        : !within
-          ? 'd'
-          : known.breach
-            ? 'g'
-            : null
+      : !within
+        ? 'd'
+        : known.breach
+          ? 'g'
+          : null
   if (found) return { presumption: 'exempt', exemption: found, asked: [] }
   const asked: AskedExemption[] = []
-  for (const key of ['a', ...(under21 ? ['f'] : []), 'g', 'h'] as AskedExemption[]) {
+  for (const key of ['a', 'f', 'g', 'h'] as const) {
     asked.push(key)
     if (answers[key] === undefined) return { presumption: 'open', exemption: null, asked }
     if (answers[key]) return { presumption: 'exempt', exemption: key, asked }
@@ -469,8 +517,22 @@ export interface CustodyAnswers {
   exceptional: boolean
   operationalMonths: number | null
   supervisionMonths: number | null
-  /** Days credited for a qualifying curfew on bail — s.325. */
+  /** Days spent on bail under a qualifying curfew — s.325 — and those of them on which it was broken. */
   taggedDays: number | null
+  brokenDays?: number | null
+  /** The same for the offence a suspended sentence was imposed for, where that is all there is to serve. */
+  ssoTaggedDays?: number | null
+  ssoBrokenDays?: number | null
+  /** Whether the Defendant is serving a custodial sentence they have not been released from, and how this one is to be
+   * served with it: section 133(1) of the Magistrates' Courts Act 1980 and section 225 of the Sentencing Act 2020. */
+  serving?: boolean | null
+  withServing?: 'concurrent' | 'consecutive' | null
+}
+
+/** What a qualifying curfew counts for (s.325(3)): half the days on which it was kept, rounded up. */
+export function curfewCredit(days: number, broken: number): { days: number; broken: number; credit: number } {
+  const lost = Math.min(broken, days)
+  return { days, broken: lost, credit: Math.ceil((days - lost) / 2) }
 }
 
 export const NO_CUSTODY: CustodyAnswers = {
@@ -511,19 +573,25 @@ export interface MoneyAnswers {
   compensationFor: Record<string, string>
   /** Why no compensation is ordered, where it could be — s.55. */
   noCompensation: string
-  /** For an offence whose maximum fine is higher on a motorway: whether it was
-   * committed on one, by the matter's key. */
-  motorway: Record<string, boolean>
+  /** For an offence whose maximum fine is higher for a larger vehicle, or after an earlier conviction for it: whether
+   * that is so, by the matter's key, or for a conviction by `largerKey`. */
+  vehicle?: Record<string, boolean>
+  /** For one whose maximum fine is not known: what the bench said it is, by the code of the offence. */
+  most?: Record<string, SaidFine>
   /** Whether the total is reduced for the Defendant's limited means, and to what they can pay. */
   limited?: boolean | null
   able?: number | null
+  /** The economic benefit added to the fine for an offence, by the matter's key, where its guideline asks for that. */
+  benefit?: Record<string, number>
   /** The order by which it is collected, or that there is none. */
   payment?: PaymentOrder | 'none' | null
+  /** The vehicle excise duty left unpaid; null until the bench says, 0 for none. */
+  duty?: number | null
 }
 
-/** Whether it has been said if the total is reduced, and to what. */
-export const meansSettled = ({ limited, able }: MoneyAnswers, total: number): boolean =>
-  limited === false || (limited === true && able != null && able < total)
+/** Whether it has been said if the total is reduced, and to what where any of it can be. */
+export const meansSettled = ({ limited, able }: MoneyAnswers, full: Payable<SurchargeBasis>): boolean =>
+  limited === false || (limited === true && (!reducible(full) || (able != null && able < full.total)))
 
 export const NO_MONEY: MoneyAnswers = {
   income: null,
@@ -532,7 +600,6 @@ export const NO_MONEY: MoneyAnswers = {
   compensation: {},
   compensationFor: {},
   noCompensation: '',
-  motorway: {},
 }
 
 /** The Defendant, so far as the sentence turns on them. */
@@ -559,7 +626,7 @@ export interface DefendantAnswers {
   guardianWilling?: boolean | null
   /** Which of the two it is. */
   guardianKind?: 'authority' | 'person' | null
-  /** Its name, or theirs. */
+  /** The authority, by the area it is for, or the person's name. */
   guardianName?: string | null
   /** Where none is, sentencing is adjourned; and whether the court asks the local social
    * services authority about it under section 39A. */
@@ -589,6 +656,9 @@ export interface DefendantAnswers {
    * which section 37(4) forbids a hospital order. Asked only where this court would
    * make the order, no restriction order being called for. */
   hospitalWithin?: boolean | null
+  /** Where neither order is the most suitable, whether sentencing is adjourned for a medical report.
+   * Asked only once custody is in view. */
+  medicalReport?: boolean | null
   /** Where none has, sentencing is adjourned for the evidence; and whether the court asks
    * the health bodies in section 39 which hospitals could. Asked too where sentencing is
    * adjourned for a hospital to take the Defendant until the Crown Court sentences. */
@@ -631,6 +701,7 @@ export const NO_DEFENDANT: DefendantAnswers = {
   hospitalUntil: null,
   withoutHospital: null,
   hospitalWithin: null,
+  medicalReport: null,
   requestInformation: null,
   guardianshipSuitable: null,
   guardianWilling: null,
@@ -683,22 +754,53 @@ export interface MatterResult {
   custody: { text: string; days: number; before: string } | null
   /** The fine, where it is one and an income has been entered. */
   fine: Fined | null
+  /** What the basic offence would have been fined, where it is charged in an aggravated form. */
+  basicFine: Fined | null
   /** The fine imposed with the community order for it, in place of a requirement for punishment. */
   withOrder?: { band: Band; percent: number; fine: Fined | null }
-  /** The offence's maximum fine is higher on a motorway, so the bench is asked. */
-  motorway: boolean
+  /** The fine is over the ordinary maximum, and would not be for a vehicle of this kind or after an earlier
+   * conviction, which is asked about. */
+  vehicle: Limits['ask'] | null
+  /** The maximum fine is not known, and the fine is over the least it could be. */
+  asksMost: boolean
+  /** A Magistrates' Court can only fine for it, and its guideline goes further. */
+  finedOnly: boolean
+  /** And that is what has been set, so that it is for the Crown Court whatever the credit for a guilty plea. */
+  crownOnly: boolean
+  /** Where the offence has a minimum sentence: whether the sentence falls short of it, and the most that can come
+   * off for a guilty plea. */
+  least: { short: boolean; credit: number } | null
+  /** The sentence set is outside the whole of the guideline's range for the offence. */
+  outside: boolean
   /** What is still to be settled, each an instruction, with the part of the offence's
    * card it is settled in. */
   gaps: { todo: string; part: SentencePart }[]
 }
 
 /** The parts of an offence's card that can be waited on. */
-export type SentencePart = 'sentence' | 'uplift' | 'plea'
+export type SentencePart = 'sentence' | 'uplift' | 'plea' | 'exceptional' | 'again'
+
+/** Whether the sentence for it can be beyond a Magistrates' Court's powers. */
+export const bearsOnPowers = (r: MatterResult): boolean => isImprisonable(r.matter.offence) || r.finedOnly
 
 const levelOf = (r: MatterResult): number => (r.pick?.disposal === 'community' ? CO_LEVELS.indexOf(r.pick.level) : -1)
 
-const fineCapOf = (matter: SentenceMatter, guideline: GuidelineFactors | null, money: MoneyAnswers) =>
-  isSmallDamage(matter.offence) ? 2500 : fineCap(guideline?.maximum ?? null, money.motorway[matter.key] === true)
+/** Under what it is kept whether the Defendant had been convicted before the charges, which is one thing for all of them. */
+export const PREVIOUS = 'previous'
+
+/** Under what it is kept whether the larger of two limits to a fine applies: a vehicle is that of one charge, and an
+ * earlier conviction is the Defendant's, though what an order was made for goes by what came before that. */
+export const largerKey = ({ key, kind, label, offence }: SentenceMatter): string =>
+  offence.limits?.ask !== 'previous' ? key : kind === 'charge' ? PREVIOUS : `${PREVIOUS}-${label}`
+
+const fineCapOf = (matter: SentenceMatter, money: MoneyAnswers) => {
+  const { ask } = matter.offence.limits ?? {}
+  const never = ask === 'previous' && money.vehicle?.[PREVIOUS] === false
+  return fineCap(matter.offence.limits, !never && money.vehicle?.[largerKey(matter)] === true, money.most?.[matter.offence.code])
+}
+
+const benefitOf = (matter: SentenceMatter, money: MoneyAnswers): number =>
+  asksBenefit(matter.offence) ? (money.benefit?.[matter.key] ?? 0) : 0
 
 export function matterResult(
   matter: SentenceMatter,
@@ -710,30 +812,49 @@ export function matterResult(
   const uplift = guideline ? chargedUplift(matter.offence, guideline.uplifts) : null
   // The form charged is settled by the charge, so it is read here rather than kept.
   const s: MatterSentence = { ...sentence, form: uplift ? uplift.kind : 'basic' }
+  if (uplift) s.upliftLevel = upliftSettled(uplift, matter.categories ?? []) ?? s.upliftLevel
   // Where even the bottom of the range is past the line there is only the one place to put it,
   // and an uplift only takes it further.
-  const lowest = scale.range?.low
+  const lowest = borrowed(matter.offence) ? undefined : scale.range?.low
   if (isEitherWay(matter.offence) && lowest?.disposal === 'custody') {
     const longest: Pick = { disposal: 'custody', term: termFromDays(lowest.days!, 'months') }
     if (isPastLine(longest)) s.basic ??= { disposal: 'custody', term: PAST_LINE, over: true }
   }
   if (uplift && isPastLine(s.basic)) s.uplifted ??= s.basic
   const pick = beforePlea(s)
+  // What an earlier order was made for is sentenced here, and only a charge can be committed.
+  const finedOnly = matter.kind === 'charge' && finedOnlyHere(matter.offence)
+  const crownOnly = finedOnly && (pick?.disposal === 'community' || pick?.disposal === 'custody')
+  // Short of a minimum sentence there have to be exceptional circumstances, and with them there is no minimum. A
+  // guilty plea takes no more off than leaves four-fifths of it.
+  const minimum = matter.minimum !== undefined
+  const short = minimum && pick !== null && isShort(pick)
+  const credit = minimum && !short ? creditOver(pick) : FULL_CREDIT
+  if (minimum && !short && s.plea) {
+    if (s.plea.byType) s.plea = null
+    else if (s.plea.percent > credit) s.plea = { percent: credit }
+  }
   const reduction = reductionOf(s)
   const gaps: MatterResult['gaps'] = []
   const gap = (part: SentencePart, todo: string) => gaps.push({ todo, part })
   if (!s.basic) gap('sentence', uplift ? 'set the sentence for the basic offence.' : 'set the sentence.')
   const past = isPastLine(pick)
-  if (past) gap(uplift && !isPastLine(s.basic) ? 'uplift' : 'sentence', 'reduce the term to what a Magistrates’ Court can impose, or commit for sentence.')
+  if (past && !crownOnly) gap(uplift && !isPastLine(s.basic) ? 'uplift' : 'sentence', 'reduce the term to what a Magistrates’ Court can impose.')
   if (uplift) {
     if (s.upliftLevel === null) gap('uplift', 'say what level of aggravation the offence involved.')
     if (s.basic && !s.uplifted) gap('uplift', 'set the sentence after the uplift.')
   }
+  if (matter.offence.limits?.again && (s.again ?? null) === null && (pick?.disposal === 'community' || pick?.disposal === 'custody'))
+    gap('again', 'say whether the Defendant has been convicted of this offence before.')
+  if (short && !s.exceptional)
+    gap('exceptional', 'say whether there are exceptional circumstances which justify less than 6 months’ custody.')
   // No credit for a plea could bring it within a Magistrates' Court's powers.
-  if (!s.plea && !past) gap('plea', 'set the reduction for a guilty plea, or 0% if there is none.')
+  if (!s.plea && !past && !crownOnly) gap('plea', 'set the reduction for a guilty plea, or 0% if there is none.')
 
   const reduced = finalCustody(s)
   const weekly = money.income !== null ? weeklyIncome(money.income, money.period) : null
+  const fined = (of: Pick | null): Fined | null =>
+    of?.disposal === 'fine' && weekly !== null ? fineFor(weekly, of.percent, fineCapOf(matter, money), reduction, benefitOf(matter, money)) : null
   return {
     matter,
     sentence: s,
@@ -741,23 +862,22 @@ export function matterResult(
     pick,
     reduction,
     custody:
-      pick?.disposal === 'custody' && !past && reduced
+      pick?.disposal === 'custody' && !past && !crownOnly && reduced
         ? {
             text: formatReduced(reduced),
             days: reducedDays(reduced),
             before: formatReduced({ term: pick.term, extraDays: 0 }),
           }
         : null,
-    fine:
-      pick?.disposal === 'fine' && weekly !== null
-        ? fineFor(
-            weekly,
-            pick.percent,
-            fineCapOf(matter, guideline, money),
-            reduction,
-          )
-        : null,
-    motorway: motorwayMaximum(guideline?.maximum ?? null),
+    fine: fined(pick),
+    basicFine: uplift ? fined(s.basic) : null,
+    vehicle:
+      pick?.disposal === 'fine' && weekly !== null ? vehicleAsked(matter.offence.limits, weekly, pick.percent) : null,
+    asksMost: pick?.disposal === 'fine' && weekly !== null && mostAsked(matter.offence.limits, weekly, pick.percent),
+    finedOnly,
+    crownOnly,
+    least: minimum ? { short, credit } : null,
+    outside: outsideRange(s, guideline, matter.outcome),
     gaps,
   }
 }
@@ -823,11 +943,28 @@ export interface CaseAssessment {
   evenly: Evened | null
   /** Those too short to be suspended, so that none of it is: for one of 21 or over, the least is 14 days. */
   unsuspendable: TermItem[]
+  /** Some are, beside one long enough, to which the presumption to suspend still applies: it is of each sentence. */
+  partly: boolean
+  /** There is custody to be served, whether or not any of it is new, and nothing is left to decide of that. */
+  toServe: boolean
+  /** The Defendant is in custody for something else, so that whether they are serving a sentence is asked. */
+  asksServing: boolean
+  /** How the sentence is served with the one they are serving, where they are. */
+  withServing: 'concurrent' | 'consecutive' | null
+  /** What counts for a tagged curfew on bail, towards custody to be served. */
+  curfew: ReturnType<typeof curfewCredit>
   suspended: boolean
   /** A community order is being made. */
   order: boolean
   /** The surcharge, and what it is charged on. */
   surcharge: { amount: number; basis: SurchargeBasis }
+  /** The fines it is charged on, by their keys: not one passed again for an offence an earlier order was made for, nor
+   * an excise penalty. */
+  surcharged: string[]
+  /** Those of the fines which are excise penalties, by their keys. */
+  excise: string[]
+  /** The order by which the total is collected, or that there is none. Null until said. */
+  payment: NonNullable<MoneyAnswers['payment']> | null
   totalFine: number
   /** The fine for the breach of a suspended sentence order, on which no surcharge is payable. */
   breachFine: number
@@ -852,28 +989,37 @@ export function assessCase(input: {
   /** What the case already says of the exemptions from the presumption to suspend. */
   known: KnownExemptions
   breachFine?: number
+  /** The charges given no separate penalty, by key, for which compensation can be ordered all the same. */
+  passed?: string[]
+  /** An offence dealt with here carries unpaid vehicle excise duty. */
+  withDuty?: boolean
   empty: MatterSentence
   /** A fine imposed with the community order. */
   orderFine?: { band: Band; percent: number } | null
+  /** A hospital or guardianship order is made in place of any sentence, so none set before counts. */
+  ordering?: boolean
 }): CaseAssessment {
   const { matters, sentences, guidelines, defendant, custody, money, breachFine = 0 } = input
-  const set = matters.map((m) =>
-    matterResult(m, sentences[m.key] ?? input.empty, guidelines[m.key] ?? null, money),
-  )
+  const set = matters
+    .map((m) => matterResult(m, sentences[m.key] ?? input.empty, guidelines[m.key] ?? null, money))
+    .map((r) => (input.ordering ? { ...r, pick: null, custody: null, fine: null, motorway: false, gaps: [] } : r))
   // A fine in place of a requirement for punishment goes with the most serious of the offences the order is for, and
   // is not wanted where another offence is fined, or custody takes the order's place.
   const heaviest = set
     .filter((r) => r.pick?.disposal === 'community')
     .reduce<MatterResult | null>((best, r) => (best && levelOf(best) >= levelOf(r) ? best : r), null)
-  const withIt = set.some((r) => r.pick?.disposal === 'fine' || r.pick?.disposal === 'custody') ? null : (input.orderFine ?? null)
+  const withIt = input.ordering || set.some((r) => r.pick?.disposal === 'fine' || r.pick?.disposal === 'custody') ? null : (input.orderFine ?? null)
   const results = set.map((r) => {
     if (!withIt || r !== heaviest) return r
     const { band, percent } = withIt
-    const fine =
-      money.income === null
-        ? null
-        : fineFor(weeklyIncome(money.income, money.period), percent, fineCapOf(r.matter, guidelines[r.matter.key] ?? null, money), r.reduction)
-    return { ...r, withOrder: { band, percent, fine } }
+    if (money.income === null) return { ...r, withOrder: { band, percent, fine: null } }
+    const weekly = weeklyIncome(money.income, money.period)
+    return {
+      ...r,
+      vehicle: vehicleAsked(r.matter.offence.limits, weekly, percent),
+      asksMost: mostAsked(r.matter.offence.limits, weekly, percent),
+      withOrder: { band, percent, fine: fineFor(weekly, percent, fineCapOf(r.matter, money), r.reduction, benefitOf(r.matter, money)) },
+    }
   })
   const settled = results.length > 0 && results.every((r) => r.gaps.length === 0)
   const kinds = results.map((r) => r.pick)
@@ -912,21 +1058,22 @@ export function assessCase(input: {
     0,
     ...results
       .filter((r) => r.custody)
-      .map((r) => custodyLimits(r.matter.offence, guidelines[r.matter.key]?.maximum ?? null, false).limitDays),
+      .map((r) => custodyLimits(r.matter.offence, false).limitDays),
   )
   const shortestLimit = Math.min(
     ...results
       .filter((r) => r.custody)
-      .map((r) => custodyLimits(r.matter.offence, guidelines[r.matter.key]?.maximum ?? null, true).limitDays),
+      .map((r) => custodyLimits(r.matter.offence, true).limitDays),
   )
   const aggregateDays =
     eitherWayTerms >= 2 ? monthsToDays(AGGREGATE_MONTHS.eitherWay) : longest
   const beyond = results.filter(
     (r) =>
+      r.crownOnly ||
       isPastLine(r.pick) ||
       (r.custody !== null &&
         r.custody.days >
-          custodyLimits(r.matter.offence, guidelines[r.matter.key]?.maximum ?? null, false).limitDays + 0.5),
+          custodyLimits(r.matter.offence, false).limitDays + 0.5),
   )
   const overAggregate = newRuns.length > 1 && newDays > aggregateDays + 0.5
   const served: Served | null =
@@ -942,17 +1089,17 @@ export function assessCase(input: {
   // Anything short of custody is. Custody is where the terms, before any reduction, could all be
   // served one after another and still come within what can be passed in all, which cannot be
   // said until each is set.
-  const charges = results.filter((r) => r.matter.kind === 'charge' && isImprisonable(r.matter.offence))
+  const charges = results.filter((r) => r.matter.kind === 'charge' && bearsOnPowers(r))
   const inFull = charges.map((r) => (r.pick?.disposal === 'custody' && !isPastLine(r.pick) ? termDays(r.pick.term) : 0))
   const custodyWithin =
     charges.every((r) => r.pick !== null && !isPastLine(r.pick)) &&
     inFull.reduce((sum, days) => sum + days, 0) <= aggregateDays + 0.5 &&
     charges.every(
       (r, i) =>
-        inFull[i] <= custodyLimits(r.matter.offence, guidelines[r.matter.key]?.maximum ?? null, false).limitDays + 0.5,
+        inFull[i] <= custodyLimits(r.matter.offence, false).limitDays + 0.5,
     )
   const regardless = charges
-    .filter((r) => r.pick && (r.pick.disposal !== 'custody' || custodyWithin))
+    .filter((r) => r.pick && !r.crownOnly && (r.pick.disposal !== 'custody' || custodyWithin))
     .map((r) => r.matter.key)
 
   // ---- Suspension ----
@@ -973,36 +1120,62 @@ export function assessCase(input: {
       : null
   const suspendable =
     own.length > 0 && defendant.adult21 !== null && tooShort.length === 0 && unsuspendable.length === 0
+  const partly = tooShort.length === 0 && unsuspendable.length > 0 && unsuspendable.length < own.length
   const { presumption, exemption, asked }: Omit<ReturnType<typeof presumptionOf>, 'presumption'> & { presumption: CaseAssessment['presumption'] } =
-    has.custody && suspendable
+    has.custody && (suspendable || partly)
       ? presumptionOf(
           input.known,
           custody.exempt ?? {},
-          defendant.adult21 === false,
           newDays <= monthsToDays(PRESUMPTION.months) + 0.5,
         )
       : { presumption: null, exemption: null, asked: [] }
   const suspended = has.custody && suspendable && !mustServe && presumption !== 'open' && custody.suspend === 'suspended'
   const suspend =
     custody.suspend === 'immediate' && custody.chosenUnder === 'exempt' && presumption === 'applies' ? null : custody.suspend
+  const toServe = has.custody
+    ? own.length > 0 &&
+      defendant.adult21 !== null &&
+      tooShort.length === 0 &&
+      (mustServe ||
+        // None of them can be suspended, or the longer ones need not be.
+        (unsuspendable.length > 0 && (!partly || presumption === 'exempt')) ||
+        (presumption !== null && presumption !== 'open' && suspend === 'immediate'))
+    : input.activated !== null
+  const asksServing = has.custody && toServe && exemption === 'a'
+  const withServing = asksServing && custody.serving ? (custody.withServing ?? null) : null
+  const curfew = !toServe
+    ? curfewCredit(0, 0)
+    : has.custody
+      ? curfewCredit(custody.taggedDays ?? 0, custody.brokenDays ?? 0)
+      : curfewCredit(custody.ssoTaggedDays ?? 0, custody.ssoBrokenDays ?? 0)
 
   // ---- Money ----
-  // More than one kind of sentence: the surcharge is the highest of them
-  // (Surcharge Order 2012, art 4(2)).
+  // The surcharge is charged on what is passed for the new offences only, an offence sentenced again having had its
+  // own when it was first sentenced (R v Abbott [2020] EWCA Crim 516 at 82). With more than one kind of sentence it is
+  // the highest of them (Surcharge Order 2012, art 4(2)).
   const sixMonths = monthsToDays(6) + 0.5
+  const isNew = (r: MatterResult) => r.matter.kind === 'charge'
+  const fresh = results.filter(isNew)
+  const freshRuns = newRuns
+    .map((run) => run.filter((t) => fresh.some((r) => r.matter.key === t.key)))
+    .filter((run) => run.length > 0)
+  const isFined = (r: MatterResult) => r.pick?.disposal === 'fine' || r.withOrder !== undefined
+  const excise = results.filter((r) => isFined(r) && isExcisePenalty(r.matter.offence)).map((r) => r.matter.key)
+  const surcharged = fresh.filter((r) => isFined(r) && !excise.includes(r.matter.key)).map((r) => r.matter.key)
   const bases: SurchargeBasis[] = [
-    ...(has.custody ? [(newDays > sixMonths ? 'custodyLong' : 'custodyShort') as SurchargeBasis] : []),
-    ...(has.community ? (['community'] as const) : []),
-    ...(has.fine ? (['fine'] as const) : []),
-    ...(has.conditional ? (['conditionalDischarge'] as const) : []),
+    ...(freshRuns.length > 0 ? [(totalDays(freshRuns) > sixMonths ? 'custodyLong' : 'custodyShort') as SurchargeBasis] : []),
+    ...(fresh.some((r) => r.pick?.disposal === 'community') ? (['community'] as const) : []),
+    ...(surcharged.length > 0 ? (['fine'] as const) : []),
+    ...(fresh.some((r) => r.pick?.disposal === 'discharge' && r.pick.kind === 'conditional') ? (['conditionalDischarge'] as const) : []),
   ]
   const fines = Object.fromEntries(results.flatMap((r) => { const fine = r.fine ?? r.withOrder?.fine; return fine ? [[r.matter.key, fine.afterPlea]] : [] }))
   const compensation = Object.fromEntries(
-    matters.flatMap((m) => ((money.compensation[m.key] ?? 0) > 0 ? [[m.key, money.compensation[m.key]]] : [])),
+    [...matters.map((m) => m.key), ...(input.passed ?? [])].flatMap((key) => ((money.compensation[key] ?? 0) > 0 ? [[key, money.compensation[key]]] : [])),
   )
   const costs = money.costs ?? 0
+  const duty = input.withDuty ? (money.duty ?? 0) : 0
   const surcharge = bases
-    .map((basis) => ({ basis, amount: surchargeFor(basis, sumOf(fines)) }))
+    .map((basis) => ({ basis, amount: surchargeFor(basis, surcharged.reduce((sum, key) => sum + (fines[key] ?? 0), 0)) }))
     .reduce<{ amount: number; basis: SurchargeBasis }>(
       (best, next) => (next.amount > best.amount ? next : best),
       { amount: 0, basis: 'none' },
@@ -1013,7 +1186,8 @@ export function assessCase(input: {
     fines,
     breach: breachFine,
     costs,
-    total: sumOf(compensation) + surcharge.amount + sumOf(fines) + breachFine + costs,
+    duty,
+    total: sumOf(compensation) + surcharge.amount + sumOf(fines) + breachFine + costs + duty,
   }
   const due = money.limited && money.able != null ? withinMeans(full, money.able) : full
 
@@ -1044,9 +1218,17 @@ export function assessCase(input: {
     leastDays,
     evenly,
     unsuspendable,
+    partly,
+    toServe,
+    asksServing,
+    withServing,
+    curfew,
     suspended,
     order: has.community && !has.custody,
     surcharge: due.surcharge,
+    surcharged,
+    excise,
+    payment: money.payment ?? null,
     totalFine: sumOf(due.fines),
     breachFine: due.breach,
     totalCompensation: sumOf(due.compensation),
@@ -1055,6 +1237,20 @@ export function assessCase(input: {
     full,
     reduced: due.total < full.total,
   }
+}
+
+/** What is fined, now and before any reduction for limited means, as fines and as excise penalties, each only where it
+ * is wanted: none of either is no fines. */
+export function finesPayable({ due, full, excise }: CaseAssessment): { label: string; now: number; was: number }[] {
+  const of = (parts: Record<string, number>, penalty: boolean) =>
+    Object.entries(parts).reduce((sum, [key, n]) => (excise.includes(key) === penalty ? sum + n : sum), 0)
+  const fined = excise.length === 0 || Object.keys(full.fines).some((key) => !excise.includes(key))
+  return [
+    ...(fined ? [{ label: 'Fines', now: of(due.fines, false), was: of(full.fines, false) }] : []),
+    ...(excise.length > 0
+      ? [{ label: excise.length > 1 ? 'Excise penalties' : 'Excise penalty', now: of(due.fines, true), was: of(full.fines, true) }]
+      : []),
+  ]
 }
 
 /** The same where the sentences only show what the case is committed under, and none of them is to
@@ -1066,38 +1262,57 @@ export function forCommittal(a: CaseAssessment): CaseAssessment {
   return { ...a, results, beyond: results.filter((r) => a.beyond.some((b) => b.matter.key === r.matter.key)) }
 }
 
-/** The charges whose sentences are each by themselves beyond a Magistrates' Court's powers. One is
- * enough to settle it, whatever is to be said of the rest. */
+/** The offences whose sentences are each by themselves beyond a Magistrates' Court's powers. One is
+ * enough to settle it, whatever is to be said of the rest. The offence a prior order was imposed for is one of
+ * them where there is an either-way charge: it is associated with that charge, whose committal under section 14
+ * turns on the combination of the two (s.14(1)(b)(ii)). */
 export const beyondAlone = (a: CaseAssessment): MatterResult[] =>
   a.results.filter(
     (r) =>
-      r.matter.kind === 'charge' &&
-      isImprisonable(r.matter.offence) &&
+      (r.matter.kind === 'charge' || a.canCommit) &&
+      bearsOnPowers(r) &&
       (isPastLine(r.pick) || (r.gaps.length === 0 && a.beyond.includes(r))),
   )
 
 /** Whether a Magistrates' Court's powers are sufficient, by the sentences set: a term longer than
  * can be passed for the offence, or terms which as arranged come to more than can be passed in
- * all. Null until enough of them are set to say. An offence not punishable with imprisonment
- * has no bearing on it. */
+ * all. Null until enough of them are set to say. An offence for which only a fine can be passed, there
+ * or here, has no bearing on it. */
 export function powersOf(a: CaseAssessment): 'sufficient' | 'insufficient' | null {
-  const charges = a.results.filter((r) => r.matter.kind === 'charge' && isImprisonable(r.matter.offence))
+  const charges = a.results.filter((r) => r.matter.kind === 'charge' && bearsOnPowers(r))
   if (beyondAlone(a).length > 0) return 'insufficient'
   if (charges.some((r) => r.gaps.length > 0)) return null
+  // The credit for a plea may yet bring the offence behind a prior order within them.
+  if (a.canCommit && a.beyond.length > 0) return null
   if (a.turnsOnTerms && a.served === null) return null
   return a.overAggregate ? 'insufficient' : 'sufficient'
 }
 
-/** What an order of requirements still needs before it can be made. */
-export function orderGaps(order: OrderAnswers, kind: 'community' | 'suspended', fined: boolean): OrderGap[] {
+/** Whether there was a fine and nothing is left of it, what the Defendant can pay having gone on what comes first. It
+ * then punishes no more than none would. */
+export const fineGone = ({ has, full, due }: CaseAssessment): boolean =>
+  has.fine && sumOf(full.fines) > 0 && sumOf(due.fines) === 0
+
+/** What an order of requirements still needs before it can be made. `fined` is whether there is a fine as well, and `gone`
+ * that nothing is left of it. */
+export function orderGaps(order: OrderAnswers, span: Span, fined: boolean, gone: boolean): OrderGap[] {
   const made = imposed(order.requirements)
-  const gaps = requirementGaps(order.requirements)
-  if (kind === 'community') {
+  const gaps = requirementGaps(order.requirements, span)
+  // Paragraph 26(1) of Schedule 9.
+  if (made.some((r) => r.def.id === 'alcoholTreatment') && made.some((r) => r.def.id === 'alcoholAbstinence'))
+    gaps.push({
+      at: 'order-alcohol',
+      todo: 'remove the alcohol treatment requirement or the alcohol abstinence and monitoring requirement.',
+      error: true,
+    })
+  if (span.kind === 'community') {
     if (made.length === 0) gaps.unshift({ at: 'order-requirements', todo: 'choose at least one requirement for the community order.' })
-    else if (!made.some((r) => r.def.punitive) && !fined && !order.noPunishment) {
+    else if (!made.some((r) => r.def.punitive) && (!fined || gone) && !order.noPunishment) {
       gaps.push({
         at: 'order-punishment',
-        todo: 'impose a requirement for the purpose of punishment, impose a fine, or record that exceptional circumstances make either unjust.',
+        todo: gone
+          ? 'impose a requirement for the purpose of punishment, or record that exceptional circumstances make it unjust.'
+          : 'impose a requirement for the purpose of punishment, impose a fine, or record that exceptional circumstances make either unjust.',
       })
     }
     if (order.months === null) gaps.unshift({ at: 'order-months', todo: 'set the length of the community order.' })

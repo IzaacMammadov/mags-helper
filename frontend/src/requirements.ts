@@ -1,13 +1,21 @@
-import { sch9, type Cite } from './sentencingLaw'
+import { CO_MAX_MONTHS, sch9, SSO_PERIOD_MONTHS, type Cite } from './sentencingLaw'
 import type { Band, CoLevel } from './sentence'
-import { hoursGaps, hoursInWords, withinCurfewLimits, type Hours } from './hours'
+import { dateInWords, hoursGaps, hoursInWords, withinCurfewLimits, type Hours } from './hours'
+import { daysBetween, isoOf, lastDay, monthsOn } from './periods'
+import type { Offence } from './types'
+
+/** What has been set for a requirement, by each field's key. */
+export type RequirementValues = Record<string, string | number | Hours[]>
 
 /** What the bench is asked to set for a requirement. */
-export type RequirementField =
+export type RequirementField = {
+  key: string
+  label: string
+  /** It is asked only where what is set already leads to it. */
+  asked?: (values: RequirementValues) => boolean
+} & (
   | {
       kind: 'number'
-      key: string
-      label: string
       min: number
       max: number
       step?: number
@@ -16,13 +24,71 @@ export type RequirementField =
       /** One of the unit, where the figure is 1: "hour". */
       one: string
     }
-  | { kind: 'text'; key: string; label: string; placeholder: string; after?: string }
-  | { kind: 'hours'; key: string; label: string; after?: string }
-  | { kind: 'choice'; key: string; label: string; options: { value: string; label: string }[] }
+  | { kind: 'text'; placeholder: string }
+  | { kind: 'hours' }
+  | {
+      kind: 'date'
+      /** How it runs on in what the order says: "until", "reviewed on". */
+      lead: string
+      /** The first day it can be, where that is not today. */
+      from?: (today: Date) => Date
+      /** The last, where that is before the order's own. */
+      to?: (values: RequirementValues, today: Date) => Date | null
+    }
+  | { kind: 'choice'; options: { value: string; label: string }[] }
+  /** A tick, which can be left. `said` is what the order says where it is made. */
+  | { kind: 'tick'; said: string }
+)
 
-const YES_NO = [
+export const YES_NO = [
   { value: 'yes', label: 'Yes' },
   { value: 'no', label: 'No' },
+]
+
+/** How long a requirement lasts, in months. The length of the order it is part of is a limit of its own. */
+const months = (max: number = CO_MAX_MONTHS): RequirementField => ({
+  kind: 'number',
+  key: 'months',
+  label: 'For how many months?',
+  min: 1,
+  max,
+  unit: 'months',
+  one: 'month',
+})
+
+/** Whether what is prohibited is prohibited only at some times, and which. */
+const TIMES: RequirementField[] = [
+  { kind: 'choice', key: 'timed', label: 'At particular times?', options: YES_NO },
+  { kind: 'hours', key: 'when', label: 'On which days, and between what hours?', asked: (v) => v.timed === 'yes' },
+]
+
+/** Paragraphs 10(3) and 12: a curfew and an exclusion are monitored unless this is so. */
+const UNTAGGED: RequirementField = {
+  kind: 'tick',
+  key: 'untagged',
+  label: 'Electronic monitoring is prevented or inappropriate',
+  said: 'not electronically monitored',
+}
+
+/** Paragraph 21: drug rehabilitation must be reviewed where it is for more than 12 months, and otherwise may be, no
+ * sooner than a month from now. */
+const REVIEW: RequirementField[] = [
+  {
+    kind: 'choice',
+    key: 'reviewed',
+    label: 'Is the requirement to be reviewed?',
+    options: YES_NO,
+    asked: (v) => Number(v.months) > 1 && Number(v.months) <= 12,
+  },
+  {
+    kind: 'date',
+    key: 'review',
+    label: 'When is it to be reviewed?',
+    lead: 'reviewed on',
+    from: (today) => monthsOn(today, 1),
+    to: (v, today) => (typeof v.months === 'number' ? lastDay(today, v.months) : null),
+    asked: (v) => Number(v.months) > 12 || (Number(v.months) > 1 && v.reviewed === 'yes'),
+  },
 ]
 
 /** Every requirement a community order or a suspended sentence order can carry —
@@ -54,6 +120,8 @@ export interface RequirementDef {
   gist: string
   /** What the Act limits it to, to be followed by where the Act says so. Left out where it sets no limit. */
   limit?: string
+  /** The limit is on a community order only. */
+  communityLimit?: boolean
   cite: Cite
   /** Taken to be imposed for the purpose of punishment, of which a community order needs one (s.208(10)). Never
    * asked. */
@@ -104,7 +172,7 @@ export const REQUIREMENTS: RequirementDef[] = [
     punitive: true,
     fields: [
       { kind: 'text', key: 'activity', label: 'What must the offender not do?', placeholder: 'e.g. contact the victim directly or indirectly' },
-      { kind: 'text', key: 'until', label: 'Until when?', placeholder: 'e.g. 17 June 2027' },
+      { kind: 'date', key: 'until', label: 'Until when?', lead: 'until' },
     ],
   },
   {
@@ -115,11 +183,10 @@ export const REQUIREMENTS: RequirementDef[] = [
     punitive: true,
     fields: [
       { kind: 'text', key: 'vehicle', label: 'Which vehicles?', placeholder: 'e.g. any motor vehicle' },
-      { kind: 'choice', key: 'timed', label: 'At particular times?', options: YES_NO },
-      { kind: 'hours', key: 'when', label: 'On which days, and between what hours?', after: 'timed' },
+      ...TIMES,
       { kind: 'choice', key: 'placed', label: 'In particular places?', options: YES_NO },
-      { kind: 'text', key: 'places', label: 'Which places?', placeholder: 'e.g. Wood Green town centre', after: 'placed' },
-      { kind: 'text', key: 'period', label: 'For how long?', placeholder: 'e.g. 3 months' },
+      { kind: 'text', key: 'places', label: 'Which places?', placeholder: 'e.g. Wood Green town centre', asked: (v) => v.placed === 'yes' },
+      months(),
     ],
   },
   {
@@ -130,7 +197,8 @@ export const REQUIREMENTS: RequirementDef[] = [
     punitive: false,
     fields: [
       { kind: 'text', key: 'events', label: 'Which events?', placeholder: 'e.g. any football match' },
-      { kind: 'text', key: 'period', label: 'For how long?', placeholder: 'e.g. 6 months' },
+      ...TIMES,
+      months(),
     ],
   },
   {
@@ -141,13 +209,14 @@ export const REQUIREMENTS: RequirementDef[] = [
     punitive: true,
     fields: [
       { kind: 'text', key: 'premises', label: 'Which premises?', placeholder: 'e.g. any public house in Wood Green town centre' },
-      { kind: 'text', key: 'period', label: 'For how long?', placeholder: 'e.g. 6 months' },
+      ...TIMES,
+      months(),
     ],
   },
   {
     id: 'curfew',
     name: 'Curfew',
-    gist: 'Remaining at a place for set hours, electronically monitored.',
+    gist: 'Remaining at a place for set hours.',
     limit: '2–20 hours in any day and up to 112 hours in any 7 days, for up to 2 years',
     cite: sch9('9'),
     punitive: true,
@@ -155,18 +224,22 @@ export const REQUIREMENTS: RequirementDef[] = [
       { kind: 'text', key: 'address', label: 'At what address?', placeholder: 'e.g. 12 High Road, Wood Green, London, N22 6BX' },
       { kind: 'hours', key: 'when', label: 'On which days, and between what hours?' },
       { kind: 'number', key: 'weeks', label: 'For how many weeks?', min: 1, max: 104, unit: 'weeks', one: 'week' },
+      UNTAGGED,
     ],
   },
   {
     id: 'exclusion',
     name: 'Exclusion',
-    gist: 'Not entering a specified place, electronically monitored.',
-    limit: 'Up to 2 years on a community order',
+    gist: 'Not entering a specified place.',
+    limit: 'Up to 2 years',
+    communityLimit: true,
     cite: sch9('11'),
     punitive: true,
     fields: [
       { kind: 'text', key: 'place', label: 'Which place?', placeholder: 'e.g. Tesco, 4 High Road, Wood Green' },
-      { kind: 'number', key: 'months', label: 'For how many months?', min: 1, max: 24, unit: 'months', one: 'month' },
+      ...TIMES,
+      months(24),
+      UNTAGGED,
     ],
   },
   {
@@ -177,7 +250,7 @@ export const REQUIREMENTS: RequirementDef[] = [
     punitive: false,
     fields: [
       { kind: 'text', key: 'address', label: 'At what address?', placeholder: 'e.g. 12 High Road, Wood Green, London, N22 6BX' },
-      { kind: 'text', key: 'until', label: 'Until when?', placeholder: 'e.g. 17 June 2027' },
+      { kind: 'date', key: 'until', label: 'Until when?', lead: 'until' },
     ],
   },
   {
@@ -188,7 +261,7 @@ export const REQUIREMENTS: RequirementDef[] = [
     cite: sch9('15'),
     punitive: false,
     fields: [
-      { kind: 'number', key: 'months', label: 'For how many months?', min: 1, max: 12, unit: 'months', one: 'month' },
+      months(12),
     ],
   },
   {
@@ -200,7 +273,7 @@ export const REQUIREMENTS: RequirementDef[] = [
     fields: [
       { kind: 'choice', key: 'setting', label: 'Residential or non-residential?', options: RESIDENTIAL },
       { kind: 'text', key: 'direction', label: 'Under whose direction?', placeholder: 'e.g. Dr A. Patel' },
-      { kind: 'text', key: 'period', label: 'For how long?', placeholder: 'e.g. 6 months' },
+      months(),
     ],
   },
   {
@@ -212,8 +285,8 @@ export const REQUIREMENTS: RequirementDef[] = [
     fields: [
       { kind: 'choice', key: 'setting', label: 'Residential or non-residential?', options: RESIDENTIAL },
       { kind: 'text', key: 'direction', label: 'Under whose direction?', placeholder: 'e.g. the local drug and alcohol service' },
-      { kind: 'text', key: 'period', label: 'For how long?', placeholder: 'e.g. 6 months' },
-      { kind: 'text', key: 'review', label: 'When is it to be reviewed?', placeholder: 'e.g. 17 March 2027' },
+      months(),
+      ...REVIEW,
     ],
   },
   {
@@ -222,7 +295,7 @@ export const REQUIREMENTS: RequirementDef[] = [
     gist: 'Providing samples to test for drugs, as instructed.',
     cite: sch9('22A'),
     punitive: false,
-    fields: [],
+    fields: [months()],
   },
   {
     id: 'alcoholTreatment',
@@ -233,7 +306,7 @@ export const REQUIREMENTS: RequirementDef[] = [
     fields: [
       { kind: 'choice', key: 'setting', label: 'Residential or non-residential?', options: RESIDENTIAL },
       { kind: 'text', key: 'direction', label: 'Under whose direction?', placeholder: 'e.g. Dr A. Patel' },
-      { kind: 'text', key: 'period', label: 'For how long?', placeholder: 'e.g. 6 months' },
+      months(),
     ],
   },
   {
@@ -254,7 +327,7 @@ export const REQUIREMENTS: RequirementDef[] = [
     cite: sch9('30'),
     punitive: false,
     fields: [
-      { kind: 'text', key: 'period', label: 'For how long?', placeholder: 'e.g. 3 months' },
+      months(24),
     ],
   },
 ]
@@ -262,10 +335,20 @@ export const REQUIREMENTS: RequirementDef[] = [
 /** What the bench has set for each requirement it has turned to. */
 export interface RequirementState {
   on: boolean
-  values: Record<string, string | number | Hours[]>
+  values: RequirementValues
 }
 
 export type Requirements = Partial<Record<RequirementId, RequirementState>>
+
+/** The only requirements a community order can have, by the guideline for every offence it is made for: failing to
+ * surrender to bail has its orders "include a curfew and/or unpaid work requirement only". Null where there is no such
+ * limit. */
+export const onlyFor = (offences: Offence[]): RequirementId[] | null =>
+  offences.length > 0 && offences.every((o) => /\/failure-to-surrender-to-bail\//.test(o.guidelineUrl)) ? ['unpaidWork', 'curfew'] : null
+
+/** Those of them that count. */
+export const keptTo = (requirements: Requirements, only: RequirementId[] | null): Requirements =>
+  only ? Object.fromEntries(only.flatMap((id) => (requirements[id] ? [[id, requirements[id]]] : []))) : requirements
 
 /** The requirements imposed, in the table's order. */
 export function imposed(requirements: Requirements): { def: RequirementDef; state: RequirementState }[] {
@@ -279,14 +362,77 @@ export function imposed(requirements: Requirements): { def: RequirementDef; stat
 export interface OrderGap {
   todo: string
   at: string
+  /** Something chosen that cannot stand, rather than an answer still to be given. */
+  error?: boolean
 }
 
-/** The DOM id a requirement's field carries. */
-export const requirementTarget = (def: RequirementId, field: string) => `req-${def}-${field}`
+/** The DOM id a requirement's field carries. `within` tells one order's from another's on the same page. */
+export const requirementTarget = (def: RequirementId, field: string, within = '') => `${within}req-${def}-${field}`
 
-/** What is asked of a requirement: a field that follows from a Yes, only where that is the answer. */
+/** What is asked of a requirement, as things stand. */
 export const fieldsAsked = (def: RequirementDef, state: RequirementState): RequirementField[] =>
-  def.fields.filter((f) => !('after' in f) || !f.after || state.values[f.after] === 'yes')
+  def.fields.filter((f) => f.asked?.(state.values) ?? true)
+
+/** How long there is for requirements to be complied with: every one of them by the end of a community order (s.209(1)),
+ * or during the supervision period of a suspended sentence order (s.286(2)). Unpaid work is not held to it: the order
+ * goes on until it is done (ss.220(1)(b) and 288(5)). */
+export interface Span {
+  kind: 'community' | 'suspended'
+  /** Null until it is set. */
+  months: number | null
+  /** The day the order is made. */
+  today: Date
+}
+
+/** The most a figure can be within the order. */
+export function mostOf(field: RequirementField & { kind: 'number' }, { kind, months, today }: Span): number {
+  const days = months === null ? Infinity : daysBetween(today, lastDay(today, months))
+  const fits =
+    field.unit === 'months'
+      ? (months ?? (kind === 'community' ? CO_MAX_MONTHS : SSO_PERIOD_MONTHS.max))
+      : field.unit === 'weeks'
+        ? Math.floor(days / 7)
+        : field.unit === 'days'
+          ? days
+          : Infinity
+  return Math.max(field.min, Math.min(field.max, fits))
+}
+
+/** Whether there is only one figure it can be, as the months of any requirement of a one-month order, and none that does
+ * not fit has been set. It is then not asked for. */
+export const onlyOne = (field: RequirementField, values: RequirementValues, span: Span): boolean =>
+  field.kind === 'number' && mostOf(field, span) === field.min && Number(values[field.key] ?? field.min) === field.min
+
+/** The requirements with each figure that is not asked for put in. */
+export const filled = (requirements: Requirements, span: Span): Requirements =>
+  Object.fromEntries(
+    Object.entries(requirements).map(([id, state]) => {
+      const fields = REQUIREMENTS.find((def) => def.id === id)?.fields ?? []
+      const only = fields.flatMap((f) => (f.kind === 'number' && onlyOne(f, state.values, span) ? [[f.key, f.min]] : []))
+      return [id, { ...state, values: { ...state.values, ...Object.fromEntries(only) } }]
+    }),
+  )
+
+/** The first and last days a date can be within it, the last being left out until there is one. */
+export function daysOf(
+  field: RequirementField & { kind: 'date' },
+  values: RequirementValues,
+  { months, today }: Span,
+): { from: string; to?: string } {
+  const ends = [field.to?.(values, today) ?? null, months === null ? null : lastDay(today, months)].flatMap((d) =>
+    d ? [isoOf(d)] : [],
+  )
+  return { from: isoOf(field.from?.(today) ?? today), to: ends.sort()[0] }
+}
+
+/** Whether what is set for a figure or a date, if anything is, comes within the order. */
+export function fits(field: RequirementField, values: RequirementValues, span: Span): boolean {
+  const v = values[field.key]
+  if (v === undefined || v === '') return true
+  if (field.kind === 'number') return Number(v) <= mostOf(field, span)
+  const last = field.kind === 'date' ? daysOf(field, values, span).to : undefined
+  return last === undefined || String(v) <= last
+}
 
 /** There are requirements, and none of them is for the purpose of punishment. */
 export const withoutPunishment = (requirements: Requirements): boolean => {
@@ -301,6 +447,8 @@ export const requirementDetails = (def: RequirementDef, state: RequirementState)
     .map((f) => {
       const v = state.values[f.key]
       if (Array.isArray(v)) return hoursInWords(v)
+      if (f.kind === 'date') return typeof v === 'string' && v ? `${f.lead} ${dateInWords(v)}` : ''
+      if (f.kind === 'tick') return v === 'yes' ? f.said : ''
       if (f.kind === 'number' && v !== undefined) return counted(v, f.unit, f.one)
       // A yes or no is said by what follows from it.
       if (f.kind === 'choice') return f.options === YES_NO ? '' : (f.options.find((o) => o.value === v)?.label.toLowerCase() ?? '')
@@ -311,11 +459,17 @@ export const requirementDetails = (def: RequirementDef, state: RequirementState)
 
 /** What each requirement still needs setting, as an instruction: a figure or a
  * detail the order cannot be made without. */
-export function requirementGaps(requirements: Requirements): OrderGap[] {
-  return imposed(requirements).flatMap(({ def, state }) =>
+export function requirementGaps(
+  requirements: Requirements,
+  span: Span,
+  made = imposed(requirements),
+  within = '',
+): OrderGap[] {
+  return made.flatMap(({ def, state }) =>
     fieldsAsked(def, state).flatMap((f) => {
       const v = state.values[f.key]
-      const at = requirementTarget(def.id, f.key)
+      const at = requirementTarget(def.id, f.key, within)
+      if (f.kind === 'tick') return []
       if (f.kind === 'hours') {
         const gaps = hoursGaps(Array.isArray(v) ? v : undefined, at)
         if (gaps.length > 0) {
@@ -324,6 +478,17 @@ export function requirementGaps(requirements: Requirements): OrderGap[] {
       } else if (v === undefined || v === '') {
         return [{ at, todo: `${def.name} requirement — answer “${f.label}”` }]
       }
+      if (!fits(f, state.values, span))
+        return [
+          {
+            at,
+            // A day within the requirement's own period is only to be picked again.
+            todo:
+              f.kind === 'date' && f.to
+                ? `${def.name} requirement — answer “${f.label}”`
+                : `${def.name} requirement — shorten it to fit within the ${span.kind === 'community' ? 'community order' : 'supervision period'}.`,
+          },
+        ]
       return def.id === 'curfew' && Array.isArray(v) && !withinCurfewLimits(v)
         ? [{ at, todo: `${def.name} requirement — bring the hours within the limits: ${def.limit}.` }]
         : []
@@ -356,4 +521,27 @@ export const CURFEW_BY_LEVEL: Record<CoLevel, { hours: number; weeks: [number, n
 export function counted(value: string | number | undefined, unit: string, one: string): string {
   if (value === undefined || value === '') return `............ ${unit}`
   return `${value} ${Number(value) === 1 ? one : unit}`
+}
+
+/** A case saved when a period or a date was typed in words, "6 months" or "17 June 2027": what it says is kept where it
+ * can only be read one way, and is asked for again where it cannot. */
+export function readPeriods(requirements: Requirements): void {
+  for (const { values } of Object.values(requirements)) {
+    if (!values) continue
+    if (typeof values.period === 'string') {
+      const said = /^\s*(\d{1,2})\s*(month|year)s?\s*\.?\s*$/i.exec(values.period)
+      if (said) values.months = Number(said[1]) * (/year/i.test(said[2]) ? 12 : 1)
+      // A review was then always ordered.
+      if (values.review) values.reviewed = 'yes'
+      delete values.period
+    }
+    for (const key of ['until', 'review']) {
+      const typed = values[key]
+      if (typeof typed !== 'string' || typed === '' || /^\d{4}-\d{2}-\d{2}$/.test(typed)) continue
+      const said = /^\s*(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,})\s+(\d{4})\s*\.?\s*$/i.exec(typed)
+      const date = said ? new Date(`${said[1]} ${said[2]} ${said[3]} 12:00`) : null
+      if (date && !Number.isNaN(date.getTime()) && date.getDate() === Number(said![1])) values[key] = isoOf(date)
+      else delete values[key]
+    }
+  }
 }

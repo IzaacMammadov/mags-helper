@@ -63,6 +63,7 @@ function Detail({
               <Upcoming
                 className="mh-input mh-input--compact mh-when__input"
                 type="date"
+                to={ask.last}
                 value={part('date')}
                 onChange={(next) => onDetail(`${ask.key}.date`, next)}
               />
@@ -104,16 +105,18 @@ function Detail({
                 onChange={(next) => onDetail(`${ask.key}.date`, next)}
               />
             </label>
-            <label className="mh-when__part">
-              <span className="mh-cond__fieldlabel">Time</span>
-              <Upcoming
-                className="mh-input mh-input--compact mh-when__input"
-                type="time"
-                on={part('date')}
-                value={part('time')}
-                onChange={(next) => onDetail(`${ask.key}.time`, next)}
-              />
-            </label>
+            {part('date') && (
+              <label className="mh-when__part">
+                <span className="mh-cond__fieldlabel">Time</span>
+                <Upcoming
+                  className="mh-input mh-input--compact mh-when__input"
+                  type="time"
+                  on={part('date')}
+                  value={part('time')}
+                  onChange={(next) => onDetail(`${ask.key}.time`, next)}
+                />
+              </label>
+            )}
             <label className="mh-when__part mh-when__part--wide">
               <span className="mh-cond__fieldlabel">Place</span>
               <Typed

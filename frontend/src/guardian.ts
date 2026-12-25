@@ -1,6 +1,8 @@
-import { ELSEWHERE, type Pick } from './healthBody'
+import { AUTHORITY_AREAS, AUTHORITY_OF, boroughOf } from './areas'
+import { ELSEWHERE } from './healthBody'
 import { OUTSIDE } from './postcode'
-import { AUTHORITY_AREAS, AUTHORITY_OF } from './socialServicesAreas'
+
+export { AUTHORITY_PICKS } from './areas'
 
 /** Where the Defendant lives, for finding the local social services authority a request
  * under section 39A of the Mental Health Act 1983 goes to. As with the health body, the
@@ -15,10 +17,20 @@ export interface GuardianFrom {
   chosen?: string | null
 }
 
-export const AUTHORITY_PICKS: Pick[] = AUTHORITY_AREAS.map((name) => ({
-  value: name,
-  label: name.replace(/^the /, ''),
-}))
+/** The authority as it is named in a sentence. */
+export const authorityFor = (area: string): string =>
+  boroughOf(area) ? `the ${boroughOf(area)}` : `the local social services authority for ${area}`
+
+/** The authority picked as guardian. A case saved while it was typed can hold anything, and is asked again. */
+export const guardianPicked = (area: string | null | undefined): string | null =>
+  area && AUTHORITY_AREAS.includes(area) ? area : null
+
+/** The guardian as named in the order, or nothing where that is still to be said. */
+export const guardianNamed = (kind: 'authority' | 'person' | null | undefined, name: string | null | undefined): string => {
+  if (kind !== 'authority') return (name ?? '').trim()
+  const area = guardianPicked(name)
+  return area ? authorityFor(area) : ''
+}
 
 /** What is still to be asked, or the area of the authority once it is settled. */
 export function guardianAuthority(from: GuardianFrom | null | undefined): {

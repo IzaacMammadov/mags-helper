@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 import type { Missing } from '../missing'
 
 /** Hands a list of what is still missing to the margin, under the name of the box
@@ -121,6 +122,22 @@ function controlOf(el: HTMLElement): HTMLElement | null {
     if (found) return found
   }
   return within(el.closest('label, .mh-cond__field, .mh-ask')) ?? null
+}
+
+/** Takes the bench to where an answer is given, opening what it is folded away in, and puts them
+ * in the box or on the button. Says whether it is on the page. */
+export function goTo(item: Missing): boolean {
+  const holder = document.getElementById(item.target)
+  if (!holder) return false
+  flushSync(() => {
+    for (const shut of holder.querySelectorAll<HTMLElement>('.mh-ga__toggle[aria-expanded=false]'))
+      if (shut.querySelector('.mh-ga__todo')) shut.click()
+  })
+  const place = placeOf(item)
+  if (!place) return false
+  place.scrollIntoView({ block: 'start', behavior: 'instant' })
+  controlOf(place)?.focus({ preventScroll: true })
+  return true
 }
 
 /** Where on the page the asterisk for a place is level with: the middle of a box, or the

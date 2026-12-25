@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react'
 import BailIcon, { type BailIconName } from './BailIcon'
 import { Ask, Cited, NONE, SELECT_ALL } from './BailQuestions'
 import HoursField from './HoursField'
+import { Adds } from './Icons'
 import PartFields from './PartFields'
 import Prospect, { type AtStake } from './Prospect'
 import StationField from './StationField'
@@ -9,7 +10,9 @@ import TickList from './TickList'
 import Listed from './Listed'
 import Typed from './Typed'
 import { LAW } from '../bailLaw'
+import { appointmentParts } from '../bailParts'
 import {
+  apart,
   askedPurposes,
   conditionOf,
   entriesOf,
@@ -18,8 +21,7 @@ import {
   immediateCustody,
   NO_CONDITIONS,
   NO_EXCEPTION,
-  NONE_NECESSARY,
-  nothingToMonitor,
+  noneNecessary,
   MEANS,
   listedOf,
   monitorable,
@@ -266,7 +268,7 @@ function Several({
   const keep = (next: Entry[], gone?: number) =>
     onChange({ ...state, detail: '', purposes: [], people: undefined, entries: next }, gone)
   const change = (i: number, next: Partial<Entry>) =>
-    keep(entries.map((p, n) => (n === i ? { ...p, ...next } : p)))
+    keep(apart(entries.map((p, n) => (n === i ? { ...p, ...next } : p)), i))
   const add = () => {
     setAdded(entries.length)
     keep([...entries, { name: '', purposes: [] }])
@@ -287,7 +289,7 @@ function Several({
           {def.parts ? (
             <PartFields
               id={`bail-${def.id}-${i}`}
-              defs={def.parts}
+              defs={appointmentParts(entries.filter((_, n) => n !== i).map(entryParts), entryParts(entry))}
               value={entryParts(entry)}
               onChange={(parts) => change(i, { name: '', parts })}
             />
@@ -319,7 +321,7 @@ function Several({
           />
           {i === entries.length - 1 && (
             <button type="button" className="mh-clear mh-cond__more" onClick={add}>
-              {def.each!.add}
+              <Adds>{def.each!.add}</Adds>
             </button>
           )}
         </Panel>
@@ -447,7 +449,7 @@ export default function BailConditions({
     onChange({ ...conditions, monitoring: { ...monitoring, ...next } })
   const imposed = (key: string) => compulsory.some((line) => line.key === key)
   const toMonitor = monitorable(conditions, { drugs: imposed('drugs'), examination: imposed('examination') })
-  const unmonitored = nothingToMonitor(conditions, compulsory.length > 0)
+  const unmonitored = monitoring.on === true && toMonitor.length === 0
   const immediate = immediateCustody(monitoring, context)
   const { asked: steps, allowed, last, barred, under } = monitoringSteps(monitoring, context)
   /** Tiles to choose conditions from, and beneath them a panel for each one chosen. */
@@ -461,8 +463,7 @@ export default function BailConditions({
           icon: <BailIcon name={def.id as BailIconName} />,
         }))}
         add={{ label: '+ Add a different requirement', onAdd: addOther }}
-        // Not offered where the Act makes a condition compulsory.
-        none={compulsory.length > 0 ? undefined : { key: NONE, label: NONE_NECESSARY }}
+        none={{ key: NONE, label: noneNecessary(compulsory.length > 0) }}
         selected={
           conditions.none
             ? [NONE]
@@ -575,7 +576,7 @@ export default function BailConditions({
 
   return (
     <div className="mh-conds" id={CONDITIONS_TARGET}>
-      <p className="mh-label mh-conds__ask" id="bail-requirements-label">
+      <p className="mh-label" id="bail-requirements-label">
         Under <Cited cite={LAW.s3_6} />, what conditions are necessary to ensure against these
         risks:
       </p>

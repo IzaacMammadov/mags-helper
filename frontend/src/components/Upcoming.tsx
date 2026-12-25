@@ -11,10 +11,12 @@ function present(): { date: string; time: string } {
   }
 }
 
-/** Whether it has gone by. A time has only on today's date. */
-function passed(type: 'date' | 'time', value: string, on?: string): boolean {
+/** Whether it has gone by, or is outside the days it can be. A time has gone by only on today's date. */
+function passed(type: 'date' | 'time', value: string, on?: string, from?: string, to?: string): boolean {
   const now = present()
-  return value !== '' && (type === 'date' ? value < now.date : on === now.date && value < now.time)
+  if (value === '') return false
+  if (type === 'time') return on === now.date && value < now.time
+  return value < (from ?? now.date) || (to !== undefined && value > to)
 }
 
 /** A date or a time for something still to come, used wherever there is one: none that has
@@ -25,6 +27,9 @@ export default function Upcoming({
   value,
   onChange,
   on,
+  from,
+  to,
+  max,
   ...rest
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'onBlur' | 'min'> & {
   type: 'date' | 'time'
@@ -32,6 +37,10 @@ export default function Upcoming({
   onChange: (value: string) => void
   /** The date a time falls on: only today's can have passed. */
   on?: string
+  /** The first day a date can be, where that is not today, and the last where there is one. Given as `max` instead, the
+   * last is only where the calendar stops, and a later date typed in is kept, for the page to say what is wrong with it. */
+  from?: string
+  to?: string
 }) {
   const [text, setText] = useState(value)
   const handed = useRef(value)
@@ -66,16 +75,26 @@ export default function Upcoming({
     change.current('')
   }, [type, on])
 
+  // Nor one past the last there can be, which may have come nearer since it was given.
+  const late = type === 'date' && to !== undefined && value > to
+  useEffect(() => {
+    if (!late) return
+    handed.current = ''
+    setText('')
+    change.current('')
+  }, [late])
+
   return (
     <input
       {...rest}
       type={type}
-      min={type === 'date' ? present().date : undefined}
+      min={type === 'date' ? (from ?? present().date) : undefined}
+      max={to ?? max}
       value={text}
       onChange={(e) => {
         const next = e.target.value
         setText(next)
-        hand(passed(type, next, on) ? '' : next)
+        hand(passed(type, next, on, from, to) ? '' : next)
       }}
       onBlur={() => {
         // One saved before today came is left as it was given.

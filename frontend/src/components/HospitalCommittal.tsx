@@ -67,10 +67,13 @@ export function safetyActions(route: HospitalRoute): ResultAction[] {
 
 /** Shown under the Mental Health questions while the committal they lead to leaves it
  * open whether section 14 or section 43 is the power, which turns on this court's own
- * powers. Where every offence is summary nothing is left open, and this says nothing. */
+ * powers. Once that is known, or where every offence is summary, nothing is left open and this
+ * says nothing. */
 export default function HospitalCommittal({ route }: { route: HospitalRoute }) {
   const { up, eitherWay, along } = route
-  if (route.phase === 'adjourn' || route.phase === 'order' || eitherWay.length === 0) return null
+  // One only the Crown Court can imprison for is out of reach of section 43, so with nothing else to weigh the choice
+  // is not between the two.
+  if (route.phase !== 'decide' || eitherWay.length === 0) return null
 
   const summary = up.filter((c) => !eitherWay.includes(c))
 

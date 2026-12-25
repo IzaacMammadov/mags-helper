@@ -2,8 +2,9 @@ import { LAW, type Cite, type Ground, type OpenException } from './bailLaw'
 import { hoursGaps, hoursInWords, type Hours } from './hours'
 import {
   APPOINTMENT_PARTS,
-  appointment,
+  appointmentShort,
   appointmentStated,
+  oneOpen,
   partsMissing,
   SECURITY_PARTS,
   securityStated,
@@ -11,6 +12,7 @@ import {
   suretyStated,
   TRAVEL_PARTS,
   travelStated,
+  withSet,
   type PartDef,
   type Parts,
 } from './bailParts'
@@ -121,7 +123,7 @@ export const MEANS: { value: string; label: string; worded: string }[] = [
   { value: OTHER_MEANS, label: 'Other', worded: '' },
 ]
 
-/** "except only by text message or by email, only indirectly via Sarah Jones and only about
+/** "except by text message or by email, only indirectly via Sarah Jones and only about
  * child contact arrangements": as much of it as has been given. */
 function excepted(except: Exception): string {
   if (!except.on) return ''
@@ -141,18 +143,28 @@ function excepted(except: Exception): string {
     'or',
   )
   const [through, about] = [given('intermediaries'), given('topics')]
-  const parts = [how && `only ${how}`, through && `only indirectly via ${through}`, about && `only about ${about}`].filter(Boolean)
+  const parts = [how, through && `indirectly via ${through}`, about && `about ${about}`]
+    .filter(Boolean)
+    .map((limit, i) => (i > 0 ? `only ${limit}` : limit))
   return parts.length > 0 ? `except ${joined(parts, 'and')}` : ''
 }
 
 /** All of those under a condition, one of them at least though still to be filled in. A case
  * saved when they were typed together has them as the first. */
 export const entriesOf = (state: ConditionState): Entry[] =>
-  state.entries?.length
-    ? state.entries
-    : state.people?.length
-      ? state.people
-      : [{ name: state.detail, purposes: state.purposes }]
+  apart(
+    state.entries?.length
+      ? state.entries
+      : state.people?.length
+        ? state.people
+        : [{ name: state.detail, purposes: state.purposes }],
+  )
+
+/** The same with no appointment there twice over, the one just `changed` giving way to another. */
+export const apart = (entries: Entry[], changed?: number): Entry[] => {
+  const parts = oneOpen(entries.map(entryParts), changed)
+  return entries.map((entry, i) => (entry.parts && parts[i].set !== entry.parts.set ? { ...entry, parts: parts[i] } : entry))
+}
 
 /** One condition as the bench has set it. */
 export interface ConditionState {
@@ -231,7 +243,7 @@ export interface ConditionDef {
   /** The condition with its particulars worked in, as the result states it once
    * any of them have been given. */
   stated: (detail: string, hours: string, station: string, parts: Parts) => string
-  /** The condition in a few words, as what electronic monitoring monitors. */
+  /** The condition in a few words, as what electronic monitoring monitors. A surety and a security have none. */
   short?: (detail: string, parts: Parts) => string
   /** Asked before the particulars: which police station. */
   station?: { label: string; placeholder: string }
@@ -308,7 +320,7 @@ export const REQUIREMENTS: ConditionDef[] = [
     each: { label: 'Attend a specified appointment or interview', add: '+ Add another appointment or interview' },
     parts: APPOINTMENT_PARTS,
     stated: (_d, _h, _s, parts) => appointmentStated(parts),
-    short: (_d, parts) => appointment(parts).replace(/: (.*)$/, ' ($1)') || 'Attend a specified appointment or interview',
+    short: (_d, parts) => appointmentShort(parts),
   },
 ]
 
@@ -348,6 +360,8 @@ export interface MonitoringContext {
   indictable: boolean
   /** The risks found, which are all that need be asked about again. */
   risks: Purpose[]
+  /** What has been answered already, before monitoring came into it, which is not asked again. */
+  settled: Partial<Record<MonitoringStep, 'yes' | 'no'>>
   /** Where there is the general right to bail: the exceptions to it already made out, and
    * those to be asked about again supposing no electronic monitoring. Null where there is no
    * such right, and bail is in the court's discretion. */
@@ -421,6 +435,8 @@ export function monitoringSteps(
   const asked: MonitoringStep[] = []
   const answers = monitoring.answers ?? {}
   const ask = (step: Exclude<MonitoringStep, 'immediate' | 'suspended' | 'without'>) => {
+    const settled = context.settled[step]
+    if (settled) return settled
     asked.push(step)
     return answers[step] ?? null
   }
@@ -540,7 +556,7 @@ function worded(def: ConditionDef, state: ConditionState): string {
 /** The particulars of one of several, as given one by one. A case saved when they were typed
  * together has them as an appointment of another kind. */
 export const entryParts = (entry: Entry): Parts =>
-  entry.parts ?? (entry.name.trim() ? { kind: 'other', what: entry.name.trim() } : {})
+  entry.parts ? withSet(entry.parts) : (entry.name.trim() ? { kind: 'other', what: entry.name.trim() } : {})
 
 /** One of several under a condition as the result states it, or empty until it can be. */
 function entryWorded(def: ConditionDef, entry: Entry): string {
@@ -551,8 +567,7 @@ function entryWorded(def: ConditionDef, entry: Entry): string {
   return entry.name.trim() && def.stated(entry.name.trim(), '', '', {})
 }
 
-/** What may be electronically monitored: every requirement imposed, whether chosen or
- * compulsory. A surety or security is given before release, and is not one. */
+/** What may be electronically monitored: every requirement chosen, and what the Act makes compulsory. */
 export function monitorable(conditions: Conditions, compulsory: Compulsory): { key: string; label: string; named: string }[] {
   const out: { key: string; label: string; named: string }[] = []
   const add = (key: string, label: string) =>
@@ -573,11 +588,19 @@ export function monitorable(conditions: Conditions, compulsory: Compulsory): { k
     if (!def) {
       const words = state.detail.trim() || 'Different requirement'
       out.push({ key: id, label: words, named: `the requirement “${words}”` })
+    } else if (!def.short) {
+      continue
     } else if (def.each) {
-      entriesOf(state).forEach((entry, i) => add(`${id}-${i}`, def.short!(entry.name.trim(), entryParts(entry))))
-    } else add(id, def.short!(state.detail.trim(), state.parts ?? {}))
+      for (const [i, entry] of entriesOf(state).entries()) add(`${id}-${i}`, def.short(entry.name.trim(), entryParts(entry)))
+    } else add(id, def.short(state.detail.trim(), state.parts ?? {}))
   }
   return out
+}
+
+/** Whether an appointment with the Probation Service is a condition, as it directs or at a specified time. */
+export const meetsProbation = (conditions: Conditions): boolean => {
+  const state = conditionOf(conditions, 'interview')
+  return state.on && entriesOf(state).map(entryParts).some((p) => p.kind === 'probation')
 }
 
 /** What electronic monitoring is to monitor: those chosen, or the only one there is, which
@@ -680,13 +703,12 @@ export function conditionLines(
     }
   }
 
-  // With nothing to monitor, or no ground for it, it is not imposed, and the page says why.
+  // With nothing to monitor, or no ground for it, it is not imposed, and the page says so where it is chosen.
   const steps = context && monitoringSteps(conditions.monitoring, context)
   const allowed = steps?.allowed !== false
-  if (allowed && conditions.monitoring.on && !nothingToMonitor(conditions, drugCondition || examination !== null)) {
-    const monitored = monitoredOf(conditions, { drugs: drugCondition, examination: examination !== null }).map(
-      (m) => m.named,
-    )
+  const compulsory = { drugs: drugCondition, examination: examination !== null }
+  if (allowed && conditions.monitoring.on && canMonitor(conditions, compulsory)) {
+    const monitored = monitoredOf(conditions, compulsory).map((m) => m.named)
     lines.push({
       key: 'monitoring',
       text: `Electronic monitoring of compliance with ${
@@ -738,14 +760,14 @@ export interface Monitored {
 
 export function monitoredBy(conditions: Conditions, compulsory: Compulsory, context: MonitoringContext): Monitored | null {
   const { monitoring } = conditions
-  if (!monitoring.on || nothingToMonitor(conditions, compulsory.drugs || compulsory.examination)) return null
+  if (!monitoring.on || !canMonitor(conditions, compulsory)) return null
   const steps = monitoringSteps(monitoring, context)
   if (!steps.allowed || !steps.because || !steps.under) return null
   const chosen = monitoredOf(conditions, compulsory)
   const at = (id: string) => (conditionOf(conditions, id).on ? conditionOf(conditions, id).detail.trim() : '')
   return {
     conditions: chosen.map((m) => m.label),
-    gps: chosen.some((m) => /^(exclusion|interview)-/.test(m.key)),
+    gps: chosen.some((m) => /^(exclusion-|interview-|reporting$)/.test(m.key)),
     curfew: chosen.some((m) => m.key === 'curfew'),
     address: at('residence') || at('curfew'),
     suspended: immediateCustody(monitoring, context) === 'no' && monitoring.suspended === 'yes',
@@ -756,6 +778,9 @@ export function monitoredBy(conditions: Conditions, compulsory: Compulsory, cont
 
 /** What the box that rules out every condition says. */
 export const NONE_NECESSARY = 'No conditions are necessary'
+/** The same where the Act has already made one a condition. */
+export const NO_OTHERS_NECESSARY = 'No other conditions are necessary'
+export const noneNecessary = (required: boolean): string => (required ? NO_OTHERS_NECESSARY : NONE_NECESSARY)
 
 /** The conditions once the court has said that none is necessary, or taken that back. What
  * was typed for each is kept, should it be chosen again. */
@@ -781,10 +806,8 @@ export interface ConditionGap {
   field?: string
 }
 
-/** Electronic monitoring is wanted with no requirement for it to monitor. One the Act makes
- * compulsory is a requirement like any other. */
-export const nothingToMonitor = (conditions: Conditions, required: boolean): boolean =>
-  conditions.monitoring.on === true && !required && requirementsOn(conditions).length === 0
+/** Whether there is anything for electronic monitoring to monitor. It is asked about all the same. */
+export const canMonitor = (conditions: Conditions, compulsory: Compulsory): boolean => monitorable(conditions, compulsory).length > 0
 
 /** What the conditions still need before they can be stated. Empty when they are
  * complete — including where the bench has chosen none and is told so. */
@@ -858,9 +881,8 @@ export function conditionGaps(
   }
 
   const { monitoring } = conditions
-  // With nothing to monitor, or no ground for it, it is not imposed, so nothing about it is
-  // waited on.
-  if (monitoring.on && !nothingToMonitor(conditions, required) && monitoringSteps(monitoring, context).allowed !== false) {
+  // With nothing to monitor, or no ground for it, it is not imposed, so nothing about it is waited on.
+  if (monitoring.on && canMonitor(conditions, compulsory) && monitoringSteps(monitoring, context).allowed !== false) {
     if (monitoredOf(conditions, compulsory).length === 0) {
       need(fieldId('monitoring', 'monitors'), 'say what conditions the electronic monitoring should track.')
     }
@@ -875,8 +897,8 @@ export function conditionGaps(
     need(MONITORING_FIELD, 'say whether Electronic Monitoring of Bail Conditions is to be ordered.')
   }
 
-  if (!required && !conditions.none && conditionLines(conditions, risks, false, null, context).length === 0) {
-    gaps.unshift({ todo: `choose the conditions to impose, or answer “${NONE_NECESSARY}”.` })
+  if (!conditions.none && conditionLines(conditions, risks, false, null, context).length === 0) {
+    gaps.unshift({ todo: `choose the conditions to impose, or answer “${noneNecessary(required)}”.` })
   }
   return gaps
 }

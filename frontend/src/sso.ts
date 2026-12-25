@@ -1,4 +1,4 @@
-import { ORDER_COURTS, type OrderCourt } from './orders'
+import { madeByCrown, ORDER_COURTS, type OrderCourt } from './orders'
 import type { Offence } from './types'
 
 /** Which court imposed the suspended sentence order — it decides whether this
@@ -29,27 +29,18 @@ export interface SsoTerm {
   unit: TermUnit
 }
 
-/** The statutory range a suspended custodial term can fall in.
+/** The range the suspended term for one offence can fall in.
  *
- * A suspended sentence order is only available where the term is at least 14 days
- * — 2 weeks — and not more than the maximum term: 2 years where the offender was
- * convicted before 22 March 2026, and 3 years where convicted on or after it,
- * when s.2 of the Sentencing Act 2026 raised the ceiling. See s.277 of the
- * Sentencing Act 2020 (imprisonment, 21 and over) and s.264 (detention in a young
- * offender institution).
+ * A suspended sentence order is only available where the term is at least 14 days — 2 weeks:
+ * s.277 of the Sentencing Act 2020 (imprisonment, 21 and over) and s.264 (detention in a young
+ * offender institution). The term is asked only of an order a Magistrates' Court made, which can
+ * impose no more than 12 months for an offence (s.224(1A)).
  *
- * Both ceilings are still live — an order made before that date is capped at 2
- * years, one made on or after it at 3 — and the order being transcribed here was
- * made at some past date, so the scale spans the wider of the two rather than
- * ruling out a term the bench may be reading off the order in front of them.
- *
- * Each unit carries that same range expressed in its own whole units: 14 days is
- * the floor exactly, and 3 years is 1095 days, 156 weeks or 36 months as a court
- * would say it. */
+ * Each unit carries that same range expressed in its own whole units, as a court would say it. */
 export const TERM_BOUNDS: Record<TermUnit, { min: number; max: number }> = {
-  days: { min: 14, max: 1095 },
-  weeks: { min: 2, max: 156 },
-  months: { min: 1, max: 36 },
+  days: { min: 14, max: 365 },
+  weeks: { min: 2, max: 52 },
+  months: { min: 1, max: 12 },
 }
 
 /** Days in one of each unit — the month being the mean calendar month, so a term
@@ -84,11 +75,22 @@ export function asLongAs(term: SsoTerm, whole: Length): boolean {
   return termDays(term) >= whole.days - (alike ? 0 : 2)
 }
 
-/** The same length read in another unit, so switching unit keeps the term the
- * bench has already dialled in instead of reinterpreting the bare number. */
-export function convertTerm(term: SsoTerm, unit: TermUnit): SsoTerm {
-  if (term.unit === unit) return term
-  return { value: clampTerm(termDays(term) / DAYS_PER_UNIT[unit], unit), unit }
+/** A term once another unit is pressed. A figure which was typed is kept, since the number comes before the
+ * unit when a term is read off an order: 6, then Months, is 6 months. One found on the slider, or which the
+ * new unit has no room for, is a length, and is said in the new unit instead. `kept` is the figure while it is
+ * still the one typed. */
+export function inUnit(
+  term: SsoTerm,
+  unit: TermUnit,
+  typed: number | null,
+  range: (unit: TermUnit) => { min: number; max: number },
+): { term: SsoTerm; kept: number | null } {
+  if (term.unit === unit) return { term, kept: typed }
+  const held = (n: number, u: TermUnit) => Math.min(range(u).max, Math.max(range(u).min, Math.round(n)))
+  // It is still the figure typed only if nothing has moved the term since.
+  if (typed !== null && held(typed, term.unit) === term.value && held(typed, unit) === Math.round(typed))
+    return { term: { value: Math.round(typed), unit }, kept: typed }
+  return { term: { value: held(termDays(term) / DAYS_PER_UNIT[unit], unit), unit }, kept: null }
 }
 
 /** The term as it would be said in court. */
@@ -120,24 +122,28 @@ export interface SsoEntry {
   custodialTerm: SsoTerm | null
   /** Which run of the order this sentence is served in. Sentences in the same run
    * are concurrent — served at the same time — and the runs follow one another, so
-   * sentences in different runs are consecutive. Left out, it is the first run: an
-   * offence joins the order concurrent with the rest until the bench says otherwise. */
+   * sentences in different runs are consecutive. Left out until the bench says how they run. */
   run?: number
 }
 
-/** No suspended sentence order can have been made for this offence, which is known not
- * to be punishable with imprisonment. One whose classification is not known is left
- * alone, as nothing says the order was impossible. */
-export const ssoImpossible = (entry: SsoEntry): boolean =>
-  entry.offence.classification?.kind === 'summary_non_imprisonable'
+/** The DOM id of the question how they run. */
+export const SSO_SERVED = 'sso-served'
 
-/** The DOM id of the box that says so, so the list of what is still missing can point
- * at it. */
-export const ssoImpossibleTarget = (id: number): string => `sso-impossible-${id}`
+/** The order's entries with what its offences settle of it: made by the Crown Court where any of them is
+ * triable only on indictment, and then with no term, which is not asked. */
+export const ssoAsMade = (entries: SsoEntry[]): SsoEntry[] =>
+  madeByCrown(entries.map((e) => e.offence))
+    ? entries.map((e) => ({ ...e, court: 'crown', custodialTerm: null }))
+    : entries
+
+/** Whether it has been said how the order's sentences run against one another, where there are several. */
+export const ssoArranged = (entries: SsoEntry[]): boolean =>
+  entries.length < 2 || entries.every((e) => e.run !== undefined)
 
 /** The order's sentences as they are served: each inner list a run of concurrent
- * sentences, and the runs in the order they follow one another. */
+ * sentences, and the runs in the order they follow one another. All in the one until it is said. */
 export function ssoRuns(entries: SsoEntry[]): SsoEntry[][] {
+  if (!ssoArranged(entries)) return [entries]
   const runs = [...new Set(entries.map((e) => e.run ?? 0))].sort((a, b) => a - b)
   return runs.map((run) => entries.filter((e) => (e.run ?? 0) === run))
 }
@@ -154,8 +160,28 @@ export function moveSso(entries: SsoEntry[], id: number, to: number | 'own'): Ss
   runs[from] = runs[from].filter((other) => other !== id)
   if (to === 'own') runs.push([id])
   else runs[to]?.push(id)
+  return numbered(entries, runs)
+}
+
+/** The entries each with the run it is in, numbered from nought. */
+function numbered(entries: SsoEntry[], runs: number[][]): SsoEntry[] {
   const kept = runs.filter((run) => run.length > 0)
   return entries.map((e) => ({ ...e, run: kept.findIndex((run) => run.includes(e.id)) }))
+}
+
+/** All of the order's sentences served at once, or each after the last. */
+export const placeSso = (entries: SsoEntry[], served: 'concurrent' | 'consecutive'): SsoEntry[] =>
+  entries.map((e, i) => ({ ...e, run: served === 'consecutive' ? i : 0 }))
+
+/** An offence more: how they all run is then to be said again. */
+export const addSsoEntry = (entries: SsoEntry[], entry: SsoEntry): SsoEntry[] =>
+  [...entries, entry].map((e) => ({ ...e, run: undefined }))
+
+/** An offence taken out, the rest running against one another as they did. */
+export function removeSsoEntry(entries: SsoEntry[], id: number): SsoEntry[] {
+  const left = entries.filter((e) => e.id !== id)
+  if (left.length < 2 || !ssoArranged(entries)) return left.map((e) => ({ ...e, run: undefined }))
+  return numbered(left, ssoRuns(left).map((run) => run.map((e) => e.id)))
 }
 
 /** What the order's sentences come to in all.
@@ -164,10 +190,11 @@ export function moveSso(entries: SsoEntry[], id: number, to: number | 'own'): Ss
  * consecutive runs follow one another, so they add up. `parts` is what each run
  * counts for. `sum` is their total where it can be stated exactly — which is where
  * they are all in the same unit, since weeks and months do not add to a whole
- * number of either. Null until every term has been given. */
+ * number of either. Null until every term has been given, and how they run. */
 export function ssoTotal(
   entries: SsoEntry[],
 ): { parts: SsoTerm[]; sum: SsoTerm | null } | null {
+  if (!ssoArranged(entries)) return null
   const parts: SsoTerm[] = []
   for (const run of ssoRuns(entries)) {
     const terms = run.map((e) => e.custodialTerm)

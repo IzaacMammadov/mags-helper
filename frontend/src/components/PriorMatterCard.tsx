@@ -1,9 +1,7 @@
 import type { Category } from '../category'
 import OffenceHead from './OffenceHead'
 import OffenceInformation from './OffenceInformation'
-import GuidelineAssessment from './GuidelineAssessment'
-import { useGuideline } from '../useGuideline'
-import { assessmentTarget } from '../missing'
+import Categorisation from './Categorisation'
 import type { OutcomeFields } from '../seriousness'
 import type { Offence } from '../types'
 
@@ -19,6 +17,7 @@ export default function PriorMatterCard({
   badge,
   removeLabel,
   onRemove,
+  onOffence,
   breachGuideline,
   notices,
   assess,
@@ -32,6 +31,8 @@ export default function PriorMatterCard({
   badge: string
   removeLabel: string
   onRemove: () => void
+  /** Given the offence again where which guideline applies to it is said, or has changed. */
+  onOffence?: (offence: Offence) => void
   /** The guideline for breaching this kind of order, where there is one — shown
    * beside the original offence's own guideline. */
   breachGuideline?: { label: string; href: string }
@@ -42,7 +43,6 @@ export default function PriorMatterCard({
   onOutcome?: (fields: OutcomeFields | null, pending: boolean, categories: Category[]) => void
   collapseSignal?: number
 }) {
-  const guideline = useGuideline(offence)
   return (
     <li className="mh-card mh-cd__entry" id={id}>
       <OffenceHead
@@ -62,20 +62,16 @@ export default function PriorMatterCard({
 
       <OffenceInformation
         offence={offence}
-        guideline={guideline.data}
         collapseSignal={collapseSignal}
       />
 
       {notices}
 
-      {assess && offence.guidelineUrl && (
-        <GuidelineAssessment
-          id={id && assessmentTarget(id)}
-          data={guideline.data}
-          loading={guideline.loading}
-          error={guideline.error}
-          guidelineUrl={offence.guidelineUrl}
-          offenceTitle={offence.title}
+      {assess && id && (
+        <Categorisation
+          card={id}
+          offence={offence}
+          onOffence={onOffence}
           onOutcome={onOutcome}
           collapseSignal={collapseSignal}
         />

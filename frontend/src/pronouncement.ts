@@ -1,40 +1,91 @@
+import { borrowed, goesByGeneral } from './analogous'
 import { sumOf } from './means'
 import { categoryWords } from './category'
 import { CROWN_COURTS } from './crownCourts'
 import { inSentence, type Pick } from './healthBody'
+import { isDomestic } from './domestic'
+import { isExcisePenalty } from './excise'
 import { examinationCondition, type Monitored, type Purpose } from './bailConditions'
+import type { Belief, GroundFound, Part as BailSchedulePart } from './bailLaw'
+import { believedOf, exceptionsSaid, reasonsFor, reasonsForNoRisk, whyBelieved, type ReasonsContext } from './bailReasons'
 import type { Admission, Awaiting } from './hospitalRoute'
-import type { AncillaryAnswers } from './ancillary'
+import {
+  ANIMAL_REASONS,
+  animalOrder,
+  animals,
+  because,
+  CBO_REASONS,
+  dogBanned,
+  dogConditions,
+  dogCosts,
+  dogOrder,
+  drivingExtension,
+  drivingTerm,
+  FIVE_YEARS,
+  FOOTBALL_REASONS,
+  footballLimits,
+  footballSpared,
+  forfeited,
+  FURTHER,
+  hygieneBans,
+  lasts,
+  LIFE,
+  must,
+  mustNot,
+  periodOf,
+  property,
+  PUB,
+  sexualOffences,
+  standing,
+  TWO_YEARS,
+  vehicleOf,
+  YEAR,
+  type AncillaryAnswers,
+  type AncillaryContext,
+  type AncillaryId,
+  type Values,
+} from './ancillary'
+import { aside } from './ownWords'
+import { notification, type Convicted, type Fact, type Notification, type NotificationInput } from './notification'
 import {
   activates,
   type CaseAssessment,
   type CustodyAnswers,
   type DefendantAnswers,
-  type Exemption,
+  finesPayable,
   longestOf,
   type MatterResult,
   type MoneyAnswers,
   type OrderAnswers,
   type PriorAnswers,
   ssoAction,
+  ssoImposed,
   type TermItem,
   type Today,
   totalOf,
 } from './caseSentence'
 import {
-  courseReduction,
-  pointsToday,
-  termMonths,
+  courseBy,
+  daysSaid,
+  GROUNDS,
+  highRisk,
+  reasonsSaid,
+  testName,
+  type Because,
   type DrivingAnswers,
+  type Licence,
+  type Reason,
 } from './driving'
 import { type CommittalName, type CrownOrderUp, orderKept } from './committal'
-import { dayInWords, lastCourtDay, ukToday } from './courtDays'
+import { dayAfter, dayInWords, lastCourtDay, ukToday } from './courtDays'
 import { pounds } from './fines'
 import { PRONOUNCEMENT_BUILDER } from './guidance'
 import { dateInWords, hoursInWords, hoursPronounced } from './hours'
-import { imposed, type RequirementDef, type RequirementState } from './requirements'
+import { lastDay, lastOfDays } from './periods'
+import { fieldsAsked, imposed, type RequirementDef, type RequirementId, type RequirementState } from './requirements'
 import { ownFactors, formatMonths, reductionOf, reductionWords, sayPick } from './sentence'
-import { formatTerm, type Length, termDays } from './sso'
+import { formatTerm, type Length } from './sso'
+import { UNJUST } from './ssoBreach'
 
 // The words said in court, put together from the Judicial College's pronouncements
 // as the Sentencing Council's pronouncement builder publishes them
@@ -70,10 +121,11 @@ export type Ask =
   | { key: string; kind: 'date'; label: string }
   | { key: string; kind: 'time'; label: string }
   /** A hearing: its date and time, and optionally the courtroom. Answered under
-   * `key.date`, `key.time` and `key.court`. */
-  | { key: string; kind: 'when'; label: string }
+   * `key.date`, `key.time` and `key.court`. `last` is the last date there can be, where
+   * the law sets one. */
+  | { key: string; kind: 'when'; label: string; last?: string }
   /** An appointment: its date, its time and its place, any of which may be left
-   * out. Answered under `key.date`, `key.time` and `key.place`. */
+   * out, and the time not asked without the date. Answered under `key.date`, `key.time` and `key.place`. */
   | { key: string; kind: 'meeting'; label: string }
   | { key: string; kind: 'ticks'; label: string; options: { value: string; label: string }[]; optional?: boolean; basis?: Basis }
 
@@ -134,19 +186,24 @@ class Script {
     return value
   }
   /** A hearing, as it follows "on" or "until": "23 September 2027 at 9am in Court 3". */
-  when(key: string, label: string): string {
-    const date = dateInWords(this.details[`${key}.date`] ?? '')
+  when(key: string, label: string, last?: string): string {
+    const given = this.details[`${key}.date`] ?? ''
+    const date = last && given > last ? '' : dateInWords(given)
     const time = sayClock(this.details[`${key}.time`] ?? '')
     const court = (this.details[`${key}.court`] ?? '').trim()
-    this.add({ key, kind: 'when', label }, date !== '' && time !== '', false)
+    this.add({ key, kind: 'when', label, last }, date !== '' && time !== '', false)
     return `${date} at ${time}${court ? ` in Court ${court}` : ''}`
+  }
+  /** The date alone of a hearing already asked about. */
+  dayOf(key: string): string {
+    return dateInWords(this.details[`${key}.date`] ?? '')
   }
   /** An appointment, as it follows the word: " on 5 January 2027 at 2pm at Wood
    * Green". Every part of it is optional, so it is whatever of the
    * three has been given — and nothing at all where none has. */
   meeting(key: string, label: string): string {
     const date = dateInWords(this.details[`${key}.date`] ?? '')
-    const time = sayClock(this.details[`${key}.time`] ?? '')
+    const time = date && sayClock(this.details[`${key}.time`] ?? '')
     const place = (this.details[`${key}.place`] ?? '').trim()
     this.add({ key, kind: 'meeting', label }, true, true)
     return `${date ? ` on ${date}` : ''}${time ? ` at ${time}` : ''}${place ? ` at ${place}` : ''}`
@@ -216,6 +273,7 @@ const CARDS = {
   psr: card('Adjournment for pre-sentence reports', 'adjournment-for-pre-sentence-reports'),
   medical: card('Adjournment for medical reports', 'adjournment-for-medical-reports'),
   committal: card('Committal for sentence', 'committal-for-sentence'),
+  dangerous: card('Dangerous offenders – committal for sentence', 'dangerous-offenders-committal-for-sentence'),
   hospital: card('Hospital order', 'hospital-order'),
   interimHospital: card('Interim hospital order', 'interim-hospital-order'),
   ssoActivate: card(
@@ -233,6 +291,21 @@ const CARDS = {
   premises: card('Exclusion order – licensed premises', 'exclusion-order-licensed-premises'),
   shpo: card('Sexual harm prevention order', 'sexual-harm-prevention-order'),
   notification: card('Sexual offences notification requirements (on sentence)', 'sexual-offences-notification-requirements-on-sentence'),
+  notificationMeanwhile: card('Sexual offences notification requirements (adjournment)', 'sexual-offences-notification-requirements-adjournment'),
+  binding: card('Bind over', 'bind-over'),
+  parenting: card('Parenting order (failing to send child to school)', 'parenting-order-failing-to-send-child-to-school'),
+  dogBannedType: card(
+    'Contingent destruction order (Prohibited dogs – Dangerous Dogs Act 1991)',
+    'contingent-destruction-order-prohibited-dogs-dangerous-dogs-act-1991',
+  ),
+  dogControl: card(
+    'Contingent destruction order (Non-prohibited dogs – Dangerous Dogs Act 1991)',
+    'contingent-destruction-order-non-prohibited-dogs-dangerous-dogs-act-1991',
+  ),
+  dogCustody: card(
+    'Disqualification from having custody of a dog (Dangerous Dogs Act 1991)',
+    'disqualification-from-having-custody-of-a-dog-dangerous-dogs-act-1991',
+  ),
   bailUnconditional: card('Unconditional bail', 'unconditional-bail'),
   bailConditional: card('Conditional bail', 'conditional-bail'),
   bailMonitoring: card('Conditional bail – exclusion and attendance monitoring', 'conditional-bail-exclusion-and-attendance-monitoring'),
@@ -254,9 +327,9 @@ const capital = (text: string): string => text.charAt(0).toUpperCase() + text.sl
 const numberInWords = (n: number): string =>
   ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n - 1] ?? String(n)
 
-/** The same for things in the words they are listed in, some of which have commas of their own. */
+/** The same for things in the words they are listed in, some of which have commas of their own, other than in a figure. */
 function itemised(items: string[]): string {
-  if (items.length < 2 || !items.some((i) => i.includes(','))) return listed(items)
+  if (items.length < 2 || !items.some((i) => /,(?!\d{3})/.test(i))) return listed(items)
   return `${items.slice(0, -1).join('; ')}; and ${items[items.length - 1]}`
 }
 
@@ -275,8 +348,12 @@ function ownFactor(factor: string): string {
 /** A factor as it is said in the reasons: its opening words, without the gloss the
  * guideline hangs on it. */
 function shortFactor(factor: string): string {
+  // Set out by who did it, which is no matter to what has to be stated (Sentencing Act 2020, s.70A(2)).
+  if (/grooming a person under the age of 18/i.test(factor)) return 'the grooming of a person under the age of 18'
   let cut = factor
     .replace(/[*†‡¹²³]/g, '')
+    // "Other(s) put at risk of harm" is said of others.
+    .replace(/(\w)\(s\)/g, '$1s')
     .replace(/,\s*having regard.*$/i, '')
     .replace(/\s+based on any of the following.*$/i, '')
     .replace(/\s+–\s+(see below|a careful examination).*$/i, '')
@@ -296,19 +373,15 @@ function sayDate(date: Date): string {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-/** The day an order lasting this many months ends, counted from today. */
-function endDate(today: Date, months: number): Date {
-  const end = new Date(today)
-  end.setMonth(end.getMonth() + months)
-  end.setDate(end.getDate() - 1)
-  return end
-}
-
 /** The bail decision, as the pronouncement needs it. */
 export interface BailDecision {
   granted: boolean
-  /** The conditions, each as it is stated; empty for unconditional bail. */
+  /** The conditions the bench found necessary, each as it is stated. */
   conditions: string[]
+  /** Those the Act makes conditions whatever the risk. With neither, bail is unconditional. */
+  compulsory: string[]
+  /** One of them is an appointment with the Probation Service, with its place, date and time. */
+  probation: boolean
   /** The risks found to be real, which the conditions are for. */
   risks: Purpose[]
   /** Electronic monitoring of the conditions, where it is imposed. */
@@ -318,10 +391,18 @@ export interface BailDecision {
   drugsRefused: boolean
   /** The Defendant has the general right to bail. */
   right: boolean
-  /** The exceptions to that right found made out, where bail is withheld — each as
-   * the bail decision states it. Empty where there is no right to bail: the refusal
-   * is then in the court's discretion and rests on no listed exception. */
-  grounds: string[]
+  /** The exceptions to that right found made out, where bail is withheld. Empty where
+   * there is no right to bail: the refusal is then in the court's discretion and rests
+   * on no listed exception. */
+  grounds: GroundFound[]
+  /** The Part of Schedule 1 they come from. */
+  part: BailSchedulePart | null
+  /** The custodial sentence the Defendant is serving was passed today. */
+  servingToday: boolean
+  /** Bail is decided on more than one offence. */
+  several: boolean
+  /** The reasons for it which are not open. */
+  withoutReasons: string[]
   /** The law and not the court keeps bail from being granted, so there are no reasons to ask for:
    * a charge of murder or treason, or section 25 with no exceptional circumstances. */
   barred: 'murder' | 'treason' | 'excluded' | null
@@ -341,21 +422,6 @@ const BARRED: Record<NonNullable<BailDecision['barred']>, string> = {
     'Because of the offence before us and your previous conviction, we can grant you bail only if there are exceptional circumstances. We do not find that there are any.',
 }
 
-/** A ground stated of "the Defendant", as it is said to them. */
-function toYou(ground: string): string {
-  return ground
-    .replace(/\byou believe\b/g, 'we believe')
-    .replace(/the Defendant’s/g, 'your')
-    .replace(/the Defendant (would|should|could)/g, 'you $1')
-    .replace(/the Defendant was/g, 'you were')
-    .replace(/the Defendant is/g, 'you are')
-    .replace(/the Defendant has/g, 'you have')
-    .replace(/the Defendant falls/g, 'you fall')
-    .replace(/the Defendant/g, 'you')
-    .replace(/\bthey (would|should|could)/g, 'you $1')
-    .replace(/\btheir\b/g, 'your')
-}
-
 export interface PronouncementInput {
   today: Today
   /** The date the sentence is passed, which the orders' end dates are counted from. */
@@ -366,12 +432,27 @@ export interface PronouncementInput {
   order: OrderAnswers
   money: MoneyAnswers
   driving: DrivingAnswers
+  /** What is done about the licence for what is dealt with today. */
+  licence: Licence
   ancillary: AncillaryAnswers
+  /** The offences as the ancillary orders turn on them. */
+  ancillaryContext: AncillaryContext
+  /** Every offence of which the Defendant is convicted, for what follows from a sexual one. */
+  notification: NotificationInput
   prior: PriorAnswers
   /** What takes no separate penalty: offences, and prior orders about which nothing is done. */
   nsp: CommittalName[]
   /** The suspended sentence order this court is dealing with, by its term. */
-  sso: ({ text: string; longest: number } & Length) | null
+  sso:
+    | ({
+        text: string
+        longest: number
+        /** The sentence passed for each offence, as they are served. */
+        runs: SsoSentence[][]
+        /** How many of the new offences were committed during it. */
+        fresh: number
+      } & Length)
+    | null
   /** It is left to another day, with no date fixed, a hospital or guardianship order being made. */
   ssoAdjourned: boolean
   /** The discharges such an order cannot be made in place of, which go on. */
@@ -381,8 +462,8 @@ export interface PronouncementInput {
   /** The original offences re-sentenced, by the conditional discharge imposed for them, which
    * ceases. */
   cdsResentenced: string[][]
-  /** The endorsable matters. */
-  endorsable: MatterResult[]
+  /** The court order one of the offences is itself the breach of, as "a restraining order". */
+  brokenOrder: string | null
   /** Committal: the offences committed because this court's powers are
    * insufficient, those committed alongside, this court's own orders that travel
    * with them, and any orders the Crown Court itself made, which only it can deal
@@ -390,11 +471,19 @@ export interface PronouncementInput {
    * under, as it is said: section 20, or section 20(4) where every Crown Court
    * order was made for a summary offence. */
   committal: {
+    /** Those committed because the Defendant is dangerous, under section 15, and the kinds of offence there is a risk
+     * of. */
+    dangerous?: { offences: string[]; kinds: string } | null
     s14: string[]
     /** Those within the powers, but related to an offence sent for trial. */
     s18: string[]
     s20: string[]
-    orders: string[]
+    /** This court's own orders. */
+    orders: CommittalName[]
+    /** It is with what a prior order was imposed for that the offences are beyond this court's powers. */
+    combined: boolean
+    /** Something going up is punishable with imprisonment. Left out where the assessment holds what is. */
+    custodial?: boolean
     crownOrders: CrownOrderUp[]
     /** What cannot go up with the rest, and takes no separate penalty; and which of it is new
      * offences, which the Defendant is convicted of all the same. */
@@ -405,8 +494,10 @@ export interface PronouncementInput {
   /** The charges sent for trial whatever is done with the rest, and which of them go only because
    * they are related to another. */
   sent: { title: string; related: boolean }[]
-  /** An interim disqualification is imposed on adjourning or committing. */
-  interim: boolean
+  /** The Defendant is held from today, in prison or in hospital, for something other than what is sent for trial. */
+  heldToday: boolean
+  /** The offences an interim disqualification is imposed for on adjourning or committing. */
+  interim: string[]
   /** The report can be prepared today, so the case is only put back. */
   psrToday: boolean
   /** A pre-sentence report is requested for the Crown Court on a committal. */
@@ -419,15 +510,14 @@ export interface PronouncementInput {
     offences: string[]
     /** Offences going up alongside them under section 20. */
     along: string[]
-    orders: string[]
+    orders: CommittalName[]
     crownOrders: CrownOrderUp[]
     /** Offences no power sends up, which take no separate penalty. */
     noSeparate: string[]
     /** When the hospital admits the Defendant, where one is to. */
     admission: Admission | null
-    /** The endorsable offences among them, where an interim disqualification is
-     * imposed. */
-    interim: MatterResult[]
+    /** Those among them an interim disqualification is imposed for. */
+    interim: string[]
   } | null
   /** A hospital order made by this court: the offences it is made for, and those
    * taking no separate penalty. Null where the order is picked as the outcome. */
@@ -443,6 +533,10 @@ export interface PronouncementInput {
   awaiting: Awaiting | null
   /** How many doctors an adjournment for medical evidence is for. */
   doctors: 'one' | 'two'
+  /** A pre-sentence report is wanted as well as the medical one. */
+  withPsr?: boolean
+  /** The case goes up for a restriction order. */
+  restriction?: boolean
   /** The health body asked which hospitals could admit the Defendant, where one is. */
   informant: string | null
   /** On a remand to hospital for a report, when the hospital admits the Defendant. */
@@ -462,16 +556,44 @@ const HOSTILITY = [
   { value: 'transgender', label: 'transgender identity' },
 ]
 
+/** A guideline's name as it is said: each of the offences it is headed with, and not the year it was revised. */
+const guidelineWords = (name: string): string =>
+  itemised([
+    ...new Set(
+      name
+        .replace(/\s*\(Revised \d{4}\)/gi, '')
+        .split(/\s+\/\s*(?=[A-Z])|\s*\/\s+(?=[A-Z])/)
+        .map((part) => part.trim().replace(/\.$/, '')),
+    ),
+  ])
+
 /** The reasons, from what the bench found: the guidelines it followed, which s.52(6) requires it to identify, how it
  * categorised each offence, and the aggravating and mitigating factors. */
-function reasons(script: Script, results: MatterResult[]): Line[] {
+function reasons(script: Script, input: PronouncementInput): Line[] {
+  const { results } = input.assessment
   const lines: Line[] = []
-  const several = results.length > 1
-  const guidelines = [...new Set(results.map((r) => r.matter.offence.guidelineName).filter(Boolean))]
-  if (guidelines.length === 1) lines.push({ say: `We have followed the Sentencing Council guideline for ${guidelines[0]}.` })
-  if (guidelines.length > 1)
-    lines.push({ say: 'We have followed the Sentencing Council guidelines for:' }, { list: guidelines.map((g) => `${g}.`) })
-  const names = offenceNames(results.map((r) => r.matter))
+  const several = results.length > 1 || likePassed(input)
+  // One the sentence for any of its offences is outside the range of has not been followed.
+  const left = new Set(results.filter((r) => r.outside).map((r) => r.matter.offence.guidelineName))
+  const guidelines = [...new Set(results.map((r) => r.matter.offence.guidelineName).filter((g) => g && !left.has(g)))]
+  const general = results.some((r) => goesByGeneral(r.matter.offence))
+  if (general && guidelines.length === 0) lines.push({ say: 'We have followed the Sentencing Council’s General guideline.' })
+  else if (general)
+    lines.push(
+      { say: 'We have followed these Sentencing Council guidelines:' },
+      { list: [...guidelines.map((g) => `${guidelineWords(g)}.`), 'General guideline.'] },
+    )
+  else if (guidelines.length === 1) lines.push({ say: `We have followed the Sentencing Council guideline for ${guidelineWords(guidelines[0])}.` })
+  else if (guidelines.length > 1)
+    lines.push({ say: 'We have followed the Sentencing Council guidelines for:' }, { list: guidelines.map((g) => `${guidelineWords(g)}.`) })
+  const analogous = [...new Set(results.flatMap((r) => borrowed(r.matter.offence)?.label ?? []))].filter(
+    (label) => !guidelines.some((g) => guidelineWords(g) === guidelineWords(label)),
+  )
+  if (analogous.length === 1) lines.push({ say: `We have also considered the guideline for ${guidelineWords(analogous[0])}.` })
+  if (analogous.length > 1)
+    lines.push({ say: 'We have also considered the guidelines for:' }, { list: analogous.map((g) => `${guidelineWords(g)}.`) })
+  const names = namesHere(input)
+  const findings: { r: MatterResult; found: string[] }[] = []
   for (const r of results) {
     // Everything found of one offence is said together, and the offence named the once.
     const found: string[] = []
@@ -500,51 +622,127 @@ function reasons(script: Script, results: MatterResult[]): Line[] {
     if (mitigated.length > 0) {
       found.push(`we have taken into account the following mitigation: ${itemised(mitigated)}.`)
     }
-    if (found.length > 0)
-      lines.push({
-        say: found.map((text, i) => (i === 0 && several ? `For ${names[r.matter.key]}, ${text}` : capital(text))).join(' '),
-      })
+    if (found.length > 0) findings.push({ r, found })
+  }
+  for (const { r, found } of findings) {
+    // The same found of all those alike is said the once, where it does not speak of the one offence.
+    const same = findings
+      .filter((f) => f.r.matter.kind === r.matter.kind && f.r.matter.offence.title === r.matter.offence.title && f.found.join() === found.join())
+      .map((f) => f.r)
+    const together = same.length > 1 && !/the offence/.test(found.join())
+    if (together && same[0] !== r) continue
+    const lead = `For ${together ? offencesOf(names, same) : names[r.matter.key]}, `
+    lines.push({ say: found.map((text, i) => (i === 0 && several ? lead + text : capital(text))).join(' ') })
   }
   return lines
 }
 
+/** What is said of a minimum sentence, where it was found that there are, or are not, exceptional circumstances for
+ * less. */
+function minimums(script: Script, input: PronouncementInput): Line[] {
+  const { results } = input.assessment
+  const names = namesHere(input)
+  return results.flatMap((r): Line[] => {
+    const found = r.least && (r.sentence.exceptional ?? null)
+    if (found === null) return []
+    const several = results.length > 1 || likePassed(input)
+    const second = r.matter.minimum === 'second'
+    const required = `${second ? 'Because of your earlier conviction, the' : 'The'} law requires a sentence of at least 6 months’ custody for ${several ? offenceOf(names, r) : 'this offence'}`
+    if (!found) return [{ say: `${required}. We do not find any exceptional circumstances which justify less.` }]
+    const key = `minimum-${r.matter.key}`
+    const ask = 'What are the exceptional circumstances which justify less than 6 months’ custody?'
+    const label = several ? `${r.matter.label}: ${ask.charAt(0).toLowerCase()}${ask.slice(1)}` : ask
+    const example = 'e.g. the earlier conviction was 14 years ago, and you handed the knife over at once'
+    const mitigation = [
+      ...r.sentence.mitigating.map(shortFactor),
+      ...ownFactors(r.sentence.ownMitigating).map(ownFactor),
+    ].map((f) => ({ value: f.replace(/[^a-z0-9]+/gi, '-'), label: capital(f) }))
+    const chosen = mitigation.length > 0 ? script.ticks(key, label, [...mitigation, { value: 'other', label: 'Other' }]) : []
+    const other =
+      mitigation.length === 0
+        ? script.text(`${key}-other`, label, example)
+        : chosen.includes('Other')
+          ? script.text(`${key}-other`, 'Specify the other circumstances', example)
+          : ''
+    const why = [...chosen.filter((c) => c !== 'Other'), ...(other ? [other] : [])].map(ownFactor)
+    return [{ say: `${required} unless there are exceptional circumstances. We find that exceptional circumstances exist: ${itemised(why)}.` }]
+  })
+}
+
+/** Those given custody for no more reason than that the law requires it, for which it need not otherwise be justified
+ * (section 230(3)). */
+const onlyRequired = (r: MatterResult): boolean => r.least !== null && r.sentence.exceptional === false
+
+/** An offence, as far as it has to be known to be named. */
+interface Named {
+  matter: { key: string; offence: { title: string } }
+}
+
 /** One offence as it is named within a sentence: "the offence of Theft", "the first offence of Theft". */
-function offenceOf(names: Record<string, string>, r: MatterResult): string {
+function offenceOf(names: Record<string, string>, r: Named): string {
   const name = names[r.matter.key]
   return name === r.matter.offence.title ? `the offence of ${name}` : name
 }
 
-/** Several of them: "the offences of Theft and Affray", or each by its own name where they need telling apart. */
-const offencesOf = (names: Record<string, string>, results: MatterResult[]): string =>
-  results.length > 1 && results.every((r) => names[r.matter.key] === r.matter.offence.title)
-    ? `the offences of ${listed(results.map((r) => r.matter.offence.title))}`
-    : listed(results.map((r) => offenceOf(names, r)))
-
-/** What must be said of an aggravated form of the offence: that it was so
- * aggravated, and what the sentence would have been without. */
-function uplifts(results: MatterResult[]): Line[] {
-  const names = offenceNames(results.map((r) => r.matter))
-  return results.flatMap((r): Line[] => {
-    const s = r.sentence
-    if (!s.form || s.form === 'basic' || !s.basic) return []
-    const why =
-      s.form === 'emergency'
-        ? 'because the victim was an emergency worker'
-        : 'by reason of race or religion'
-    return [
-      {
-        say: `${capital(offenceOf(names, r))} was aggravated ${why}. Without that aggravation the sentence would have been ${sayPick(s.basic)}.`,
-      },
-    ]
-  })
+/** Several of them: "the offences of Theft and Affray", or each by its own name where they need telling apart, which those
+ * alike do not where all of them are among these. Where only some are: "the second and third offences of Theft". */
+function offencesOf(names: Record<string, string>, results: Named[]): string {
+  const nth = new RegExp(`^the (${ORDINALS.join('|')}|\\d+th) `)
+  const alike = (name: string) => name.replace(nth, 'the ')
+  const all = (r: Named) => {
+    const name = names[r.matter.key]
+    if (!nth.test(name)) return 1
+    const same = (n: string) => nth.test(n) && alike(n) === alike(name)
+    const n = Object.values(names).filter(same).length
+    return results.filter((o) => same(names[o.matter.key])).length === n ? n : 0
+  }
+  if (results.length > 1 && results.every((r) => all(r) > 0 && !names[r.matter.key].includes('original offence of')))
+    return `the offences of ${listed(counting(results.map((r) => r.matter.offence.title)))}`
+  return listed([
+    ...new Set(
+      results.map((r) => {
+        const which = results.flatMap((o) => (alike(names[o.matter.key]) === alike(names[r.matter.key]) ? (nth.exec(names[o.matter.key])?.[1] ?? []) : []))
+        if (which.length < 2) return offenceOf(names, r)
+        const several = alike(names[r.matter.key]).replace('offence of', 'offences of')
+        return all(r) > 1 ? `${several} (${numberInWords(all(r))} offences)` : several.replace('the ', `the ${listed(which)} `)
+      }),
+    ),
+  ])
 }
 
-function domestic(results: MatterResult[]): Line[] {
-  const found = results.filter((r) => r.sentence.aggravating.some((f) => /domestic abuse/i.test(f)))
+/** What must be said of an aggravated form of the offence: that it was so
+ * aggravated, and what the sentence would have been without. Said once for those of which it is the same. */
+function uplifts(input: PronouncementInput): Line[] {
+  const names = namesHere(input)
+  const uplifted = input.assessment.results.flatMap((r) => {
+    const s = r.sentence
+    if (!s.form || s.form === 'basic' || !s.basic) return []
+    const without =
+      s.basic.disposal === 'fine' ? (r.basicFine ? `a fine of ${pounds(r.basicFine.beforePlea)}` : 'a fine') : sayPick(s.basic)
+    return [{ r, emergency: s.form === 'emergency', without }]
+  })
+  const alike = (a: (typeof uplifted)[number]) =>
+    uplifted.filter((b) => b.emergency === a.emergency && b.without === a.without)
+  return uplifted
+    .filter((u) => alike(u)[0] === u)
+    .map((u) => {
+      const its = alike(u).map(({ r }) => r)
+      const several = its.length > 1
+      const why = u.emergency
+        ? `because the victim ${several ? 'of each ' : ''}was an emergency worker`
+        : 'by reason of race or religion'
+      return {
+        say: `${capital(offencesOf(names, its))} ${several ? 'were' : 'was'} aggravated ${why}. Without that aggravation ${several ? 'each' : 'the'} sentence would have been ${u.without}.`,
+      }
+    })
+}
+
+function domestic(input: PronouncementInput): Line[] {
+  const found = input.assessment.results.filter((r) => isDomestic(r.matter.offence, r.sentence))
   if (found.length === 0) return []
   return [
     {
-      say: `It is our view that ${results.length === 1 ? 'the offence' : found.length === results.length ? 'the offences' : offencesOf(offenceNames(results.map((r) => r.matter)), found)} involved domestic abuse.`,
+      say: `It is our view that ${likePassed(input) || found.length < input.assessment.results.length ? offencesOf(namesHere(input), found) : found.length === 1 ? 'the offence' : 'the offences'} involved domestic abuse.`,
     },
   ]
 }
@@ -552,25 +750,26 @@ function domestic(results: MatterResult[]): Line[] {
 /** "We have reduced your sentence because you pleaded guilty…" — with what it
  * would have been, for each matter reduced. */
 /** That the plea is reflected in the type of sentence, for each matter where it is, and how much was taken off for the rest. */
-function plea(results: MatterResult[], activated = false): Line[] {
+function plea(input: PronouncementInput, activated = false): Line[] {
+  const { results } = input.assessment
   const changed = results.filter((r) => r.sentence.plea?.byType)
-  const names = offenceNames(results.map((r) => r.matter))
-  const what = changed.length === results.length && !activated ? '' : ` for ${listed(changed.map((r) => names[r.matter.key]))}`
+  const names = namesHere(input)
+  const what = changed.length === results.length && !activated ? '' : ` for ${offencesOf(names, changed)}`
   return [
-    ...reducedForPlea(results, activated),
+    ...reducedForPlea(results, names, activated),
     ...(changed.length > 0
       ? [{ say: `We have taken your guilty plea into account by changing the type of sentence${what}.` }]
       : []),
   ]
 }
 
-function reducedForPlea(results: MatterResult[], activated: boolean): Line[] {
+function reducedForPlea(results: MatterResult[], names: Record<string, string>, activated: boolean): Line[] {
   // A discharge is not made any less by a plea.
   const reduced = results.filter((r) => r.pick && r.pick.disposal !== 'discharge' && reductionOf(r.sentence) > 0)
   if (reduced.length === 0) return []
   const would = (r: MatterResult) => {
     if (r.custody) return r.custody.before
-    if (r.fine) return `${results.length > 1 ? 'a fine of ' : ''}${pounds(r.fine.beforePlea)}`
+    if (r.fine) return `${isExcisePenalty(r.matter.offence) ? 'an excise penalty' : 'a fine'} of ${pounds(r.fine.beforePlea)}`
     if (r.pick?.disposal === 'community') return 'a more onerous order'
     return sayPick(r.pick!)
   }
@@ -578,7 +777,6 @@ function reducedForPlea(results: MatterResult[], activated: boolean): Line[] {
   const by = fractions.length === 1 ? ` by ${fractions[0]}` : ''
   if (results.length === 1 && !activated)
     return [{ say: `We have reduced your sentence${by} because you pleaded guilty. If you had not, it would have been ${would(reduced[0])}.` }]
-  const names = offenceNames(results.map((r) => r.matter))
   if (reduced.length === 1)
     return [
       {
@@ -604,6 +802,13 @@ const counting = (titles: string[]): string[] =>
     const n = titles.filter((t) => t === title).length
     return n > 1 ? `${title} (${numberInWords(n)} offences)` : title
   })
+
+/** One of this court's own orders, as the Defendant is told of it: "your community order for Theft". */
+function yourOrder({ key, title, offences }: CommittalName): string {
+  const kind = orderKept(key)
+  const what = kind === 'co' ? 'your community order' : kind === 'cd' ? 'your conditional discharge' : 'the breach of your suspended sentence order'
+  return `${what} for ${offences ? listed(counting(offences)) : title}`
+}
 
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth']
 export const ordinal = (i: number): string => ORDINALS[i] ?? `${i + 1}th`
@@ -634,15 +839,39 @@ function offenceNames(matters: { key: string; offence: { title: string } }[]): R
   )
 }
 
+/** An offence taking no separate penalty, as it is named: one of those a community order was imposed for by the key it has
+ * where it is sentenced, so that it is the original offence here too. */
+const passedMatter = ({ key, title }: CommittalName): Named['matter'] => ({ key: key.replace(/^offence-/, ''), offence: { title } })
+
+/** What each offence dealt with here is called, the same wherever it is spoken of: those sentenced and those taking no
+ * separate penalty are numbered together, the charges in the order they were entered. */
+function namesHere({ assessment, nsp, licence }: PronouncementInput): Record<string, string> {
+  const entered = (key: string) => Number(/^charge-(\d+)$/.exec(key)?.[1] ?? Number.MAX_SAFE_INTEGER)
+  const here: Named['matter'][] = [
+    ...assessment.results.map((r) => r.matter),
+    ...nsp.filter((p) => orderKept(p.key) === null).map(passedMatter),
+    ...licence.results.map((r) => r.matter),
+  ]
+  const each = [...new Map(here.map((m) => [m.key, m])).values()]
+  return offenceNames(each.sort((a, b) => entered(a.key) - entered(b.key)))
+}
+
+/** Whether something sentenced here has another of the same name beside it which takes no separate penalty, so that "the
+ * offence" does not say which. */
+const likePassed = ({ assessment, nsp }: PronouncementInput): boolean =>
+  nsp.some((p) => isNew(p) && assessment.results.some((r) => r.matter.offence.title === p.title))
+
 /** How the custodial terms are served: which of them together, and which after which. Nothing where there is
  * one. Those served together are listed under what they come to, which is the longest of them. */
 function termLines(input: PronouncementInput): Line[] {
   const { assessment } = input
   const { runs } = assessment
   const all = runs.flat()
-  const names = offenceNames(assessment.results.map((r) => r.matter))
+  const names = namesHere(input)
+  // A sentence past what the page can take is no term yet.
+  if (all.length === 0) return []
   // Which offence it is for, where another takes something else.
-  if (all.length < 2) return assessment.results.length > 1 ? [{ say: `This sentence is for ${names[all[0].key]}.` }] : []
+  if (all.length < 2) return assessment.results.length > 1 || likePassed(input) ? [{ say: `This sentence is for ${names[all[0].key]}.` }] : []
   // The activated suspended sentence is not an offence, and is not named as one.
   const item = (t: TermItem) => `${t.key === 'sso' ? 'Your activated suspended sentence' : `For ${names[t.key]}`}: ${t.text}.`
   const alone = (t: TermItem) => (t.key === 'sso' ? 'This is your activated suspended sentence.' : `This is for ${names[t.key]}.`)
@@ -666,17 +895,18 @@ function termLines(input: PronouncementInput): Line[] {
 
 /** Why the presumption to suspend does not apply, in the published alternatives. There is none for sentences
  * which come to more than 12 months. */
-function notSuspended(script: Script, exemption: Exemption | null, several: boolean): string[] {
+function notSuspended(script: Script, { assessment, custody, brokenOrder }: PronouncementInput, several: boolean): string[] {
   const why = () => {
-    switch (exemption) {
+    switch (assessment.exemption) {
       case 'a':
+        if (custody.serving) return 'you are serving a custodial sentence'
         return (
-          script.choice('exempt-custody', 'The Defendant is —', [
-            { value: 'you are serving a custodial sentence', label: 'serving a custodial sentence' },
-            { value: 'you have been remanded in custody', label: 'remanded in custody for another offence' },
-            { value: 'you have been committed to custody by an order of a court', label: 'committed to custody by an order of a court' },
-            { value: 'you are in service custody', label: 'in service custody' },
-            { value: 'you are subject to a hospital order', label: 'detained in hospital under a hospital order or direction' },
+          script.choice('exempt-custody', 'Why is the Defendant in custody or detained in hospital?', [
+            { value: 'you are serving a custodial sentence', label: 'Serving a custodial sentence on recall' },
+            { value: 'you have been remanded in custody', label: 'Remanded in custody for another offence' },
+            { value: 'you have been committed to custody by an order of a court', label: 'Committed to custody by an order of a court' },
+            { value: 'you are in service custody', label: 'In service custody' },
+            { value: 'you are subject to a hospital order', label: 'Detained in hospital under a hospital order or direction' },
           ]) ?? ''
         )
       case 'e':
@@ -684,7 +914,10 @@ function notSuspended(script: Script, exemption: Exemption | null, several: bool
       case 'f':
         return `${several ? 'at least one of the offences' : 'the offence'} was committed whilst you were subject to a relevant court order`
       case 'g':
-        return `${several ? 'one of the offences' : 'the offence'} constitutes a breach of a court order, namely ${script.text('exempt-order', 'Which court order did the offence breach?', 'e.g. the restraining order made on 3 March 2026')}`
+        // The charge says which, where it is itself the breach. Otherwise it may be one or only be connected with one.
+        return brokenOrder
+          ? `${several ? 'one of the offences' : 'the offence'} constitutes a breach of a court order, namely ${brokenOrder}`
+          : `${several ? 'one of the offences' : 'the offence'} was closely connected with a breach of a court order, namely ${script.text('exempt-order', 'Which court order was breached?', 'e.g. the restraining order made on 3 March 2026')}`
       case 'h':
         return 'suspending it would put a particular individual at significant risk of physical or psychological harm'
       default:
@@ -694,9 +927,19 @@ function notSuspended(script: Script, exemption: Exemption | null, several: bool
   return [why()].filter(Boolean)
 }
 
-function requirementText(def: RequirementDef, state: RequirementState, suspended: boolean): string {
+/** Whether a requirement is electronically monitored: always, or unless it was found to be prevented or
+ * inappropriate. */
+const isTagged = ({ def, state }: { def: RequirementDef; state: RequirementState }): boolean =>
+  def.id === 'whereabouts' ||
+  def.id === 'alcoholAbstinence' ||
+  ((def.id === 'curfew' || def.id === 'exclusion') && state.values.untagged !== 'yes')
+
+function requirementText(def: RequirementDef, state: RequirementState, suspended: boolean, today: Date): string {
   const v = state.values
   const text = (key: string) => String(v[key] ?? '')
+  const tagged = isTagged({ def, state })
+  const times = v.timed === 'yes' && Array.isArray(v.when) ? ` ${hoursInWords(v.when)}` : ''
+  const months = `for a period of ${counted(v.months, 'months', 'month')}`
   switch (def.id) {
     case 'unpaidWork':
       return `You must carry out ${counted(v.hours, 'hours', 'hour')} of unpaid work in the community as instructed by your responsible officer. These hours must be completed as soon as possible${suspended ? ' and before the end of the order' : ', and the order remains in force until all the hours have been completed'}.`
@@ -705,34 +948,74 @@ function requirementText(def: RequirementDef, state: RequirementState, suspended
     case 'programme':
       return `You must take part in a programme as directed by your supervisor for a period of ${counted(v.days, 'days', 'day')}.`
     case 'prohibitedActivity':
-      return `You must not ${text('activity')} until ${text('until')}.`
+      return `You must not ${text('activity')} until ${dateInWords(text('until'))}.`
     case 'drivingProhibition':
-      return `Starting now, you must not drive ${text('vehicle')}${v.placed === 'yes' ? ` in ${text('places')}` : ''}${v.timed === 'yes' && Array.isArray(v.when) ? ` ${hoursInWords(v.when)}` : ''} for a period of ${text('period')}. This is not the same as being disqualified from driving but it is a requirement of your court order.`
+      return `Starting now, you must not drive ${text('vehicle')}${v.placed === 'yes' ? ` in ${text('places')}` : ''}${times} ${months}. This is not the same as being disqualified from driving but it is a requirement of your court order.`
     case 'publicEvent':
-      return `This order prevents you from attending public events. Starting now, you must not go to ${text('events')} for a period of ${text('period')}.`
+      return `This order prevents you from attending public events. Starting now, you must not go to ${text('events')}${times} ${months}.`
     case 'drinkingEstablishment':
-      return `Starting now, you must not enter ${text('premises')} for a period of ${text('period')}.`
+      return `Starting now, you must not enter ${text('premises')}${times} ${months}.`
     case 'curfew':
-      return `You must remain at ${text('address')} ${Array.isArray(v.when) ? hoursPronounced(v.when) : ''}. You will be fitted with an electronic tag which will be fitted by the monitoring company at your address, during curfew hours. The order will last for ${counted(v.weeks, 'weeks', 'week')}. You must not interfere with the tag or the base unit.`
+      return `You must remain at ${text('address')} ${Array.isArray(v.when) ? hoursPronounced(v.when) : ''}.${tagged ? ' You will be fitted with an electronic tag which will be fitted by the monitoring company at your address, during curfew hours.' : ''} This requirement will last for ${counted(v.weeks, 'weeks', 'week')}.${tagged ? ' You must not interfere with the tag or the base unit.' : ''}`
     case 'exclusion':
-      return `You must not enter ${text('place')} for a period of ${counted(v.months, 'months', 'month')}. You will be fitted with an electronic tag and monitored by GPS. The tag must be worn at all times during the term of the requirement. You must not remove or interfere with the equipment in any way, and you must keep the battery charged, as instructed.`
+      return `You must not enter ${text('place')}${times} ${months}.${tagged ? ' You will be fitted with an electronic tag and monitored by GPS. The tag must be worn at all times during the term of the requirement. You must not remove or interfere with the equipment in any way, and you must keep the battery charged, as instructed.' : ''}`
     case 'residence':
-      return `You must live at ${text('address')} until ${text('until')} unless your responsible officer agrees you can live at a different address.`
+      return `You must live at ${text('address')} until ${dateInWords(text('until'))} unless your responsible officer agrees you can live at a different address.`
     case 'foreignTravel':
-      return `You must not travel to any country outside of the British Isles for a period of ${counted(v.months, 'months', 'month')}.`
+      return `You must not travel to any country outside of the British Islands ${months}.`
     case 'mentalHealth':
-      return `You are to have ${text('setting')} treatment under the direction of ${text('direction')} for a period of ${text('period')}. Do you agree to this requirement?`
+      return `You are to have ${text('setting')} treatment under the direction of ${text('direction')} ${months}. Do you agree to this requirement?`
     case 'drugRehabilitation':
-      return `We intend you to have ${text('setting')} treatment under the direction of ${text('direction')} and provide samples for testing when required for a period of ${text('period')}. This will be reviewed by the court on ${text('review')} when you must attend. Do you agree to this requirement?`
+      return `We intend you to have ${text('setting')} treatment under the direction of ${text('direction')} and provide samples for testing when required ${months}.${fieldsAsked(def, state).some((f) => f.key === 'review') ? ` This will be reviewed by the court on ${dateInWords(text('review'))} when you must attend.` : ''} Do you agree to this requirement?`
     case 'drugTesting':
-      return 'You must provide samples for drug testing when your responsible officer instructs you to.'
+      return `You must provide samples for drug testing when your responsible officer instructs you to, ${months}.`
     case 'alcoholTreatment':
-      return `You are to have ${text('setting')} treatment under the direction of ${text('direction')} for a period of ${text('period')}. Do you agree to this requirement?`
+      return `You are to have ${text('setting')} treatment under the direction of ${text('direction')} ${months}. Do you agree to this requirement?`
     case 'alcoholAbstinence':
-      return `Starting now, you must not consume alcohol for a period of ${counted(v.days, 'days', 'day')}, and during that period you must submit to monitoring to check that you are complying. You will be fitted with a tag by the monitoring company. The tag must be worn at all times during the term of the requirement. You must not remove or interfere with the equipment in any way, and you must keep the battery charged, as instructed.`
+      return `Starting now, and whilst you are waiting for your tag to be fitted, you must not consume alcohol for a period of ${counted(v.days, 'days', 'day')} until ${sayDate(lastOfDays(today, Number(v.days)))}, and during that period you must submit to monitoring to check that you are complying. You will be fitted with a tag by the monitoring company. The tag must be worn at all times during the term of the requirement. You must not remove or interfere with the equipment in any way, and you must keep the battery charged, as instructed.`
     case 'whereabouts':
-      return `You will be subject to electronic monitoring for a period of ${text('period')}. This means your movements will be electronically monitored by GPS tagging. You will be fitted with a tag by the monitoring company. The tag must be worn at all times during the term of the requirement.`
+      return `You will be subject to electronic monitoring ${months}. This means your movements will be electronically monitored by GPS tagging. You will be fitted with a tag by the monitoring company. The tag must be worn at all times during the term of the requirement. You must not remove or interfere with the equipment in any way, and you must keep the battery charged, as instructed.`
   }
+}
+
+/** The requirements as they are said, and once after all of them how the tag is fitted, which the published
+ * pronouncements repeat with each requirement but a curfew. */
+function requirementLines(
+  script: Script,
+  made: { def: RequirementDef; state: RequirementState }[],
+  suspended: boolean,
+  today: Date,
+): Line[] {
+  const said: Line = { list: made.map(({ def, state }) => requirementText(def, state, suspended, today)) }
+  const tags = made.filter(isTagged).map((r) => r.def.id)
+  const has = (id: RequirementId) => tags.includes(id)
+  const alcohol = has('alcoholAbstinence')
+  const gps = has('exclusion') || has('whereabouts')
+  if (!alcohol && !gps) return [said]
+  // Fitted at home where that is where the Defendant is to be for a curfew. A tag for alcohol needs its equipment there.
+  const where = has('curfew') || alcohol ? 'home' : whereFitted(script)
+  if (where === 'court')
+    return [
+      said,
+      {
+        say: 'You will be fitted with the tag here at court today. You must co-operate with the monitoring company staff so they can fit the tag and explain how it works. You must comply with any reasonable instructions given to you.',
+      },
+    ]
+  // One for alcohol is not the one which follows movements, nor the one for a curfew.
+  const several = alcohol && tags.length > 1
+  const access: Line = {
+    say: `You must allow access for the monitoring company staff so they can fit the ${several ? 'tags and explain how they work' : 'tag and explain how it works'}. You must comply with any reasonable instructions given to you.`,
+  }
+  if (has('curfew') || where === null) return [said, access]
+  // The Defendant is already to be there, by another of the requirements.
+  const home = ['residence', 'curfew'].map((id) => made.find((r) => r.def.id === id)?.state.values.address).find(Boolean)
+  return [
+    said,
+    access,
+    {
+      say: `You must remain at ${home ?? tagAddress(script)} between 5pm and midnight until ${sayDate(lastOfDays(today, 3))}, so your ${several ? 'tags' : 'tag'} can be fitted and the monitoring equipment installed. This requirement will end once the equipment has been installed. You must co-operate with the fitting of the ${several ? 'tags' : 'tag'} and installation of the monitoring equipment.`,
+    },
+  ]
 }
 
 /** What every order with a supervisor says about keeping in touch. */
@@ -755,12 +1038,39 @@ const PROBATION_AFTER: Line = {
 
 // ---- The parts -----------------------------------------------------------------
 
-/** How many offences the Defendant is before the court for, whether or not each takes a penalty. */
-const newOffences = (input: PronouncementInput): number =>
-  input.assessment.results.filter((r) => r.matter.kind === 'charge').length + newPassed(input)
+/** How many of the new offences take no separate penalty. */
+const newPassed = (input: PronouncementInput): number => input.nsp.filter(isNew).length
 
-/** Those of them which take none. */
-const newPassed = (input: PronouncementInput): number => input.nsp.filter((p) => p.key.startsWith('charge-')).length
+/** Whether what takes none is a new offence, and not a prior order about which nothing is done. */
+const isNew = (p: CommittalName): boolean => p.key.startsWith('charge-')
+
+/** One of the sentences a suspended sentence order was made with. */
+export interface SsoSentence {
+  key: string
+  title: string
+  text: string
+}
+
+/** What an order of several suspended sentences is made up of, and how they run. Nothing for one. */
+function madeUpOf(runs: SsoSentence[][]): string {
+  const all = runs.flat()
+  if (all.length < 2) return ''
+  const names = offenceNames(all.map((s) => ({ key: s.key, offence: { title: s.title } })))
+  const each = (run: SsoSentence[]) => listed(run.map((s) => `${s.text} for ${names[s.key]}`))
+  const atOnce = (run: SsoSentence[]) => `${run.length === 2 ? 'both' : 'all'} to be served at the same time (concurrently)`
+  if (runs.length === 1) return ` This is made up of ${each(all)}, ${atOnce(all)}.`
+  if (runs.length === all.length) return ` This is made up of ${each(all)}, to be served one after the other (consecutively).`
+  const parts = runs.map(
+    (run, i) => `${i > 0 ? 'then ' : ''}${each(run)}${run.length > 1 ? `, ${atOnce(run)}` : ''}`,
+  )
+  return ` This is made up of ${parts.join('; ')}.`
+}
+
+/** A more onerous requirement as it is said: hours added to those there already are said to be more. */
+const onerousText = (def: RequirementDef, state: RequirementState, today: Date): string =>
+  def.id === 'unpaidWork' && state.values.already === 'yes'
+    ? `You must carry out ${Number(state.values.more) === 1 ? 'one additional hour' : `an additional ${state.values.more} hours`} of unpaid work in the community as instructed by your responsible officer. ${Number(state.values.more) === 1 ? 'This hour' : 'These hours'} must be completed as soon as possible and before the end of the order.`
+    : requirementText(def, state, true, today)
 
 function priorParts(input: PronouncementInput): Part[] {
   const { prior, sso } = input
@@ -773,10 +1083,10 @@ function priorParts(input: PronouncementInput): Part[] {
       { say: 'You have been convicted of a further offence whilst subject to a suspended sentence order.' },
     ]
     if (action === 'full') {
-      lines.push({ say: `We are activating the original suspended sentence in full. This is made up of ${sso.text}.` })
+      lines.push({ say: `We are activating the original suspended sentence in full.${madeUpOf(sso.runs)}` })
     } else if (action === 'reduced' && prior.ssoReducedTerm) {
       lines.push({
-        say: `We are activating the original suspended sentence but reducing the term to ${formatTerm(prior.ssoReducedTerm)} to take into account your previous compliance with the order.`,
+        say: `We are activating the original suspended sentence but reducing the term to ${formatTerm(prior.ssoReducedTerm)}${prior.ssoRequirements === false ? '' : ' to take into account your previous compliance with the order'}.`,
       })
     }
     if (activating) {
@@ -784,19 +1094,35 @@ function priorParts(input: PronouncementInput): Part[] {
       if (!input.assessment.has.custody)
         lines.push({
           say: `This will be served immediately. This means you will serve a total of ${totalOf(input.assessment.runs)}.`,
-        })
+        }, ...curfewLines(input.assessment))
     } else {
-      // Which is the only ground the guideline has for it.
-      const many = newOffences(input) > 1
+      // What the new offence requires, or else what was found of the circumstances.
+      const because =
+        prior.ssoBreach === 'noCustody'
+          ? `the new ${sso.fresh > 1 ? 'offences do' : 'offence does'} not require a custodial sentence`
+          : listed(UNJUST.filter((u) => prior.ssoUnjustWhy.includes(u.value)).map((u) => u.said))
       lines.push({
-        say: `However, we are not activating the original suspended sentence. We are satisfied it would be unjust to do so in all the circumstances because the new ${many ? 'offences do' : 'offence does'} not require a custodial sentence.`,
+        say: `However, we are not activating the original suspended sentence. We are satisfied it would be unjust to do so in all the circumstances because ${because}.`,
       })
       lines.push({ say: 'Your original order will continue.' })
       if (action === 'fine' && prior.ssoFine !== null) {
         lines.push({ say: fining('this breach', input.assessment.breachFine, prior.ssoFine) })
       }
-      if (action === 'amend' && prior.ssoOnerous.trim()) {
-        lines.push({ say: `For this breach, we are imposing a further requirement of ${closed(prior.ssoOnerous)}` })
+      const more = ssoImposed(prior)
+      if (more.length === 1) {
+        const [{ def, state }] = more
+        const text = onerousText(def, state, input.date)
+        const name = `${def.name.toLowerCase()} requirement`
+        lines.push({
+          say:
+            def.id === 'unpaidWork'
+              ? `For this breach, ${text.replace(/^You/, 'you')}`
+              : `For this breach, we are imposing ${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}. ${text}`,
+        })
+      }
+      if (more.length > 1) {
+        lines.push({ say: 'For this breach, we are imposing the following requirements:' })
+        lines.push({ list: more.map(({ def, state }) => onerousText(def, state, input.date)) })
       }
       if (action === 'amend' && prior.ssoExtendSupervision > 0) {
         lines.push({ say: `We are extending the supervision period of the order by ${formatMonths(prior.ssoExtendSupervision)}.` })
@@ -828,12 +1154,14 @@ function priorParts(input: PronouncementInput): Part[] {
   if (input.cdsResentenced.length > 0) {
     const several = input.cdsResentenced.length > 1
     const offences = input.cdsResentenced.flat()
+    // One is for each offence, so those imposed together do not all end where another of them is left running.
+    const of = input.nsp.some((p) => p.apart) ? ` for ${offences.length > 1 ? 'those offences' : 'that offence'}` : ''
     parts.push({
       title: several ? 'Conditional discharges' : 'Conditional discharge',
       own: true,
       lines: [
         {
-          say: `You have committed a further offence during the ${several ? 'periods of your conditional discharges' : 'period of your conditional discharge'}. We are re-sentencing you for the original ${offences.length > 1 ? 'offences' : 'offence'} of ${listed(counting(offences))}, and the conditional ${several ? 'discharges cease' : 'discharge ceases'} to have effect.`,
+          say: `You have committed a further offence during the ${several ? 'periods of your conditional discharges' : 'period of your conditional discharge'}. We are re-sentencing you for the original ${offences.length > 1 ? 'offences' : 'offence'} of ${listed(counting(offences))}, and the conditional ${several ? `discharges${of} cease` : `discharge${of} ceases`} to have effect.`,
         },
       ],
     })
@@ -865,11 +1193,37 @@ function deportation(script: Script, input: PronouncementInput): Line[] {
   ]
 }
 
+/** What a tagged curfew on bail counts for, with the days on it and those taken off, which section 325(4) requires to be
+ * said. The published words have nothing for a curfew which was broken. */
+function curfewLines({ curfew }: CaseAssessment): Line[] {
+  const { days, broken, credit } = curfew
+  if (days === 0) return []
+  const inDays = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
+  return [
+    {
+      say: [
+        `You have already spent ${inDays(days)} on a tagged bail curfew and had to stay at a particular address for 9 hours or more each day.`,
+        ...(broken > 0 ? [`We reduce this period by ${inDays(broken)} because you broke the conditions of the curfew.`] : []),
+        `Because of this, ${credit === 0 ? 'no days count' : `${credit} ${credit === 1 ? 'day counts' : 'days count'}`} towards your sentence.`,
+        ...(credit > 0 ? ['The Prison Service will calculate how this affects your date of release.'] : []),
+        'If there has been any mistake made in working out this figure, it can be corrected without you having to come back to court.',
+      ].join(' '),
+    },
+  ]
+}
+
 function custodyPart(script: Script, input: PronouncementInput): Part {
   const { assessment, defendant, custody } = input
   const where = defendant.adult21 === false ? 'a young offender institution' : 'prison'
   const custodial = assessment.results.filter((r) => r.custody)
-  const are = custodial.length > 1 ? 'offences are' : 'offence is'
+  const serious = custodial.filter((r) => !onlyRequired(r))
+  const names = namesHere(input)
+  const are =
+    serious.length < custodial.length
+      ? `${offencesOf(names, serious).replace(/^the /, '')} ${serious.length > 1 ? 'are' : 'is'}`
+      : custodial.length > 1
+        ? 'offences are'
+        : 'offence is'
   const made = imposed(input.order.requirements)
   const served = termLines(input)
   const lines: Line[] = []
@@ -898,20 +1252,22 @@ function custodyPart(script: Script, input: PronouncementInput): Part {
       lines.push({
         say: `During the next ${formatMonths(custody.supervisionMonths ?? 0)}, the supervision period, you must also comply with the requirements imposed. This period may end earlier if you complete all of the requirements, and where appropriate, achieve any sentencing plan objectives, but will not affect the operational period.`,
       })
-      lines.push({ say: 'We intend to impose the following requirements:' })
-      lines.push({ list: made.map(({ def, state }) => requirementText(def, state, true)) })
+      lines.push({ say: `We intend to impose the following ${made.length === 1 ? 'requirement' : 'requirements'}:` })
+      lines.push(...requirementLines(script, made, true, input.date))
       lines.push({
         say: 'If you break any of the requirements or are convicted of another offence while on your order, you can expect to serve this prison sentence.',
       })
       lines.push(...SUPERVISION)
     }
     lines.push({ say: 'If your circumstances change you can ask the court to review the order.' })
-    const why = reasons(script, assessment.results)
-    lines.push({
-      say: `We are making this order because the ${are} so serious that custody is the only suitable option.${why.length > 0 ? ' Our reasons are:' : ''}`,
-    })
+    const why = reasons(script, input)
+    const required = minimums(script, input)
+    const because = `We are making this order because the ${are} so serious that custody is the only suitable option.`
+    const lead = why.length > 0 ? 'Our reasons are:' : ''
+    if (required.length === 0) lines.push({ say: [because, lead].filter(Boolean).join(' ') })
+    else lines.push(...(serious.length > 0 ? [{ say: because }] : []), ...required, ...(lead ? [{ say: lead }] : []))
     lines.push(...why)
-    lines.push(...uplifts(assessment.results), ...domestic(assessment.results), ...plea(assessment.results))
+    lines.push(...uplifts(input), ...domestic(input), ...plea(input))
     lines.push(...deportation(script, input))
     if (made.length > 0) lines.push(PROBATION_AFTER)
     return {
@@ -923,7 +1279,18 @@ function custodyPart(script: Script, input: PronouncementInput): Part {
 
   lines.push({ lead: `We are sending you to ${where} for a total period of ${totalOf(assessment.runs)}.`, say: '' })
   lines.push(...served)
-  lines.push({ say: `The ${are} so serious that only an immediate custodial sentence can be justified.` })
+  if (assessment.withServing) {
+    const what = assessment.runs.flat().length > 1 ? 'The total period' : 'This'
+    lines.push({
+      say:
+        assessment.withServing === 'concurrent'
+          ? `${what} will be served at the same time as the sentence you are already serving (concurrently).`
+          : `${what} will be served after the sentence you are already serving (consecutively).`,
+    })
+  }
+  if (serious.length > 0)
+    lines.push({ say: `The ${are} so serious that only an immediate custodial sentence can be justified.` })
+  lines.push(...minimums(script, input))
   if (assessment.mustServe) {
     lines.push({ say: 'The sentence must be immediate custody because we are activating your suspended sentence.' })
   } else if (assessment.presumption === 'applies') {
@@ -935,19 +1302,14 @@ function custodyPart(script: Script, input: PronouncementInput): Part {
     lines.push({
       say: `We are satisfied that the requirement to suspend this sentence does not apply because exceptional circumstances exist: ${closed(circumstances)}`,
     })
-  } else if (assessment.suspendable) {
-    const [because] = notSuspended(script, assessment.exemption, assessment.results.length + newPassed(input) > 1)
+  } else if (assessment.presumption === 'exempt') {
+    const [because] = notSuspended(script, input, assessment.results.length + newPassed(input) > 1)
     if (because) lines.push({ say: `We are satisfied that the requirement to suspend this sentence does not apply because ${because}.` })
   }
-  const why = reasons(script, assessment.results)
+  const why = reasons(script, input)
   if (why.length > 0) lines.push({ say: 'Our reasons are:' }, ...why)
-  lines.push(...uplifts(assessment.results), ...domestic(assessment.results), ...plea(assessment.results, assessment.mustServe))
-  if (custody.taggedDays && custody.taggedDays > 0) {
-    const credit = Math.ceil(custody.taggedDays / 2)
-    lines.push({
-      say: `You have already spent ${custody.taggedDays} ${custody.taggedDays === 1 ? 'day' : 'days'} on a tagged bail curfew and had to stay at a particular address for 9 hours or more each day. Because of this, ${credit} ${credit === 1 ? 'day counts' : 'days count'} towards your sentence. The Prison Service will calculate how this affects your date of release. If there has been any mistake made in working out this figure, it can be corrected without you having to come back to court.`,
-    })
-  }
+  lines.push(...uplifts(input), ...domestic(input), ...plea(input, assessment.mustServe))
+  lines.push(...curfewLines(assessment))
   if (script.tick('remand', 'The Defendant has spent time remanded in custody')) {
     lines.push({ say: 'Any time spent on remand will be calculated by the appropriate authority.' })
   }
@@ -962,13 +1324,13 @@ function communityPart(script: Script, input: PronouncementInput): Part {
   const { assessment, order } = input
   const community = assessment.results.filter((r) => r.pick?.disposal === 'community')
   const several = community.length > 1
-  const names = capital(offencesOf(offenceNames(assessment.results.map((r) => r.matter)), community))
+  const names = capital(offencesOf(namesHere(input), community))
   const made = imposed(order.requirements)
-  const why = reasons(script, assessment.results)
+  const why = reasons(script, input)
   const lines: Line[] = [
     { say: `${names} ${several ? 'are' : 'is'} serious enough for us to make a community order.` },
     {
-      say: `This will last for ${formatMonths(order.months ?? 0)} and will expire on ${sayDate(endDate(input.date, order.months ?? 0))}.`,
+      say: `This will last for ${formatMonths(order.months ?? 0)} and will expire on ${sayDate(lastDay(input.date, order.months ?? 0))}.`,
     },
     {
       say: 'It may end earlier once you complete all of the requirements, and where appropriate, achieve any sentencing plan objectives.',
@@ -976,16 +1338,17 @@ function communityPart(script: Script, input: PronouncementInput): Part {
     {
       say: `You will have to comply with the following ${made.length === 1 ? 'requirement' : 'requirements'}:`,
     },
-    { list: made.map(({ def, state }) => requirementText(def, state, false)) },
+    ...requirementLines(script, made, false, input.date),
     {
       say: 'If you break any of the requirements or are convicted of another offence while on your order, your sentence will be increased or you may be re-sentenced and this can include going to prison.',
     },
     ...SUPERVISION,
     { say: 'If your circumstances change, you can ask the court to review the order.' },
+    ...minimums(script, input),
     ...(why.length > 0 ? [{ say: 'Our reasons are:' }, ...why] : []),
-    ...uplifts(assessment.results),
-    ...domestic(assessment.results),
-    ...plea(assessment.results),
+    ...uplifts(input),
+    ...domestic(input),
+    ...plea(input),
     PROBATION_AFTER,
   ]
   return { title: 'Community order', source: CARDS.community, lines }
@@ -994,39 +1357,41 @@ function communityPart(script: Script, input: PronouncementInput): Part {
 /** Fines and discharges for matters not covered by an order above — and, where
  * there is no order, the reasons that go with them. */
 /** A fine, or that there is none left of it for a Defendant of limited means. */
-const fining = (what: string, now: number, was: number, also = false): string =>
-  now > 0 || was === 0
+const fining = (what: string, now: number, was: number, also = false, excise = false): string => {
+  if (excise)
+    return now > 0 || was === 0
+      ? `For ${what} you must pay an excise penalty of ${pounds(now)}.`
+      : `For ${what} we would have ordered you to pay an excise penalty of ${pounds(was)}, but we are not doing so because of your limited means.`
+  return now > 0 || was === 0
     ? `For ${what} we are ${also ? 'also ' : ''}fining you ${pounds(now)}.`
     : `For ${what} we would have fined you ${pounds(was)}, but we are not fining you because of your limited means.`
+}
 
 function lesserParts(script: Script, input: PronouncementInput, withReasons: boolean): Part[] {
   const { assessment } = input
   const parts: Part[] = []
 
-  const names = offenceNames(assessment.results.map((r) => r.matter))
+  const names = namesHere(input)
   const fines = assessment.results.filter((r) => r.pick?.disposal === 'fine' || r.withOrder)
   if (fines.length > 0) {
     parts.push({
       title: fines.length === 1 ? 'Fine' : 'Fines',
       source: CARDS.money,
-      lines: fines.map((r) => ({ say: fining(offenceOf(names, r), assessment.due.fines[r.matter.key] ?? 0, (r.fine ?? r.withOrder?.fine)?.afterPlea ?? 0, Boolean(r.withOrder)) })),
+      lines: fines.map((r) => ({ say: fining(offenceOf(names, r), assessment.due.fines[r.matter.key] ?? 0, (r.fine ?? r.withOrder?.fine)?.afterPlea ?? 0, Boolean(r.withOrder), assessment.excise.includes(r.matter.key)) })),
     })
   }
 
   const conditional = assessment.results.filter((r) => r.pick?.disposal === 'discharge' && r.pick.kind === 'conditional')
-  for (const r of conditional) {
-    const period = r.pick?.disposal === 'discharge' ? formatMonths(r.pick.months) : ''
-    const because = script.text(
-      `discharge-${r.matter.key}`,
-      `${r.matter.label}: the conditional discharge is made because —`,
-      'e.g. this was an isolated offence and you have no previous convictions',
-    )
+  const periodOf = (r: MatterResult) => (r.pick?.disposal === 'discharge' ? formatMonths(r.pick.months) : '')
+  // Those for the same period are said together.
+  for (const period of new Set(conditional.map(periodOf))) {
+    const its = conditional.filter((r) => periodOf(r) === period)
     parts.push({
       title: 'Conditional discharge',
       source: CARDS.conditional,
       lines: [
         {
-          say: `For ${offenceOf(names, r)} we are making a conditional discharge for ${period} because ${closed(because)} You are not being punished today. However, if you commit any other offence during the next ${period} you can be punished for today’s offence as well as the new offence.`,
+          say: `For ${offencesOf(names, its)} we are making a conditional discharge for ${period}. You are not being punished today. However, if you commit any other offence during the next ${period} you can be punished for today’s ${its.length > 1 ? 'offences' : 'offence'} as well as the new offence.`,
         },
       ],
     })
@@ -1035,94 +1400,123 @@ function lesserParts(script: Script, input: PronouncementInput, withReasons: boo
   const absolute = assessment.results.filter((r) => r.pick?.disposal === 'discharge' && r.pick.kind === 'absolute')
   if (absolute.length > 0) {
     const several = absolute.length > 1
-    const because = script.text(
-      'absolute',
-      'The Defendant does not need to be punished because —',
-      'e.g. the offence was technical and you put it right at once',
-    )
     parts.push({
       title: 'Absolute discharge',
       source: CARDS.absolute,
       lines: [
         {
-          say: `For ${offencesOf(names, absolute)} we are making an absolute discharge. Although you are guilty of the ${several ? 'offences' : 'offence'}, we do not think that you need to be punished because ${because.replace(/[.!?]$/, '')}, but a record of your conviction will be kept.`,
+          say: `For ${offencesOf(names, absolute)} we are making an absolute discharge. Although you are guilty of the ${several ? 'offences' : 'offence'}, we do not think that you need to be punished, but a record of your conviction will be kept.`,
         },
       ],
     })
   }
 
   // The reasons for all of them together. With a heavier sentence passed, they are given with that.
-  const why = withReasons ? reasons(script, assessment.results) : []
-  const rest = withReasons ? [...uplifts(assessment.results), ...domestic(assessment.results), ...plea(assessment.results, assessment.terms.some((t) => t.key === 'sso'))] : []
-  if (why.length + rest.length > 0)
-    parts.push({ title: 'Reasons', own: true, lines: [...(why.length > 0 ? [{ say: 'Our reasons are:' }, ...why] : []), ...rest] })
+  const why = withReasons ? reasons(script, input) : []
+  const rest = withReasons ? [...uplifts(input), ...domestic(input), ...plea(input, assessment.terms.some((t) => t.key === 'sso'))] : []
+  const required = withReasons ? minimums(script, input) : []
+  if (required.length + why.length + rest.length > 0)
+    parts.push({ title: 'Reasons', own: true, lines: [...required, ...(why.length > 0 ? [{ say: 'Our reasons are:' }, ...why] : []), ...rest] })
   return parts
 }
 
-function drivingParts(script: Script, input: PronouncementInput): Part[] {
-  const { driving, endorsable, assessment } = input
-  if (endorsable.length === 0) return []
-  const parts: Part[] = []
-  const keys = endorsable.map((r) => r.matter.key)
-  const disqualified = endorsable.filter((r) => driving.matters[r.matter.key]?.action === 'disqualify')
-  const terms = disqualified.map((r) => driving.matters[r.matter.key]?.term ?? null)
-  const longestTerm = terms.reduce<(typeof terms)[number]>(
-    (best, t) => (t && (!best || termDays(t) > termDays(best)) ? t : best),
-    null,
-  )
-  const totting = driving.totting === 'disqualify'
-  const days = totting ? (driving.tottingMonths ?? 0) * 30.4375 : longestTerm ? termDays(longestTerm) : 0
-  const period = totting ? formatMonths(driving.tottingMonths ?? 0) : longestTerm ? formatTerm(longestTerm) : ''
-
-  if (disqualified.length > 0 || totting) {
-    const immediate = assessment.has.custody && !assessment.suspended
-    const lines: Line[] = [
+/** The words of a disqualification from driving, whatever power it is ordered under. `revoked` is where it ends the licence:
+ * at 56 days or more, or at any length for an offence which is not endorsable. */
+function disqualifiedLines({ period, extension, revoked }: { period: string; extension: number; revoked: boolean }): { opening: Line[]; extended: Line[] } {
+  return {
+    opening: [
       {
         say: `You are disqualified from driving for ${period}. This means you cannot drive any motor vehicle on any road used by the public from this moment until the end of your disqualification. If you drive while disqualified, you will commit a serious offence and you may be sent to custody and disqualified again.`,
       },
       {
-        say:
-          days >= 56
-            ? 'You must apply to the DVLA for a new photocard licence if you wish to drive once your disqualification has ended. You should not drive until you have received your new photocard licence. Your current photocard licence is no longer valid.'
-            : 'The disqualification will be noted on your DVLA driving record. You do not need to hand in your photocard licence, but it is not valid until the disqualification has ended.',
+        say: revoked
+          ? 'You must apply to the DVLA for a new photocard licence if you wish to drive once your disqualification has ended. You should not drive until you have received your new photocard licence. Your current photocard licence is no longer valid.'
+          : 'The disqualification will be noted on your DVLA driving record. You do not need to hand in your photocard licence, but it is not valid until the disqualification has ended.',
       },
-    ]
-    if (script.tick('highRisk', 'The Defendant is a high risk offender')) {
+    ],
+    extended:
+      extension > 0
+        ? [{ say: `The period of your disqualification will be extended by ${daysSaid(extension)} to take into account the custodial sentence imposed.` }]
+        : [],
+  }
+}
+
+/** Reasons as they follow "because", the bench's own running on from it. */
+const saidBecause = (given: Because, reasons: Reason[]): string =>
+  reasonsSaid({ ...given, other: ownFactor((given.other ?? '').trim()) }, reasons)
+
+/** Why the usual consequences do not follow, which has to be said aloud (s.47(1)). Each is said of its offence, unless
+ * that is all there is: with a disqualification for the points as well, or an interim one, it is not. */
+function licenceReasons(input: PronouncementInput): Line[] {
+  const { results, totting } = input.licence
+  const names = namesHere(input)
+  return results.flatMap((r): Line[] => {
+    const what =
+      r.action === 'shorter'
+        ? 'disqualifying you for less than the usual minimum'
+        : r.action === 'points' && r.obligatory
+          ? 'not disqualifying you'
+          : (r.action === 'none' || r.action === 'unknown') && r.rule.points
+            ? r.obligatory
+              ? 'not disqualifying you or endorsing your driving record'
+              : 'not endorsing your driving record'
+            : null
+    if (!what) return []
+    const why =
+      r.action === 'unknown'
+        ? `you did not know of the ${r.rule.unknown}, and had no reason to suspect it`
+        : saidBecause(r.given, r.reasons ?? [])
+    const of = results.length === 1 && !totting?.ban && input.interim.length === 0 ? '' : `For ${offenceOf(names, r)}, `
+    return [{ say: `${of}${of ? 'we' : 'We'} are ${what} because ${why}.` }]
+  })
+}
+
+function drivingParts(script: Script, input: PronouncementInput): Part[] {
+  const { licence, driving } = input
+  const { results, longest, totting, course, test } = licence
+  if (results.length === 0) return []
+  const parts: Part[] = []
+
+  // Every disqualification begins today, so the Defendant is told the one that ends last.
+  if (longest) {
+    const { opening, extended } = disqualifiedLines({
+      period: `${longest.ban.text}${longest.key === null ? ` because your penalty points come to ${licence.total}` : ''}`,
+      extension: longest.ban.extension,
+      revoked: licence.revoked,
+    })
+    const risk = highRisk(licence, driving)
+    const lines = [...opening]
+    if (risk === 'yes' || (risk === 'ask' && script.tick('highRisk', 'The Defendant is a high risk offender'))) {
       lines.push({
         say: 'You must satisfy the DVLA that you are medically fit to drive again. You will need to complete, and pay for, a medical assessment including blood tests.',
       })
     }
-    if (immediate) {
-      lines.push({
-        say: 'The period of your disqualification will be extended to take into account the custodial sentence imposed.',
-      })
-    }
-    parts.push({ title: 'Disqualification', source: CARDS.disqualification, lines })
+    parts.push({ title: 'Disqualification', source: CARDS.disqualification, lines: [...lines, ...extended] })
 
-    if (driving.untilTest) {
-      const test = script.choice('test', 'Which test must be passed?', [
-        { value: 'an extended driving test', label: 'An extended driving test' },
-        { value: 'a driving test', label: 'A driving test' },
-      ])
+    if (test?.on) {
       parts.push({
         title: 'Disqualification until test passed',
         source: CARDS.untilTest,
         lines: [
           {
-            say: `You are also disqualified until you take ${test ?? ''}. This means that once your disqualification period has ended, you will be able to apply for a provisional licence only. When you drive with a provisional licence, you must be supervised by a qualified driver and display L plates on your vehicle. If you do not, you will commit an offence of driving whilst disqualified.`,
+            say: `You are also disqualified until you take ${testName(test.kind)}. This means that once your disqualification period has ended, you will be able to apply for a provisional licence only. When you drive with a provisional licence, you must be supervised by a qualified driver and display L plates on your vehicle. If you do not, you will commit an offence of driving whilst disqualified.`,
           },
         ],
       })
     }
-    const reduction = longestTerm ? courseReduction(termMonths(longestTerm)) : null
-    if (driving.course && reduction) {
-      const by = script.date('courseBy', 'By what date must the course be completed?')
+    if (course?.on) {
+      // Of those it can be offered for, the longest is what is served.
+      const { matter, ban } = results
+        .filter((r) => course.keys.includes(r.matter.key))
+        .reduce((most, r) => (r.ban!.days > most.ban!.days ? r : most))
+      const by = courseBy(input.date, ban!)
+      const which = longest.key === matter.key ? '' : ` for ${offenceOf(namesHere(input), { matter })}`
       parts.push({
         title: 'Drink-drive rehabilitation course',
         source: CARDS.course,
         lines: [
           {
-            say: `We are offering you the opportunity to reduce the period of your disqualification by ${reduction.text} if you successfully complete a drink-driver rehabilitation course by ${by}.`,
+            say: `We are offering you the opportunity to reduce the period of your disqualification${which} by ${course.text} if you successfully complete a drink-driver rehabilitation course by ${by ? sayDate(by) : ''}.`,
           },
           {
             say: 'This course will last at least 16 hours spread over a number of days. You will have to pay the cost of the course.',
@@ -1136,25 +1530,50 @@ function drivingParts(script: Script, input: PronouncementInput): Part[] {
     }
   }
 
-  const points = pointsToday(driving, keys)
-  if (points > 0 && !totting) {
+  if (licence.today > 0 && !totting?.ban) {
     parts.push({
       title: 'Penalty points',
       own: true,
-      lines: [
-        {
-          say: `Your driving record will be endorsed with ${points} penalty ${points === 1 ? 'point' : 'points'}.`,
-        },
-      ],
+      lines: [{ say: `Your driving record will be endorsed with ${licence.today} penalty points.` }],
     })
   }
+  const grounds: Line[] = [
+    ...licenceReasons(input),
+    ...(totting?.action === 'shorter' || totting?.action === 'mitigated'
+      ? [
+          {
+            say: `Your penalty points come to ${licence.total}${
+              totting.action === 'shorter'
+                ? '. We are disqualifying you for less than the usual minimum'
+                : ', but we are not disqualifying you for them'
+            } because ${saidBecause(driving.tottingBecause ?? {}, GROUNDS)}.`,
+          },
+        ]
+      : []),
+  ]
+  if (grounds.length > 0) parts.push({ title: 'Reasons about the licence', own: true, lines: grounds })
   return parts
+}
+
+/** What the costs are of: the prosecution's, and those of keeping and destroying a dog. */
+function costsOf({ money, ancillary, ancillaryContext: ctx }: PronouncementInput): string {
+  const dog = standing(ctx, ancillary).find(({ def }) => def.id === 'dog')?.values
+  const keeping = dogCosts(ctx, dog) > 0 ? `keeping and destroying ${(dog?.name ?? '').trim()}` : ''
+  if (!keeping) return 'the prosecution'
+  return (money.costs ?? 0) > 0 ? `the prosecution and of ${keeping}` : keeping
+}
+
+/** The compensation ordered for one offence, as it ends a sentence: "£50 compensation to Tesco, for the goods taken." Null
+ * where there is none, or none is left of it for a Defendant of limited means. */
+function compensationWords({ assessment, money }: PronouncementInput, key: string): string | null {
+  const amount = assessment.due.compensation[key] ?? 0
+  return amount > 0 ? `${pounds(amount)} compensation to ${closed(money.compensationFor[key] ?? '')}` : null
 }
 
 function moneyParts(input: PronouncementInput): Part[] {
   const { assessment, money } = input
   const parts: Part[] = []
-  const names = offenceNames(assessment.results.map((r) => r.matter))
+  const names = namesHere(input)
   const { due, full } = assessment
   const compensated = assessment.results.filter((r) => (due.compensation[r.matter.key] ?? 0) > 0)
   if (compensated.length > 0) {
@@ -1163,15 +1582,22 @@ function moneyParts(input: PronouncementInput): Part[] {
       source: CARDS.money,
       lines: [
         ...compensated.map((r) => ({
-          say: `For ${offenceOf(names, r)} we order that you pay ${pounds(due.compensation[r.matter.key])} compensation to ${closed(money.compensationFor[r.matter.key] ?? '')}`,
+          say: `For ${offenceOf(names, r)} we order that you pay ${compensationWords(input, r.matter.key)}`,
         })),
       ],
     })
-  } else if (money.noCompensation.trim()) {
+  }
+  // Given offence by offence, so still wanted where others carry compensation.
+  const without = [...assessment.results.map((r) => r.matter.key), ...input.nsp.map((p) => p.key).filter((key) => key.startsWith('charge-'))].some((key) => !full.compensation[key])
+  if (without && money.noCompensation.trim()) {
     parts.push({
       title: 'Compensation',
       own: true,
-      lines: [{ say: `We do not order compensation because ${closed(money.noCompensation)}` }],
+      lines: [
+        {
+          say: `We do not order ${sumOf(full.compensation) > 0 ? 'any other compensation' : 'compensation'} because ${closed(money.noCompensation)}`,
+        },
+      ],
     })
   }
 
@@ -1181,17 +1607,21 @@ function moneyParts(input: PronouncementInput): Part[] {
       say: `You must pay a surcharge of ${pounds(assessment.surcharge.amount)}. This money is used to fund victim services.`,
     })
   }
+  if (due.duty > 0) lines.push({ say: `You must pay ${pounds(due.duty)} in unpaid vehicle excise duty.` })
   if (due.costs > 0) {
-    lines.push({ say: `You must pay ${pounds(due.costs)} towards the cost of the prosecution.` })
+    lines.push({ say: `You must pay ${pounds(due.costs)} towards the cost of ${costsOf(input)}.` })
   }
   if (lines.length > 0) parts.push({ title: 'Surcharge and costs', source: CARDS.costs, lines })
 
+  const penalties = finesPayable(assessment).filter((p) => p.label !== 'Fines')
+  const fined = finesPayable(assessment).find((p) => p.label === 'Fines')
   // In the order they are met in: what is least protected loses most.
   const cut = (
     [
       ['Compensation', sumOf(due.compensation), sumOf(full.compensation)],
       ['Surcharge', due.surcharge.amount, full.surcharge.amount],
-      ['Fines', sumOf(due.fines) + due.breach, sumOf(full.fines) + full.breach],
+      ['Fines', (fined?.now ?? 0) + due.breach, (fined?.was ?? 0) + full.breach],
+      ...penalties.map(({ label, now, was }) => [label, now, was]),
       ['Costs', due.costs, full.costs],
     ] as [string, number, number][]
   ).filter(([, now, was]) => now < was)
@@ -1210,11 +1640,11 @@ function moneyParts(input: PronouncementInput): Part[] {
       ...limited,
       // Taken from their earnings or benefits, how soon they can pay is not theirs to say. If the order
       // fails, the reserve terms in the collection order take its place (Courts Act 2003, Sch 5, para 15).
-      ...(money.payment === 'earnings' || money.payment === 'benefits'
+      ...(assessment.payment === 'earnings' || assessment.payment === 'benefits'
         ? [
             { say: `You have a total of ${pounds(assessment.totalToPay)} to pay.` },
             {
-              say: `We are making ${money.payment === 'earnings' ? 'an attachment of earnings order' : 'a deduction from benefits order'}, which means that this amount will be taken from your ${money.payment === 'earnings' ? 'earnings' : 'benefits'}. If for any reason the order fails, you must pay what is left under reserve terms.`,
+              say: `We are making ${assessment.payment === 'earnings' ? 'an attachment of earnings order' : 'a deduction from benefits order'}, which means that this amount will be taken from your ${assessment.payment === 'earnings' ? 'earnings' : 'benefits'}. If for any reason the order fails, you must pay what is left under reserve terms.`,
             },
           ]
         : [
@@ -1234,187 +1664,435 @@ function moneyParts(input: PronouncementInput): Part[] {
   return parts
 }
 
-function ancillaryParts(script: Script, input: PronouncementInput): Part[] {
-  const made = input.ancillary.made
-  const parts: Part[] = []
-  const v = (id: keyof typeof made, key: string) => (made[id]?.[key] ?? '').trim()
+/** Prohibitions or requirements, as they follow "you must" or "you must not": one in the sentence, several in a list. */
+const orderTerms = (lead: string, terms: string[]): Line[] =>
+  terms.length === 0 ? [] : terms.length === 1 ? [{ say: `${lead} ${closed(terms[0])}` }] : [{ say: `${lead}:` }, { list: terms.map(closed) }]
 
-  if (made.restraining) {
-    parts.push({
-      title: 'Restraining order',
-      source: CARDS.restraining,
-      lines: [
+/** What is said of a requirement's supervisor, whom two of the orders have to name. */
+const supervised = (v: Values): Line[] => {
+  const many = must(v).length > 1
+  return must(v).length === 0
+    ? []
+    : [
         {
-          say: `We are making a restraining order for the purpose of protecting ${v('restraining', 'who')} for ${v('restraining', 'period')}.`,
+          say: `${capital((v.supervisor ?? '').trim())} will supervise your compliance with ${many ? 'these requirements' : 'this requirement'}. You must keep in touch with them in line with any instructions given by them from time to time, and notify them of any change of your home address.`,
         },
-        { say: `During this period you must not ${closed(v('restraining', 'terms'))}` },
-        { say: 'If you do any of these things, you commit a serious offence and could be sent to prison.' },
-      ],
-    })
+      ]
+}
+
+/** What two of the orders have the police told, unless another duty to tell them takes its place. */
+const TELL_POLICE =
+  'you must go to a police station and tell the police your full name, including all other names you may use, and your home address.'
+
+/** A disqualification from driving for an offence which is not endorsable, in the words of the Driving section's. It ends
+ * the licence whatever its length (Road Traffic Offenders Act 1988, s.37(1A)). */
+const disqualified = (period: string, extension: number): Line[] => [
+  {
+    say: `You are disqualified from driving for ${period}. This means you cannot drive any motor vehicle on any road used by the public from this moment until the end of your disqualification. If you drive while disqualified, you will commit a serious offence and you may be sent to custody and disqualified again.`,
+  },
+  {
+    say: 'You must apply to the DVLA for a new photocard licence if you wish to drive once your disqualification has ended. You should not drive until you have received your new photocard licence. Your current photocard licence is no longer valid.',
+  },
+  ...(extension > 0
+    ? [{ say: `The period of your disqualification will be extended by ${extension} ${extension === 1 ? 'day' : 'days'} to take into account the custodial sentence imposed.` }]
+    : []),
+]
+
+/** The Defendant leaves court for custody: immediate custody passed today, or a suspended sentence activated. */
+const inCustody = ({ assessment }: PronouncementInput): boolean => assessment.terms.length > 0 && !assessment.suspended
+
+function ancillaryParts(script: Script, input: PronouncementInput): Part[] {
+  const ctx = input.ancillaryContext
+  const orders = new Map(standing(ctx, input.ancillary).map(({ def, values }) => [def.id, values]))
+  const parts: Part[] = []
+  const has = (id: AncillaryId, say: (v: Values) => Omit<Part, 'title'>, title: string) => {
+    const v = orders.get(id)
+    if (v) parts.push({ title, ...say(v) })
   }
-  if (made.dapo) {
-    parts.push({
-      title: 'Domestic abuse protection order',
+  const at = (v: Values, key: string) => (v[key] ?? '').trim()
+  const notified = notify(script, input).months > 0
+
+  has('restraining', (v) => ({
+    source: CARDS.restraining,
+    lines: [
+      { say: `We are making a restraining order for the purpose of protecting ${at(v, 'who')} ${lasts(v, FURTHER)}.` },
+      ...orderTerms('During this period you must not', mustNot(v)),
+      { say: 'If you do any of these things, you commit a serious offence and could be sent to prison.' },
+    ],
+  }), 'Restraining order')
+
+  has('stalking', (v) => ({
+    own: true,
+    lines: [
+      { say: `We are making a stalking protection order for the purpose of protecting ${at(v, 'who')} ${lasts(v, TWO_YEARS)}.` },
+      ...orderTerms('During this period you must not', mustNot(v)),
+      ...orderTerms('During this period you must', must(v)),
+      ...(notified
+        ? []
+        : [
+            {
+              say: `Within 3 days of being given this order, ${TELL_POLICE} If you change your name or home address, you must tell the police within 3 days of it happening.`,
+            },
+          ]),
+      { say: 'If you do not comply with this order, you commit a serious offence and could be sent to prison.' },
+    ],
+  }), 'Stalking protection order')
+
+  has('dapo', (v) => {
+    // Nobody already bound to notify is bound again by this order (Domestic Abuse Act 2021, s.41(8)).
+    const tells = !notified && !orders.has('stalking')
+    return {
       source: CARDS.dapo,
       lines: [
+        { say: `We are making a domestic abuse protection order for the purpose of protecting ${at(v, 'who')} ${lasts(v, FURTHER)}.` },
+        ...orderTerms('During this period you must not', mustNot(v)),
+        ...orderTerms('During this period you must', must(v)),
+        ...(tells
+          ? [
+              {
+                say: `As part of this order, within 3 days of the order being made, ${TELL_POLICE} If you change your name or home address or if you no longer have a home address, you must tell the police within 3 days of it happening.`,
+              },
+            ]
+          : []),
         {
-          say: `We are making a domestic abuse protection order for the purpose of protecting ${v('dapo', 'who')} for ${v('dapo', 'period')}.`,
+          say: `We make the order because you have been abusive towards ${at(v, 'who')}, and it is necessary and proportionate to protect them from domestic abuse or the risk of it.`,
         },
-        { say: `During this period: ${closed(v('dapo', 'terms'))}` },
         {
-          say: 'As part of this order, within 3 days of the order being made, you must go to a police station and tell the police your full name, including all other names you may use, and your home address. If you change your name or home address or if you no longer have a home address, you must tell the police within 3 days of it happening.',
-        },
-        {
-          say: `We make the order, because ${closed(script.text('dapoWhy', 'Reasons for the domestic abuse protection order, including why its terms are necessary and proportionate', 'e.g. the abuse has continued despite a previous warning'))}`,
-        },
-        {
-          say: 'If you do not comply with this order, including the notification requirement, you will commit a serious offence and could be sent to prison. If your circumstances change, you can ask the court to review the order.',
+          say: `If you do not comply with this order${tells ? ', including the notification requirement' : ''}, you will commit a serious offence and could be sent to prison. If your circumstances change, you can ask the court to review the order.`,
         },
       ],
-    })
-  }
-  if (made.cbo) {
-    parts.push({
-      title: 'Criminal behaviour order',
+    }
+  }, 'Domestic abuse protection order')
+
+  has('cbo', (v) => {
+    const [nots, musts] = [mustNot(v), must(v)]
+    return {
       source: CARDS.cbo,
       lines: [
-        { say: `We are making a criminal behaviour order in this case for ${v('cbo', 'period')}.` },
+        { say: `We are making a criminal behaviour order in this case ${lasts(v, TWO_YEARS)}.` },
         {
-          say: `We find that you have taken part in behaviour that has caused or is likely to cause harassment, alarm or distress and that making an order will help prevent you taking part in this behaviour. We believe this because ${closed(v('cbo', 'why'))}`,
+          say: `We find that you have taken part in behaviour that has caused or is likely to cause harassment, alarm or distress and that making an order will help prevent you taking part in this behaviour. We believe this because ${closed(because(v, CBO_REASONS))}`,
         },
-        { say: `While you are on this order: ${closed(v('cbo', 'terms'))}` },
-        { say: 'If you do any of the things prohibited, or do not carry out the requirements, you will commit an offence and may be sent to custody.' },
+        ...orderTerms('While you are on this order you must not', nots),
+        ...orderTerms('While you are on this order you must', musts),
+        ...supervised(v),
+        {
+          say: `If you ${[...(nots.length > 0 ? ['do any of the things prohibited'] : []), ...(musts.length > 0 ? [`do not carry out the ${musts.length > 1 ? 'requirements' : 'requirement'}`] : [])].join(', or ')}, you will commit an offence and may be sent to custody.`,
+        },
       ],
-    })
-  }
-  if (made.deprivation) {
-    parts.push({
-      title: 'Deprivation order',
+    }
+  }, 'Criminal behaviour order')
+
+  has('binding', (v) => {
+    const [who, period] = [at(v, 'who'), lasts(v, YEAR)]
+    return {
+      source: CARDS.binding,
+      lines: [
+        { say: 'We are thinking of binding you over to keep the peace.' },
+        {
+          say: `This means that ${period.replace('for ', 'for a period of ')} you must keep the peace${who ? `, especially towards ${who}` : ''}. You must refrain from ${closed(at(v, 'refrain'))}`,
+        },
+        { say: `If you break the order you will have to pay up to ${pounds(Number(v.sum) || 0)}. Do you agree to be bound over?` },
+        { say: `You are bound over in the sum of ${pounds(Number(v.sum) || 0)} ${period}.` },
+      ],
+    }
+  }, 'Bind over')
+
+  has('deprivation', (v) => ({ own: true, lines: [{ say: `We order that you be deprived of ${closed(property(v))}` }] }), 'Deprivation order')
+
+  has('restitution', (v) => ({
+    own: true,
+    lines: [{ say: `We order that ${at(v, 'what')} be returned to ${closed(at(v, 'who'))}` }],
+  }), 'Restitution order')
+
+  has('drugs', (v) => {
+    const { destroyed, kept } = forfeited(ctx, v)
+    return {
       own: true,
-      lines: [{ say: `We order that you be deprived of ${closed(v('deprivation', 'what'))}` }],
-    })
-  }
-  if (made.drugs) {
-    parts.push({
-      title: 'Forfeiture',
-      own: true,
-      lines: [{ say: `We order the forfeiture and destruction of ${closed(v('drugs', 'what'))}` }],
-    })
-  }
-  if (made.football) {
-    const custody = input.assessment.has.custody && !input.assessment.suspended
-    parts.push({
-      title: 'Football banning order',
-      source: CARDS.football,
       lines: [
         {
-          say: `We are banning you from entering any premises for the purpose of attending any regulated football match in the UK, for a period of ${v('football', 'period')}. This is to help prevent violence or disorder connected with football matches.`,
-        },
-        {
-          say: `Within 5 days of ${custody ? 'your release from custody' : 'today'} you must report to ${/police|station|office|centre|counter/i.test(v('football', 'station')) ? v('football', 'station') : `${v('football', 'station')} police station`}. The officer will inform you of exactly what you are required to do.`,
-        },
-        {
-          say: 'You will be directed by the Football Orders Banning Authority to surrender your passport to a police station when certain football matches are being played outside the UK.',
-        },
-        {
-          say: 'You will be committing an offence if you break any of the requirements and you could be sent to prison. Once two thirds of the order is complete, you can ask the court to consider ending the order.',
+          say: `We order the ${destroyed ? `forfeiture and destruction of ${destroyed}` : ''}${destroyed && kept ? ', and the ' : ''}${kept ? `forfeiture of ${kept}` : ''}.`,
         },
       ],
-    })
-  }
-  if (made.premises) {
-    const months = v('premises', 'months')
-    parts.push({
-      title: 'Exclusion from licensed premises',
-      source: CARDS.premises,
-      lines: [
-        {
-          say: `Your offending involved violence, or threats of violence, in a public house. Therefore, you are banned from going to ${v('premises', 'where')} for the next ${months} ${Number(months) === 1 ? 'month' : 'months'} unless the landlord gives you express permission.`,
-        },
-        { say: 'If you disobey the order, you commit an offence and could go to prison.' },
-      ],
-    })
-  }
-  if (made.shpo) {
-    parts.push({
-      title: 'Sexual harm prevention order',
+    }
+  }, 'Forfeiture')
+
+  has('driving', (v) => {
+    const term = drivingTerm(v)
+    return { source: CARDS.disqualification, lines: disqualified(term ? formatTerm(term) : '', drivingExtension(ctx)) }
+  }, 'Disqualification')
+
+  has('forfeiture', (v) => ({ own: true, lines: [{ say: `We order that you be deprived of ${closed(vehicleOf(v))}` }] }), 'Forfeiture of vehicle')
+
+  has('football', (v) =>
+    footballSpared(ctx, v)
+      ? { own: true, lines: [{ say: `We do not make a football banning order, because ${closed(because(v, FOOTBALL_REASONS))}` }] }
+      : {
+          source: CARDS.football,
+          lines: [
+            {
+              say: `We are banning you from entering any premises for the purpose of attending any regulated football match in the UK, ${lasts(v, footballLimits(ctx)).replace('for ', 'for a period of ')}. This is to help prevent violence or disorder connected with football matches.`,
+            },
+            {
+              say: `Within 5 days of ${inCustody(input) ? 'your release from custody' : 'today'} you must report to ${/police|station|office|centre|counter/i.test(at(v, 'station')) ? at(v, 'station') : `${at(v, 'station')} police station`}. The officer will inform you of exactly what you are required to do.`,
+            },
+            {
+              say: 'You will be directed by the Football Orders Banning Authority to surrender your passport to a police station when certain football matches are being played outside the UK.',
+            },
+            {
+              say: 'You will be committing an offence if you break any of the requirements and you could be sent to prison. Once two thirds of the order is complete, you can ask the court to consider ending the order.',
+            },
+          ],
+        }, 'Football banning order')
+
+  has('premises', (v) => ({
+    source: CARDS.premises,
+    lines: [
+      {
+        say: `Your offending involved violence, or threats of violence, in a public house. Therefore, you are banned from going to ${at(v, 'where')}${at(v, 'where').includes(',') ? ',' : ''} ${lasts(v, PUB).replace('for ', 'for the next ')}${at(v, 'where').includes(',') ? ',' : ''} unless the landlord gives you express permission.`,
+      },
+      { say: 'If you disobey the order, you commit an offence and could go to prison.' },
+    ],
+  }), 'Exclusion from licensed premises')
+
+  has('shpo', (v) => {
+    const period = lasts(v, FIVE_YEARS)
+    const lead = period.startsWith('until') ? 'Until then' : 'For that period'
+    const sexual = sexualOffences(ctx)
+    return {
       source: CARDS.shpo,
       lines: [
-        { say: `We are making a sexual harm prevention order for a total period of ${v('shpo', 'period')}.` },
+        { say: `We are making a sexual harm prevention order ${period.replace('for ', 'for a total period of ')}.` },
         {
-          say: 'You have been dealt with for a sexual offence and it is necessary to protect the public from sexual harm from you.',
+          say: `${sexual > 0 ? `You have been dealt with for ${sexual > 1 ? 'sexual offences' : 'a sexual offence'} and it` : 'It'} is necessary to protect the public from sexual harm from you.`,
         },
-        { say: `For that period: ${closed(v('shpo', 'terms'))}` },
+        ...orderTerms(`${lead} you must not`, mustNot(v)),
+        ...orderTerms(`${lead} you must`, must(v)),
+        ...supervised(v),
         { say: 'If you breach this order, you commit a serious offence and could be sent to prison.' },
       ],
-    })
-  }
-  if (made.notification) {
-    const custody = input.assessment.has.custody && !input.assessment.suspended
-    const years = v('notification', 'years')
-    parts.push({
-      title: 'Notification requirements',
-      source: CARDS.notification,
-      lines: [
-        {
-          say: `You have been convicted and sentenced for a sexual offence that is listed in Schedule 3 of the Sexual Offences Act 2003. Within 3 days${custody ? ' of your release' : ''} you must also go to a police station and tell them:`,
-        },
-        {
-          list: [
-            'your full name, including all other names you may use',
-            'your date of birth',
-            'your national insurance number',
-            'your bank account, credit and debit card, passport and identity document details',
-            'your main address and any other addresses you may reside at. If you have no main address, every 7 days, you must provide an address or location in the UK where you can regularly be found. You must also notify the police if you stay at an address where anyone under the age of 18 lives.',
-          ],
-        },
-        {
-          say: 'If you change your name or use an address for more than a total of 7 days in a year, you must tell the police within 3 days of it happening. If you intend to travel abroad regardless of the length of the trip, you must give the police 7 days advance notice of your plans. You must confirm your details to the police every 12 months even if they are the same.',
-        },
-        { say: `You must comply with these notification requirements for ${years} ${Number(years) === 1 ? 'year' : 'years'}.` },
-        {
-          say: 'If you do not provide the correct information to the police on time, you will commit an offence and could be sent to prison.',
-        },
-      ],
-    })
-  }
-  if (made.animal) {
-    parts.push({
-      title: 'Disqualification from keeping animals',
+    }
+  }, 'Sexual harm prevention order')
+
+  has('animal', (v) => {
+    const made = animalOrder(ctx, v)
+    const kept = v.deprived === 'no'
+    return {
       source: CARDS.animal,
       lines: [
-        { say: 'You have been convicted of an offence under the Animal Welfare Act.' },
-        {
-          say: `We are making an order that you are disqualified from owning or keeping ${v('animal', 'animals')} for a period of ${v('animal', 'period')}. This is because ${closed(script.text('animalWhy', 'Reasons for the disqualification from keeping animals', 'e.g. the neglect was prolonged'))}`,
-        },
-        { say: 'If you do not comply with this order you will be committing a further offence.' },
+        ...(made.banned
+          ? [
+              { say: 'You have been convicted of an offence under the Animal Welfare Act.' },
+              {
+                say: `We are making an order that you are disqualified from owning or keeping ${animals(v)} ${lasts(v, LIFE).replace(/^for (?=\d)/, 'for a period of ')}. If you do not comply with this order you will be committing a further offence.`,
+              },
+            ]
+          : [
+              {
+                say: `We do not disqualify you from keeping animals${kept ? ', or deprive you of the animal' : ''}, because ${closed(because(v, ANIMAL_REASONS))}`,
+              },
+            ]),
+        ...(made.deprived ? [{ say: `We order that you be deprived of ownership of ${at(v, 'animal')}, which will be disposed of.` }] : []),
       ],
-    })
+    }
+  }, 'Animals')
+
+  has('dog', (v) => {
+    const name = at(v, 'name')
+    const order = dogOrder(ctx, v)
+    const safe = [
+      { say: `We are making a contingent destruction order in respect of ${name}. We are satisfied that ${aside(name)} does not constitute a danger to public safety.` },
+    ]
+    const conditions = dogConditions(v)
+    return {
+      source: order === 'exempt' ? CARDS.dogBannedType : order === 'control' ? CARDS.dogControl : CARDS.dogCustody,
+      lines: [
+        ...(order === 'destroy' ? [{ say: `We order that ${aside(name)} be destroyed.` }] : []),
+        ...(v.danger === 'no' && order === null
+          ? [{ say: `We do not order that ${aside(name)} be destroyed, because we are satisfied that ${aside(name)} does not constitute a danger to public safety.` }]
+          : []),
+        ...(order === 'exempt'
+          ? [
+              ...safe,
+              {
+                say: 'This dog is a banned type and you must now obtain a certificate of exemption. You must do this within two months of this order being made. You will be notified of the steps you need to take to obtain a certificate; this will include that the dog is neutered, micro-chipped and insured. You will also be notified of any additional requirements attached to the certificate.',
+              },
+              { say: 'When in a public place you must also keep the dog muzzled and held securely on a lead by a person aged 16 years or more.' },
+              {
+                say: 'If you do not comply with this order, fail to obtain a certificate of exemption in the required time, or fail to comply with the requirements attached to the certificate, you commit an offence. This may result in you being sent to prison, the dog may be seized and destroyed and you may be ordered to pay the costs of its keep until it is destroyed and for the costs of the destruction.',
+              },
+            ]
+          : []),
+        ...(order === 'control'
+          ? [
+              ...safe,
+              { say: `${capital(aside(name))} must therefore be kept under proper control.` },
+              ...(conditions.length === 1
+                ? [{ say: `In addition we impose the following condition: ${conditions[0]}` }]
+                : conditions.length > 1
+                  ? [{ say: 'In addition we impose the following conditions:' }, { list: conditions }]
+                  : []),
+              {
+                say: 'If this order is not complied with, the dog may be seized and destroyed and you may be ordered to pay the costs of its keep until it is destroyed and for the costs of the destruction.',
+              },
+            ]
+          : []),
+        ...(dogBanned(ctx, v)
+          ? [
+              {
+                say: `We are making an order that you are disqualified from having custody of any dog ${lasts(v, LIFE).replace(/^for (?=\d)/, 'for a period of ')}. If you do not comply with this order you will be committing a further offence.`,
+              },
+            ]
+          : []),
+      ],
+    }
+  }, 'Dangerous dog')
+
+  has('hygiene', (v) => ({
+    own: true,
+    lines: [
+      { say: 'We are making a hygiene prohibition order.' },
+      ...hygieneBans(v).map((ban) => ({ say: `You must not ${closed(ban)}` })),
+    ],
+  }), 'Hygiene prohibition order')
+
+  has('parenting', (v) => ({
+    source: CARDS.parenting,
+    lines: [
+      { say: `We are making a parenting order ${lasts(v, YEAR)}. This is to help prevent you committing another offence of failing to send your child to school.` },
+      {
+        say: `The responsible officer is ${at(v, 'who')} and they will give you instructions about the sessions you must attend to help you to provide better care, protection and support to your child. You must attend these and do as instructed. If you do not, you could be brought back to court and fined.`,
+      },
+      { say: 'You or the officer can ask to review this order at any time.' },
+    ],
+  }), 'Parenting order')
+
+  return parts.filter((part) => part.lines.length > 0)
+}
+
+const YES_NO = [
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No' },
+]
+
+/** What each fact is asked as. */
+const FACT_ASKED: Record<Fact, (name: string) => string> = {
+  victim: (name) => `Was the victim of ${name} under 18 at the time?`,
+  intended: (name) => `Was the sexual offence intended in ${name} against a person under 18?`,
+  image: (name) => `Did any image in ${name} show a person under 16?`,
+  goods: (name) => `Did the goods in ${name} include an indecent photograph of a person under 16?`,
+  purpose: (name) => `Was ${name} committed for the purpose of sexual gratification?`,
+  young: (name) => `Was the Defendant under 18 at the time of ${name}?`,
+}
+
+/** How long a sexual harm prevention order made today lasts, which the requirements last with. */
+function shpoMonths({ today, ancillary, ancillaryContext: ctx }: PronouncementInput): number {
+  if (!['sentence', 'hospital', 'guardianship'].includes(today)) return 0
+  const shpo = standing(ctx, ancillary).find(({ def }) => def.id === 'shpo')
+  return shpo ? (periodOf(shpo.values, FIVE_YEARS) ?? 0) : 0
+}
+
+/** Where the answer to one is kept. */
+export const factKey = (of: Convicted, fact: Fact): string => `notify-${of.key}-${fact}`
+
+/** Whether notification follows, and for how long. What only the bench can say of it is asked, one question at a time,
+ * the answer to one often leaving no other to ask. */
+function notify(script: Script, input: PronouncementInput): Notification {
+  const said = new Map<string, boolean>()
+  for (;;) {
+    const found = notification(input.notification, shpoMonths(input), (of, fact) => said.get(factKey(of, fact)))
+    if (!found.ask) return found
+    const { of, fact } = found.ask
+    const answer = script.choice(factKey(of, fact), FACT_ASKED[fact](of.name), YES_NO)
+    if (answer === null) return found
+    said.set(factKey(of, fact), answer === 'yes')
   }
-  if (made.dog) {
-    parts.push({
-      title: 'Dangerous dog',
-      own: true,
-      lines: [{ say: `We order that ${closed(v('dog', 'order'))}` }],
-    })
+}
+
+const TOLD_POLICE: Line = {
+  list: [
+    'your full name, including all other names you may use',
+    'your date of birth',
+    'your national insurance number',
+    'your bank account, credit and debit card, passport and identity document details',
+    'your main address and any other addresses you may reside at. If you have no main address, every 7 days, you must provide an address or location in the UK where you can regularly be found. You must also notify the police if you stay at an address where anyone under the age of 18 lives.',
+  ],
+}
+
+/** Sexual offences notification, wherever it follows. Nobody orders it: the Defendant is told of it. `next` is when, and
+ * where, they are to be sentenced, where that is not today. */
+function notificationParts(script: Script, input: PronouncementInput, next?: string): Part[] {
+  const { from, perhaps, months } = notify(script, input)
+  if (months === 0) return []
+  const held =
+    input.today === 'hospital' ||
+    input.today === 'remandHospital' ||
+    input.today === 'detain' ||
+    input.bail?.granted === false ||
+    inCustody(input)
+  const within = `ithin 3 days${held ? ' of your release' : ''}`
+  const changes =
+    'If you change your name or use an address for more than a total of 7 days in a year, you must tell the police within 3 days of it happening. If you intend to travel abroad regardless of the length of the trip, you must give the police 7 days advance notice of your plans.'
+  const failing = {
+    say: 'If you do not provide the correct information to the police on time, you will commit an offence and could be sent to prison.',
   }
-  return parts
+  if (next !== undefined) {
+    // One that turns on the victim's age is a sexual offence, still to be sentenced, whatever the age was.
+    const several = from.length + perhaps.length > 1
+    return [
+      {
+        title: 'Notification requirements',
+        source: CARDS.notificationMeanwhile,
+        lines: [
+          {
+            say: `You have been convicted of ${several ? 'sexual offences' : 'a sexual offence'}. You are required w${within} to go to a police station and tell them:`,
+          },
+          TOLD_POLICE,
+          { say: changes },
+          failing,
+          {
+            say: `You will be sentenced for the ${several ? 'offences' : 'offence'} ${next}. At that time you will be told how long these requirements will last.`,
+          },
+        ],
+      },
+    ]
+  }
+  const several = from.length > 1
+  return [
+    {
+      title: 'Notification requirements',
+      source: CARDS.notification,
+      // The builder has no wording for one which follows from the order alone.
+      own: from.length === 0,
+      lines: [
+        {
+          say:
+            from.length === 0
+              ? `Because of the sexual harm prevention order, w${within} you must also go to a police station and tell them:`
+              : `You have been convicted and sentenced for ${several ? 'sexual offences that are' : 'a sexual offence that is'} listed in Schedule 3 of the Sexual Offences Act 2003. W${within} you must also go to a police station and tell them:`,
+        },
+        TOLD_POLICE,
+        { say: `${changes} You must confirm your details to the police every 12 months even if they are the same.` },
+        { say: `You must comply with these notification requirements ${months === Infinity ? 'until further order' : `for ${formatMonths(months)}`}.` },
+        failing,
+      ],
+    },
+  ]
 }
 
 /** The interim disqualification, where the court does not sentence today. */
 function interimPart(input: PronouncementInput): Part[] {
-  return input.interim ? interimFor(input.endorsable) : []
+  return input.interim.length > 0 ? interimFor(input.interim) : []
 }
 
-function interimFor(endorsable: MatterResult[]): Part[] {
-  const names = listed(endorsable.map((r) => r.matter.offence.title))
+function interimFor(offences: string[]): Part[] {
   return [
     {
       title: 'Interim disqualification',
       source: CARDS.interim,
       lines: [
         {
-          say: `For the ${endorsable.length === 1 ? 'offence' : 'offences'} of ${names} we are imposing an interim disqualification. This starts now and will last for a period of six months or until you are sentenced, whichever comes first. When you are sentenced you will be told exactly how long your disqualification will be. Today’s disqualification will count towards any final disqualification that may be imposed.`,
+          say: `For the ${offences.length === 1 ? 'offence' : 'offences'} of ${listed(counting(offences))} we are imposing an interim disqualification. This starts now and will last for a period of six months or until you are sentenced, whichever comes first. When you are sentenced you will be told exactly how long your disqualification will be. Today’s disqualification will count towards any final disqualification that may be imposed.`,
         },
         {
           say: 'You cannot drive any motor vehicle on any road used by the public from this moment. If you drive whilst disqualified, you will commit a serious offence and you may be sent to prison and disqualified again.',
@@ -1424,11 +2102,7 @@ function interimFor(endorsable: MatterResult[]): Part[] {
   ]
 }
 
-const REMAND_BASIS = [
-  { value: 'seriousness', label: 'of the nature and seriousness of the offence and how you might be dealt with for it' },
-  { value: 'record', label: 'of your criminal record and personal background and character' },
-  { value: 'bail', label: 'you have not complied with previous grants of bail' },
-]
+const reasonsContext = (bail: BailDecision): ReasonsContext => ({ several: bail.several, without: bail.withoutReasons })
 
 /** The Crown Court the Defendant is committed to, as it follows "sitting at". */
 const crownCourtPick = (script: Script, how: 'committed' | 'sent' = 'committed'): string =>
@@ -1467,11 +2141,10 @@ function reasonsGiven(
   key: string,
   label: string,
   options: { value: string; label: string }[],
-  basis: Basis,
+  basis: Basis | undefined,
   example: string,
-  optional = false,
 ): string[] {
-  const chosen = script.ticks(key, label, [...options, { value: 'other', label: 'Other' }], optional, basis)
+  const chosen = script.ticks(key, label, [...options, { value: 'other', label: 'Other' }], false, basis)
   const other = chosen.includes('Other') ? script.text(`${key}Other`, 'Specify the other reason', example) : ''
   return [...chosen.filter((c) => c !== 'Other'), ...(other ? [other] : [])]
 }
@@ -1486,19 +2159,20 @@ const RISK_ASKED: Record<Purpose, string> = {
   interview: 'fail to attend an interview with their legal representative',
 }
 
-/** Why the court believes the risks it has found to be real, in the published words for
- * believing the like on a remand. */
-function reasonsForRisks(script: Script, risks: Purpose[]): Line[] {
-  if (risks.length === 0) return []
+/** Why the court believes the risks it has found to be real, from the reasons there would be for believing the
+ * like on a remand. */
+function reasonsForRisks(script: Script, bail: BailDecision): Line[] {
+  const { risks } = bail
   const asked = risks.map((r) => RISK_ASKED[r])
   const all = asked.length > 1 ? `${asked.slice(0, -1).join(', ')} or ${asked[asked.length - 1]}` : asked[0]
+  const { options, example } = reasonsFor(risks, reasonsContext(bail))
   const reasons = reasonsGiven(
     script,
     'riskReasons',
     `What are your reasons for believing that there is a real risk that the Defendant will ${all}?`,
-    REMAND_BASIS,
+    options,
     REASONS_FOR_CONDITIONS,
-    'e.g. you have no fixed abode',
+    example,
   )
   return reasons.length > 0 ? [{ say: 'We believe this because:' }, { list: reasons }] : []
 }
@@ -1518,9 +2192,10 @@ function despiteOpposition(script: Script, bail: BailDecision): Line[] {
     REASONS_FOR_GRANTING_BAIL,
   )
   if (opposed !== 'yes') return []
+  const count = bail.conditions.length + bail.compulsory.length
   const answer =
-    bail.conditions.length > 0
-      ? `adequately addressed by the bail ${bail.conditions.length > 1 ? 'conditions' : 'condition'} we have specified`
+    count > 0
+      ? `adequately addressed by the bail ${count > 1 ? 'conditions' : 'condition'} we have specified`
       : 'not sufficiently made out'
   return [{ say: `We believe that the concerns raised by the prosecution in opposing bail are ${answer}.` }]
 }
@@ -1533,16 +2208,20 @@ function monitoringPower({ under, suspended, because }: Monitored): string {
   return `We have imposed electronic monitoring under ${under} because ${reasons}.`
 }
 
+/** Whether a GPS tag, which needs nothing installed at home, is fitted before the Defendant leaves. */
+const whereFitted = (script: Script) =>
+  script.choice('tagWhere', 'Where is the GPS tag to be fitted?', [
+    { value: 'court', label: 'At court' },
+    { value: 'home', label: 'At home' },
+  ])
+
+const tagAddress = (script: Script): string =>
+  script.text('tagAddress', 'At what address is the tag to be fitted?', 'e.g. 12 High Road, Wood Green, London, N22 6BX')
+
 /** Being tagged, as the published pronouncement explains it. */
 function tagging(script: Script, monitored: Monitored, date: Date): Line[] {
   const { conditions, gps, curfew } = monitored
-  // A GPS tag needs nothing installed at home, so it can be fitted before the Defendant leaves.
-  const where = gps
-    ? script.choice('tagWhere', 'Where is the GPS tag to be fitted?', [
-        { value: 'court', label: 'At court' },
-        { value: 'home', label: 'At home' },
-      ])
-    : 'home'
+  const where = gps ? whereFitted(script) : 'home'
   const atCourt = where === 'court'
   const lines: Line[] = [
     { say: `The following ${conditions.length === 1 ? 'condition' : 'conditions'} will be electronically monitored:` },
@@ -1553,13 +2232,58 @@ function tagging(script: Script, monitored: Monitored, date: Date): Line[] {
   ]
   // Without a tagged curfew there is no time the Defendant has to be in for it to be fitted.
   if (!curfew && where === 'home') {
-    const address = monitored.address || script.text('tagAddress', 'At what address is the tag to be fitted?', 'e.g. 12 High Road, Wood Green, London, N22 6BX')
+    const address = monitored.address || tagAddress(script)
     const until = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 2)
     lines.push({
       say: `You must remain at ${address} between 5pm and midnight until ${sayDate(until)}, so your tag can be fitted and the monitoring equipment installed. This condition will end once the tag has been fitted. You must co-operate with the fitting of the tag and installation of the monitoring equipment.`,
     })
   }
   return lines
+}
+
+/** The next hearing here, which can be put off only so far after conviction: 3 weeks in custody, 4 on bail, or the
+ * 28 days of a remand to hospital (Magistrates' Courts Act 1980, s.10(3); Powers of Criminal Courts (Sentencing)
+ * Act 2000, s.11(2); Mental Health Act 1983, s.35(7)). */
+const nextHearing = (script: Script, input: PronouncementInput): string =>
+  script.when(
+    'nextHearing',
+    'When is the next hearing?',
+    dayAfter(input.today === 'remandHospital' || input.bail?.granted ? 28 : 21, ukToday(input.date)),
+  )
+
+/** Why bail is granted to a Defendant who tested positive and refused to be assessed, where that is so. */
+function despiteDrugs(script: Script, bail: BailDecision): Line[] {
+  if (!bail.drugsRefused) return []
+  const why = reasonsGiven(
+    script,
+    'noRiskReasons',
+    'What are your reasons for believing that there is no significant risk of the Defendant committing an offence while on bail?',
+    reasonsForNoRisk(reasonsContext(bail)),
+    undefined,
+    'e.g. you are due to start a residential rehabilitation programme',
+  )
+  return [
+    {
+      say: 'We are satisfied that even though you have tested positive for Class A drugs and refused treatment there is no significant risk of you committing further offences because:',
+    },
+    { list: why },
+  ]
+}
+
+/** Why each thing for which bail is refused is believed. */
+function reasonsForBelief(script: Script, bail: BailDecision, beliefs: Belief[], protection: boolean): Line[] {
+  if (beliefs.length === 0 && !protection) return []
+  const { options, example } = reasonsFor([...beliefs, ...(protection ? (['protection'] as const) : [])], reasonsContext(bail))
+  const reasons = reasonsGiven(
+    script,
+    beliefs.length > 0 ? 'remandBasis' : 'protectionReasons',
+    whyBelieved(beliefs, protection),
+    options,
+    // With no right to bail, the question before this has said so.
+    bail.right ? reasonsForWithholdingBail(true) : undefined,
+    example,
+  )
+  return reasons.length > 0 ? [{ say: 'We believe this because:' }, { list: reasons }] : []
 }
 
 /** Bail, or the remand, where the Defendant leaves court with the case
@@ -1571,17 +2295,19 @@ function bailPart(
   crownOrder = false,
   /** What else the Defendant is to appear for: the trial of what is sent for it. */
   too = '',
+  /** The offences it is for, where the Defendant is held from today for something else. */
+  only: string[] = [],
 ): Part[] {
   const bail = input.bail
   if (!bail) return []
   const crown = crownCourt !== null
-  const when = script.when(
-    crown ? 'crownHearing' : 'nextHearing',
-    crown ? 'When is the Defendant to appear at the Crown Court?' : 'When is the next hearing?',
-  )
+  const when = crown
+    ? script.when('crownHearing', 'When is the Defendant to appear at the Crown Court?')
+    : nextHearing(script, input)
   // Named in full each time it is said: which court, on what date, at what time and
   // in which courtroom.
   const where = crown ? `the Crown Court sitting at ${crownCourt}` : 'this court'
+  const youAre = only.length > 0 ? `For the ${only.length === 1 ? 'offence' : 'offences'} of ${listed(counting(only))}, you are` : 'You are'
   // Said first where it is so, since it is the footing the decision that follows is
   // made on. The only Defendant without the right here is one already convicted and
   // not being adjourned for a report.
@@ -1610,9 +2336,10 @@ function bailPart(
   if (!bail.granted) {
     const remanded: Line = {
       say: crown
-        ? `You are remanded ${crownOrder ? 'into' : 'in'} custody to appear before ${where} on ${when}.`
-        : `You are remanded in custody ${too ? `to appear before ${where} on ${when}${too}` : `until ${when}`}.`,
+        ? `${youAre} remanded ${crownOrder ? 'into' : 'in'} custody to appear before ${where} on ${when}.`
+        : `${youAre} remanded in custody ${too ? `to appear before ${where} on ${when}${too}` : `until ${when}`}.`,
     }
+    // Not where a judge of the Crown Court is to decide about bail first.
     if (bail.barred)
       return [
         {
@@ -1622,7 +2349,7 @@ function bailPart(
             { say: BARRED[bail.barred] },
             bail.barred === 'murder'
               ? {
-                  say: `You are remanded in custody to be brought before a judge of the Crown Court, who must decide about bail by the end of ${dayInWords(lastCourtDay(2, ukToday(input.date)))}.`,
+                  say: `${youAre} remanded in custody to be brought before a judge of the Crown Court, who must decide about bail by the end of ${dayInWords(lastCourtDay(2, ukToday(input.date)))}.`,
                 }
               : remanded,
           ],
@@ -1631,13 +2358,14 @@ function bailPart(
     // With no right to bail, no exception to it has been found and none is recited:
     // bail is refused in the court's discretion, for the reasons the court gives.
     if (!bail.right || bail.grounds.length === 0) {
+      const { options, example } = reasonsFor(['surrender', 'offend', 'interfere', 'protection'], reasonsContext(bail))
       const why = reasonsGiven(
         script,
         'refusalReasons',
         'What are your reasons for refusing bail?',
-        REMAND_BASIS,
+        options,
         reasonsForWithholdingBail(bail.right),
-        'e.g. you have twice failed to attend court in these proceedings',
+        example,
       )
       const refused: Line[] = [{ say: 'We are not granting you bail because:' }, { list: why }]
       return [
@@ -1653,61 +2381,68 @@ function bailPart(
       ]
     }
     // With the right to bail, the reasons are the exceptions the bail decision found
-    // made out — said to the Defendant, not asked for again.
-    const basis = bail.mustRefuse
-      ? []
-      : reasonsGiven(
-      script,
-      'remandBasis',
-      'What are your reasons for believing this?',
-      REMAND_BASIS,
-      reasonsForWithholdingBail(true),
-      'e.g. you have twice failed to attend court in these proceedings',
-      true,
-    )
+    // made out — said to the Defendant, not asked for again. Only what was believed has reasons
+    // to be given: a fact is its own.
+    const believed = believedOf(bail.grounds)
+    const associated = believed.includes('associated')
+      ? script.text('associatedPerson', 'Who is the associated person?', 'e.g. Jane Smith')
+      : ''
+    const said = exceptionsSaid(bail.grounds, { ...bail, associated })
+    const basis = reasonsForBelief(script, bail, believed, bail.grounds.some((g) => g.key === 'protection'))
     return [
       {
         title: 'Remand in custody',
         source: CARDS.remand,
         lines: [
           ...(crownOrder ? [] : [remanded]),
-          { say: 'We are not granting you bail because:' },
-          { list: bail.grounds.map(toYou) },
-          ...(basis.length > 0 ? [{ say: 'We believe this because:' } as Line, { list: basis } as Line] : []),
+          { say: said.lead },
+          { list: said.list },
+          ...basis,
           ...(crownOrder ? [remanded] : []),
         ],
       },
     ]
   }
   const offence = `If you do not come back to court at ${too ? 'those dates and times' : 'that date and time'}, you may commit an offence. You could be arrested, fined or sent to prison. If you commit an offence while on bail, your sentence will be greater.`
-  if (bail.conditions.length === 0) {
+  const { compulsory, conditions } = bail
+  if (conditions.length + compulsory.length === 0) {
     return [
       {
         title: 'Unconditional bail',
         source: CARDS.bailUnconditional,
         lines: [
           ...noRight,
-          { say: `You are granted unconditional bail to appear before ${where} on ${when}${too}. ${offence}` },
+          { say: `${youAre} granted unconditional bail to appear before ${where} on ${when}${too}. ${offence}` },
+          ...despiteDrugs(script, bail),
           ...despiteOpposition(script, bail),
         ],
       },
     ]
   }
-  const { risks, monitored } = bail
-  const several = bail.conditions.length > 1
-  const believed = reasonsForRisks(script, risks)
+  // A condition the Act requires is not for any risk, so with no other there is no risk to be said.
+  const risks = conditions.length > 0 ? bail.risks : []
+  const { monitored } = bail
+  const believed = risks.length > 0 ? reasonsForRisks(script, bail) : []
   // Asked before anything about a tag, though it is said last.
+  const drugs = despiteDrugs(script, bail)
   const opposition = despiteOpposition(script, bail)
-  const drugs = bail.drugsRefused
-    ? script.text('drugsReason', 'There is no significant risk of further offences because —', 'e.g. you have since referred yourself for treatment')
-    : ''
+  const these = (list: string[]) => (list.length > 1 ? 'conditions' : 'condition')
+  const otherwise = 'If you do not, you could be arrested and brought back to court, where your bail will be reconsidered.'
   return [
     {
       title: 'Conditional bail',
       source: CARDS.bailConditional,
       lines: [
         ...noRight,
-        { say: `You are granted bail with conditions to appear before ${where} on ${when}${too}. ${offence}` },
+        { say: `${youAre} granted bail with conditions to appear before ${where} on ${when}${too}. ${offence}` },
+        ...(compulsory.length > 0
+          ? [
+              {
+                say: `You must comply with the following ${these(compulsory)}${conditions.length > 0 ? ':' : `. ${otherwise}`}`,
+              },
+              { list: compulsory },
+            ]
+          : []),
         // Not in the published words, which go straight to the conditions.
         ...(risks.length === 1
           ? [{ say: `We are satisfied that there is a real risk that ${REAL_RISK[risks[0]]}.` }]
@@ -1715,14 +2450,16 @@ function bailPart(
             ? [{ say: 'We are satisfied that there is a real risk that:' }, { list: risks.map((r) => REAL_RISK[r]) }]
             : []),
         ...believed,
-        {
-          say: `${
-            risks.length > 0
-              ? `Because of that, we find the following ${several ? 'conditions' : 'condition'} necessary. You must comply with ${several ? 'them' : 'it'}.`
-              : `You must comply with the following ${several ? 'conditions' : 'condition'}.`
-          } If you do not, you could be arrested and brought back to court, where your bail will be reconsidered.`,
-        },
-        { list: bail.conditions },
+        ...(conditions.length > 0
+          ? [
+              {
+                say: `Because of that, we ${compulsory.length > 0 ? 'also ' : ''}find the following ${these(conditions)} necessary. You must comply with ${
+                  compulsory.length > 0 ? 'all of your conditions' : conditions.length > 1 ? 'them' : 'it'
+                }. ${otherwise}`,
+              },
+              { list: conditions },
+            ]
+          : []),
       ],
     },
     ...(monitored
@@ -1733,13 +2470,7 @@ function bailPart(
       source: CARDS.bailConditional,
       lines: [
         ...(monitored ? [{ say: monitoringPower(monitored) }] : []),
-        ...(bail.drugsRefused
-          ? [
-              {
-                say: `We are satisfied that even though you have tested positive for Class A drugs and refused treatment there is no significant risk of you committing further offences because ${closed(drugs)}`,
-              },
-            ]
-          : []),
+        ...drugs,
         ...opposition,
       ],
     },
@@ -1751,7 +2482,9 @@ const CROWN_ORDER_WORDS: Record<
   string,
   {
     imposed: [string, string]
-    during: [string, string]
+    /** When it was committed, as a further offence breaches it; null where it is enough that the Defendant is
+     * convicted while the order is in force. */
+    during: [string, string] | null
     /** The order as a further offence breaches it; null where it does not. */
     breached: [string, string] | null
     /** What it now lays the Defendant open to, by whether it was for several offences. */
@@ -1771,7 +2504,7 @@ const CROWN_ORDER_WORDS: Record<
   },
   CO: {
     imposed: ['a community order', 'community orders'],
-    during: ['while the community order was in force', 'while the community orders were in force'],
+    during: null,
     breached: null,
     liable: (several) =>
       `The community order is now liable to be revoked, and you may be re-sentenced for the original ${several ? 'offences' : 'offence'}.`,
@@ -1811,13 +2544,15 @@ function crownOrderCommittal(
     ]
   })
   const severalOrders = c.crownOrders.length > 1
-  const fresh = [...c.s14, ...c.s18, ...c.s20]
+  const s15 = c.dangerous?.offences ?? []
+  const fresh = [...c.s14, ...s15, ...c.s18, ...c.s20]
   const convicted = [...fresh, ...c.notSent]
   const also = `We are also committing your new ${fresh.length === 1 ? 'conviction' : 'convictions'}${c.notSent.length > 0 ? ` for ${listed(counting(fresh))}` : ''} to the Crown Court to be sentenced at the same time`
   // Each new offence goes up under the power that reaches it, and is named only
   // where several divide them.
   const powers = [
     { offences: c.s14, law: 'Section 14 of the Sentencing Act 2020' },
+    { offences: s15, law: 'Section 15 of the Sentencing Act 2020' },
     { offences: c.s18, law: 'Section 18 of the Sentencing Act 2020' },
     { offences: c.s20, law: c.alongside },
   ].filter((p) => p.offences.length > 0)
@@ -1834,6 +2569,7 @@ function crownOrderCommittal(
   // Named only where some of the orders are breached and some are not; otherwise
   // "the order" says it.
   const breached = kinds.filter((k) => k.words.breached)
+  const during = listed(kinds.flatMap((k) => (k.words.during ? [k.words.during[k.n]] : [])))
   const breaching =
     breached.length === 0
       ? ''
@@ -1844,7 +2580,7 @@ function crownOrderCommittal(
 
   return [
     `The Crown Court previously imposed ${imposed}.`,
-    `You are now convicted of ${convicted.length === 1 ? 'a new offence' : 'new offences'} of ${listed(counting(convicted))} committed ${listed(kinds.map((k) => k.words.during[k.n]))}${breaching}.`,
+    `You are now convicted of ${convicted.length === 1 ? 'a new offence' : 'new offences'} of ${listed(counting(convicted))} ${during ? `committed ${during}` : 'while the community order is in force'}${breaching}.`,
     ...kinds.map((k) => k.words.liable(k.convictions)),
     `Because the Crown Court imposed the ${severalOrders ? 'orders' : 'order'}, only they can decide what should happen regarding ${listed(kinds.map((k) => k.words.your[k.n]))}.`,
     `We are therefore committing you to ${sitting} under ${provisions}.`,
@@ -1854,8 +2590,13 @@ function crownOrderCommittal(
           `The ${c.s14.length === 1 ? 'offence' : 'offences'} of ${listed(counting(c.s14))} ${c.s14.length === 1 ? 'is' : 'are'} so serious that you need greater punishment than we can give.`,
         ]
       : []),
+    ...(c.dangerous ? [dangerousWords(c.dangerous.kinds)] : []),
   ].join(' ')
 }
+
+/** Why the Defendant goes to the Crown Court as a dangerous offender. */
+const dangerousWords = (kinds: string): string =>
+  `We believe that you pose a significant risk of serious harm to members of the public by the commission of further ${kinds} offences. Only the Crown Court can decide whether you should be given an extended sentence.`
 
 /** The committal for a restriction order, the Defendant detained in hospital or in
  * custody in the meantime. The builder has no wording for it: this follows its hospital order, and
@@ -1886,22 +2627,31 @@ function besideOrder(input: PronouncementInput): Part[] {
 }
 
 /** Everything taking no separate penalty. A prior order then goes on, but that a community order can be
- * revoked for all that its offences are not sentenced again. */
-function passedLines(passed: CommittalName[]): Line[] {
-  const offences = passed.filter((p) => orderKept(p.key) === null).map((p) => p.title)
+ * revoked for all that its offences are not sentenced again. `input` is given where there are sentences beside it, and its
+ * offences are then named among all of those dealt with. */
+function passedLines(passed: CommittalName[], input?: PronouncementInput): Line[] {
+  const named = (p: CommittalName) => (p.offences ? listed(counting(p.offences)) : p.title)
+  const taken = passed.filter((p) => orderKept(p.key) === null).map((p): Named => ({ matter: passedMatter(p) }))
+  const names = input ? namesHere(input) : offenceNames(taken.map((p) => p.matter))
+  // One for which compensation is ordered is spoken of by itself, with what is to be paid.
+  const paying = (p: Named) => input && compensationWords(input, p.matter.key)
+  const plain = taken.filter((p) => !paying(p))
   const co = passed.find((p) => orderKept(p.key) === 'co')
   // A discharge is named by its offence where the others it was imposed with are dealt with.
   const cds = passed.filter((p) => orderKept(p.key) === 'cd' && !p.apart).length
-  const apart = passed.filter((p) => p.apart).map((p) => p.title)
+  const apart = passed.filter((p) => p.apart).map(named)
   const left = [
     ...(co && co.co !== 'revoke' ? ['community order'] : []),
     ...(cds > 0 ? [`conditional ${cds > 1 ? 'discharges' : 'discharge'}`] : []),
     ...(apart.length > 0 ? [`conditional discharge for ${listed(apart)}`] : []),
   ]
   return [
-    ...(offences.length > 0 ? [{ say: noSeparateWords(offences) }] : []),
+    ...(plain.length > 0 ? [{ say: `For ${offencesOf(names, plain)} there will be no separate penalty.` }] : []),
+    ...taken
+      .filter(paying)
+      .map((p) => ({ say: `For ${offenceOf(names, p)} there will be no separate penalty, but we order that you pay ${paying(p)}` })),
     ...(co?.co === 'revoke'
-      ? [{ say: `We are revoking the community order you were given for ${co.title}, with no separate penalty.` }]
+      ? [{ say: `We are revoking the community order you were given for ${named(co)}, with no separate penalty.` }]
       : []),
     ...(left.length > 0
       ? [{ say: `We are taking no action on your ${listed(left)}, which ${left.length > 1 || cds > 1 ? 'stay' : 'stays'} in force.` }]
@@ -1914,6 +2664,10 @@ function passedLines(passed: CommittalName[]): Line[] {
 function untilAdmission(admission: Admission | null): string {
   return admission?.safety ? ` and until then you will be kept in a place of safety at ${admission.safety}` : ''
 }
+
+/** Why a case goes up for a restriction order, whichever power commits it. */
+const RESTRICTION =
+  'We have considered your medical reports and all the circumstances. We think that you should be detained in hospital for treatment and that a Restriction Order should also be made. Only the Crown Court can make a Restriction Order.'
 
 function detainedParts(script: Script, input: PronouncementInput): Part[] {
   const d = input.detained
@@ -1928,9 +2682,7 @@ function detainedParts(script: Script, input: PronouncementInput): Part[] {
       title: 'Committal for a restriction order',
       own: true,
       lines: [
-        {
-          say: 'We have considered your medical reports and all the circumstances. We think that you should be detained in hospital for treatment and that a Restriction Order should also be made. Only the Crown Court can make a Restriction Order.',
-        },
+        { say: RESTRICTION },
         d.crownOrders.length > 0
           ? {
               say: crownOrderCommittal(
@@ -1939,6 +2691,7 @@ function detainedParts(script: Script, input: PronouncementInput): Part[] {
                   s18: [],
                   s20: [...d.offences, ...d.along],
                   orders: d.orders,
+                  combined: false,
                   crownOrders: d.crownOrders,
                   noSeparate: [],
                   notSent: [],
@@ -1953,7 +2706,7 @@ function detainedParts(script: Script, input: PronouncementInput): Part[] {
         ...(d.orders.length > 0
           ? [
               { say: 'The following will also be dealt with at the same time by the Crown Court:' } as Line,
-              { list: d.orders } as Line,
+              { list: d.orders.map(yourOrder) } as Line,
             ]
           : []),
         {
@@ -2016,9 +2769,9 @@ export interface Pronouncement {
 export function pronounce(input: PronouncementInput, details: Details): Pronouncement {
   const script = new Script(details)
   const { assessment } = input
-  const eitherWay = assessment.results.some((r) => r.matter.offence.classification?.kind === 'either_way')
   const imprisonable =
     input.sent.length > 0 ||
+    input.committal?.custodial === true ||
     input.sso !== null ||
     assessment.results.some((r) => r.matter.offence.classification?.kind !== 'summary_non_imprisonable')
   // Where something is sent for trial and the rest is not committed with it, that is said first,
@@ -2037,33 +2790,45 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
         ),
       ]
     : []
+  // What the Defendant is told of a pre-sentence report, wherever sentencing is adjourned for one.
+  const probation = (kind: string, meeting: string): Line[] => [
+    {
+      say: `You must see and co-operate with a probation officer who will prepare ${kind} which will give us more information about you. You may be asked questions to help them consider whether you are suitable for a particular sentence. This is not an indication of the sentence you may be given. The court may impose any sentence that the law allows${imprisonable ? ', including a custodial sentence' : ''}.`,
+    },
+    ...(meeting ? [{ say: meeting }] : []),
+    ...(assessment.canCommit
+      ? [{ say: 'We could still commit you to the Crown Court for a greater sentence than we can impose.' }]
+      : []),
+  ]
+  // How the Defendant is held until the trial, where everything else is dealt with today.
+  const untilTrial = (): Part[] => (sentAlone ? bailPart(script, input, trialCourt, false, '', input.heldToday ? input.sent.map((c) => c.title) : []) : [])
   const done = (parts: Part[]): Pronouncement => ({ parts: [...trial, ...parts], asks: script.asks, open: script.open })
+
+  // When a Defendant told of notification in the meantime is to be sentenced, as the hearing itself is asked for.
+  const adjourned = () => `on ${nextHearing(script, input)}`
+  const atCrownCourt = () =>
+    `at the Crown Court sitting at ${crownCourtPick(script)} on ${script.when('crownHearing', 'When is the Defendant to appear at the Crown Court?')}`
 
   switch (input.today) {
     case 'psr': {
       const until = input.psrToday
         ? `${script.time('psrTime', 'Until what time today is the case put back?')} today`
-        : script.when('nextHearing', 'When is the next hearing?')
+        : nextHearing(script, input)
       // Not where the report is made today: the Defendant is seen at court, at once.
-      const meeting = input.psrToday ? '' : probationMeeting(script)
+      const meeting = input.psrToday ? '' : probationMeeting(script, input)
       return done([
         {
           title: 'Adjournment for a pre-sentence report',
           source: CARDS.psr,
           lines: [
             { say: `We are putting your case back until ${until}.` },
-            {
-              say: `You must see and co-operate with a probation officer who will prepare ${input.psrToday ? 'an oral report' : 'a written report'} which will give us more information about you. You may be asked questions to help them consider whether you are suitable for a particular sentence. This is not an indication of the sentence you may be given. The court may impose any sentence that the law allows${imprisonable ? ', including a custodial sentence' : ''}.`,
-            },
-            ...(meeting ? [{ say: meeting }] : []),
-            ...(eitherWay
-              ? [{ say: 'We could still commit you to the Crown Court for a greater sentence than we can impose.' }]
-              : []),
+            ...probation(input.psrToday ? 'an oral report' : 'a written report', meeting),
           ],
         },
         ...interimPart(input),
+        ...(input.psrToday ? [] : notificationParts(script, input, `on ${until}`)),
         // With the report made today, only what is sent for trial is still to be bailed for.
-        ...(input.psrToday ? (sentAlone ? bailPart(script, input, trialCourt) : []) : bailPart(script, input, null, false, trialToo)),
+        ...(input.psrToday ? untilTrial() : bailPart(script, input, null, false, trialToo)),
       ])
     }
 
@@ -2085,17 +2850,19 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
           lines: [
             { say: `We need ${input.doctors === 'one' ? 'a medical report from a doctor' : 'medical reports from two doctors'} before we decide how to deal with you for your ${assessment.results.length === 1 ? 'offence' : 'offences'}.` },
             {
-              say: `Your case will be heard on ${script.when('nextHearing', 'When is the next hearing?')}.`,
+              say: `Your case will be heard on ${nextHearing(script, input)}.`,
             },
+            ...(input.withPsr ? probation('a written report', probationMeeting(script, input)) : []),
           ],
         },
         ...interimPart(input),
+        ...notificationParts(script, input, adjourned()),
         ...bailPart(
           script,
           bail?.granted
             ? {
                 ...input,
-                bail: { ...bail, conditions: [...examination(), ...bail.conditions.filter((c) => c !== examinationCondition(input.doctors))] },
+                bail: { ...bail, compulsory: [...examination(), ...bail.compulsory.filter((c) => c !== examinationCondition(input.doctors))] },
               }
             : input,
           null,
@@ -2146,8 +2913,12 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
               ...priorParts(input),
               ...besideOrder(input),
               ...drivingParts(script, input),
+              ...moneyParts(input),
+              ...ancillaryParts(script, input),
             ]
           : []),
+        ...notificationParts(script, input),
+        ...untilTrial(),
         UNDERSTAND,
       ])
 
@@ -2179,12 +2950,22 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
         ...priorParts(input),
         ...besideOrder(input),
         ...drivingParts(script, input),
+        ...moneyParts(input),
+        ...ancillaryParts(script, input),
+        ...notificationParts(script, input),
+        ...untilTrial(),
         UNDERSTAND,
       ])
     }
 
     case 'detain':
-      return done([...detainedParts(script, input), UNDERSTAND])
+      return done([
+        ...detainedParts(script, input),
+        ...drivingParts(script, input),
+        ...notificationParts(script, input, atCrownCourt()),
+        ...untilTrial(),
+        UNDERSTAND,
+      ])
 
     // The builder has no wording for this adjournment: it opens as the one for a
     // pre-sentence report does.
@@ -2195,7 +2976,7 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
           own: true,
           lines: [
             {
-              say: `We are putting your case back until ${script.when('nextHearing', 'When is the next hearing?')}.`,
+              say: `We are putting your case back until ${nextHearing(script, input)}.`,
             },
             {
               say: input.awaiting === 'crownPlace'
@@ -2219,6 +3000,7 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
           ],
         },
         ...interimPart(input),
+        ...notificationParts(script, input, adjourned()),
         ...bailPart(script, input, null, false, trialToo),
       ])
 
@@ -2239,11 +3021,13 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
               say: `You are therefore remanded to hospital. You will be taken to ${hospital} ${admission?.today ? 'today' : `within the next 7 days${untilAdmission(admission)}`}.`,
             },
             {
-              say: `Your case will be heard on ${script.when('nextHearing', 'When is the next hearing?')}. You will be detained in the hospital until then, unless the court ends the remand sooner.`,
+              say: `Your case will be heard on ${nextHearing(script, input)}. You will be detained in the hospital until then, unless the court ends the remand sooner.`,
             },
           ],
         },
         ...interimPart(input),
+        ...notificationParts(script, input, adjourned()),
+        ...untilTrial(),
         UNDERSTAND,
       ])
     }
@@ -2269,18 +3053,18 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
 
     case 'commit': {
       const c = input.committal
-      const also = c ? [...c.s20, ...c.orders] : []
-      const many = (c?.s14.length ?? 0) !== 1
+      const also = c ? [...counting([...(c.dangerous ? c.s18 : []), ...c.s20]), ...c.orders.map(yourOrder)] : []
+      const many = (c?.s14.length ?? 0) !== 1 || c?.combined === true
       // Everything is sent for trial, and nothing is committed with it.
       const onlySent =
-        c !== null && [c.s14, c.s18, c.s20, c.crownOrders].every((list) => list.length === 0)
+        c !== null && !c.dangerous && [c.s14, c.s18, c.s20, c.crownOrders].every((list) => list.length === 0)
       const court = crownCourtPick(script, onlySent ? 'sent' : 'committed')
       const when = script.when('crownHearing', 'When is the Defendant to appear at the Crown Court?')
       const sitting = `the Crown Court sitting at ${court} on ${when}`
       // Where a report is requested for the Crown Court, the Defendant is told of it
       // in the words of the adjournment for a pre-sentence report, turned to the
       // court that will have the report.
-      const meeting = input.committalPsr ? probationMeeting(script) : ''
+      const meeting = input.committalPsr ? probationMeeting(script, input) : ''
       const report: Part[] = input.committalPsr
         ? [
             {
@@ -2303,7 +3087,7 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
         // The Crown Court has its own power over each prior order, but only on a conviction.
         const priors: Line[] =
           c.orders.length > 0
-            ? [{ say: 'If you are convicted there, the Crown Court can also deal with the following:' }, { list: c.orders }]
+            ? [{ say: 'If you are convicted there, the Crown Court can also deal with the following:' }, { list: c.orders.map(yourOrder) }]
             : []
         return done([
           ...sending.map((part) => ({ ...part, lines: [...part.lines, ...priors] })),
@@ -2322,31 +3106,36 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
               ...(c.orders.length > 0
                 ? [
                     { say: 'The following will also be dealt with at the same time by the Crown Court:' } as Line,
-                    { list: c.orders } as Line,
+                    { list: c.orders.map(yourOrder) } as Line,
                   ]
                 : []),
               ...passedLines(c.noSeparate),
             ],
           },
           ...report,
+          ...drivingParts(script, input),
           ...interimPart(input),
+          ...notificationParts(script, input, atCrownCourt()),
           ...bailPart(script, input, court, true),
         ])
       }
       // The published wording is for a committal because the offence is too serious
       // for this court.
       const opening =
-        c && c.s18.length > 0
+        c?.dangerous
+          ? `You are committed to ${sitting} for sentence for the ${c.dangerous.offences.length === 1 ? 'offence' : 'offences'} of ${listed(counting(c.dangerous.offences))}. ${dangerousWords(c.dangerous.kinds)}`
+          : c && c.s18.length > 0
           ? `You are committed to ${sitting} for sentence for the ${c.s18.length === 1 ? 'offence' : 'offences'} of ${listed(counting(c.s18))}.`
           : c && c.s14.length > 0
-          ? `You are committed to ${sitting} for sentence. The ${many ? 'offences are' : 'offence is'} so serious that you need greater punishment than we can give.`
+          ? `You are ${input.restriction ? 'therefore ' : ''}committed to ${sitting} for sentence. The ${many ? 'offences are' : 'offence is'} ${input.restriction ? 'also ' : ''}so serious that you need greater punishment than we can give.`
           : `You are committed to ${sitting} for sentence.`
       return done([
         ...sending,
         {
           title: 'Committal for sentence',
-          source: CARDS.committal,
+          source: c?.dangerous ? CARDS.dangerous : CARDS.committal,
           lines: [
+            ...(input.restriction ? [{ say: RESTRICTION }] : []),
             { say: opening },
             ...(also.length > 0
               ? [
@@ -2358,7 +3147,9 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
           ],
         },
         ...report,
+        ...drivingParts(script, input),
         ...interimPart(input),
+        ...notificationParts(script, input, atCrownCourt()),
         ...bailPart(script, input, court),
       ])
     }
@@ -2378,14 +3169,15 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
         parts.push({
           title: 'No separate penalty',
           own: true,
-          lines: passedLines(input.nsp),
+          lines: passedLines(input.nsp, input),
         })
       }
       parts.push(
         ...drivingParts(script, input),
         ...moneyParts(input),
         ...ancillaryParts(script, input),
-        ...(sentAlone ? bailPart(script, input, trialCourt) : []),
+        ...notificationParts(script, input),
+        ...untilTrial(),
         UNDERSTAND,
       )
       return done(parts)
@@ -2396,8 +3188,10 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
 /** The appointment with the Probation Service for a pre-sentence report, where the
  * court has one to give: asked wherever a written report is ordered, and said only so
  * far as it is answered. Its date, time and place are each optional, so the sentence
- * is built from whichever are given and is not said at all where none is. */
-function probationMeeting(script: Script): string {
+ * is built from whichever are given and is not said at all where none is. A Defendant
+ * remanded in custody can go to none, and one which is a condition of bail is said with it. */
+function probationMeeting(script: Script, input: PronouncementInput): string {
+  if (!input.bail?.granted || input.bail.probation) return ''
   const meeting = script.meeting(
     'psrMeeting',
     'When and where is the Defendant to meet the Probation Service for the report?',

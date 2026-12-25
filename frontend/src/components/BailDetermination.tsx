@@ -28,6 +28,7 @@ import {
   compulsoryLines,
   conditionLines,
   EXAMINATION_LAW,
+  meetsProbation,
   monitoredBy,
   NO_CONDITIONS,
   PURPOSES,
@@ -102,6 +103,8 @@ export default function BailDetermination({
   lead,
   waiting = false,
   examination = null,
+  only = null,
+  serving = false,
   stake,
 }: {
   matters: BailCharge[]
@@ -113,6 +116,10 @@ export default function BailDetermination({
   /** The case is adjourned for a medical examination, which bail must be on condition
    * of the Defendant undergoing. */
   examination?: 'one' | 'two' | null
+  /** The charges bail is for, by name, where the Defendant is held from today for the others. */
+  only?: string | null
+  /** The Defendant has been sentenced to immediate custody today for something else. */
+  serving?: boolean
   /** What the Defendant is facing, on which the prospect of custody turns. */
   stake: AtStake
   /** Told the decision once it is reached — bail or not, and on what conditions —
@@ -125,7 +132,7 @@ export default function BailDetermination({
   // and goes if the order does.
   const { duringSso } = stake
   // Nor is anything asked that what has been entered already answers.
-  const known = knownAnswers(matters, stake.orderOffences)
+  const known = knownAnswers(matters, stake.orderOffences, serving)
   const answered = (given: Answers): Answers => (duringSso && given.nrp == null ? { ...given, nrp: 'no' } : given)
   const kept = (given: Answers, change: Answers = {}): Answers => {
     const pruned = pruneAnswers(matters, { ...answered(given), ...change, ...known }, known)
@@ -192,6 +199,8 @@ export default function BailDetermination({
   const imposing =
     assessment.granting && answers.conditionsNeeded != null && answers.conditionsNeeded !== NONE
   const risks = (imposing ? answers.conditionsNeeded!.split(',') : []) as Purpose[]
+  const yes = (...ids: QuestionId[]) => (ids.some((id) => answers[id] === 'yes') ? ('yes' as const) : undefined)
+  const said = (id: QuestionId) => (answers[id] === 'no' ? ('no' as const) : yes(id))
   const monitoring = {
     // Asked above where there is the right to bail; where it was not, the monitoring section
     // asks its own. "nrp" is that there is no such prospect.
@@ -203,6 +212,17 @@ export default function BailDetermination({
       right?.applies && part
         ? { found: assessment.grounds, open: openExceptions(part, answers, risks) }
         : null,
+    // What is believed whatever conditions there are is believed without electronic monitoring.
+    settled: {
+      surrender: yes('riskSurrender', 'surrenderInView'),
+      grounds: yes('riskSurrender'),
+      offend: yes('riskOffend', 'riskAssociated'),
+      interfere: yes('riskInterfere'),
+      associated: yes('riskAssociated'),
+      failed: said('failedBefore'),
+      onBail: said('onBailAtOffence'),
+      arrested: said('arrestedS7'),
+    },
     // The offence behind a breached order counts with the charges: on a breach alone it is the
     // only one the proceedings are about.
     indictable: indictableForMonitoring([
@@ -246,7 +266,11 @@ export default function BailDetermination({
         granted: outcome.kind === 'bail',
         // Electronic monitoring is said apart, as the published pronouncement has it.
         conditions:
-          outcome.kind === 'bail' ? lines.filter((l) => l.key !== 'monitoring').map((l) => l.text) : [],
+          outcome.kind === 'bail'
+            ? lines.filter((l) => l.key !== 'monitoring' && !compulsory.some((c) => c.key === l.key)).map((l) => l.text)
+            : [],
+        compulsory: outcome.kind === 'bail' ? compulsory.map((l) => l.text) : [],
+        probation: outcome.kind === 'bail' && imposing && meetsProbation(conditions),
         risks: PURPOSES.map((p) => p.value).filter((p) => risks.includes(p)),
         monitored:
           outcome.kind === 'bail' && imposing
@@ -264,11 +288,22 @@ export default function BailDetermination({
         // name — the refusal is the court's discretion.
         grounds:
           outcome.kind === 'custody'
-            ? outcome.grounds.map((g) => g.text)
+            ? outcome.grounds.map(({ key, beliefs }) => ({ key, beliefs }))
             : outcome.kind === 'mustRefuse'
-              ? [outcome.ground.text]
+              ? [{ key: outcome.ground.key, beliefs: [] }]
               : [],
-      })
+        part,
+        servingToday: serving,
+        several: matters.length > 1,
+        withoutReasons: [
+          ...(matters.some((m) => m.convicted === false) && !assessment.reports ? [] : ['evidence']),
+          // Under Part 1A the belief that there would be an offence on bail goes with having been on bail.
+          ...(answers.onBailAtOffence === 'no' || (part === 'IA' && assessment.grounds.some((g) => g.key === 'offend'))
+            ? ['onBail']
+            : []),
+          ...(answers.failedBefore === 'no' ? ['failed'] : []),
+        ],
+      } satisfies BailDecision)
     : 'null'
   const report = useRef(onDecision)
   useEffect(() => {
@@ -482,6 +517,7 @@ export default function BailDetermination({
           outcome={outcome}
           exceptional={assessment.exceptional}
           conditions={lines}
+          only={only}
           lead={lead}
         />
       )}

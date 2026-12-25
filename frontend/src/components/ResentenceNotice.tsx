@@ -3,7 +3,7 @@ import type { Offence } from '../types'
 /** Why what a prior order was imposed for has to be categorised, above the offences to be: once for the
  * order, however many there are. Nothing is said where none of them has a guideline to do it by. */
 export default function ResentenceNotice({ order, offences }: { order: string; offences: Offence[] }) {
-  if (!offences.some((o) => o.guidelineUrl)) return null
+  if (!offences.some((o) => o.guidelineUrl || o.guidelineChoices)) return null
   const one = offences.length === 1
   const them = `the original ${one ? 'offence' : 'offences'}`
   return (

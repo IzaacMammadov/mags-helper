@@ -1,6 +1,8 @@
 import GuidelineLink from './GuidelineLink'
 import ClassificationBadge from './ClassificationBadge'
+import { borrowed, goesByGeneral } from '../analogous'
 import { listed, tallied } from '../committal'
+import { GENERAL_GUIDELINE } from '../guidance'
 import type { Offence } from '../types'
 
 /** The head every offence entry shares: what the matter is and the offence's title
@@ -32,7 +34,8 @@ export default function OffenceHead({
   tag?: string
   /** Level for the title, so it fits the surrounding document outline. */
   heading?: 'h2' | 'h3'
-  /** Show the Sentencing Council link, when the offence has one. */
+  /** Show the Sentencing Council link: to the offence's own guideline, or where it has none to the General one and
+   * whichever it is sentenced by for an analogous offence. */
   guideline?: boolean
   /** What to call that link, where a card carries a second one and the two have to
    * be told apart. */
@@ -46,6 +49,7 @@ export default function OffenceHead({
   const all = [offence, ...also]
   // Each could have its own, and which is which could not be told.
   const classification = also.length === 0 ? offence.classification : null
+  const analogous = borrowed(offence)
 
   return (
     <div className="mh-card__head">
@@ -59,7 +63,7 @@ export default function OffenceHead({
       </div>
       <div className="mh-card__meta">
           {[...new Set(all.map((o) => o.code))].map((code) => (
-            <span className="mh-code-badge mh-mono" key={code}>{code}</span>
+            <span className="mh-code-badge" key={code}>{code}</span>
           ))}
           {tag && <span className="mh-tag mh-tag--grey">{tag}</span>}
           {classification && <ClassificationBadge classification={classification} />}
@@ -69,6 +73,10 @@ export default function OffenceHead({
               label={guidelineLabel}
               title={offence.guidelineName}
             />
+          )}
+          {guideline && goesByGeneral(offence) && <GuidelineLink href={GENERAL_GUIDELINE} label="View General guideline" />}
+          {guideline && analogous && (
+            <GuidelineLink href={analogous.url} label="View analogous guideline" title={analogous.label} />
           )}
           {extraGuideline && (
             <GuidelineLink href={extraGuideline.href} label={extraGuideline.label} />

@@ -1,8 +1,8 @@
 import type { Category } from '../category'
-import { guardianAuthority } from '../guardian'
+import { guardianAuthority, guardianNamed } from '../guardian'
 import { healthBody, inSentence } from '../healthBody'
 import { EXAMINATION_LAW } from '../bailConditions'
-import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import AdjournReport, {
   ADJOURN_REPORT_ID,
   ADJOURN_REPORT_QUESTION,
@@ -12,12 +12,14 @@ import AdjournReport, {
 import AncillarySection from './AncillarySection'
 import BailDetermination from './BailDetermination'
 import CommittalReport, { COMMITTAL_REPORT_ID } from './CommittalReport'
-import CustodySection, { EXEMPTION_TODO, exemptionId } from './CustodySection'
+import CustodySection, { ActivatedCustody, EXEMPTION_TODO, exemptionId } from './CustodySection'
+import Dangerousness, { DANGER_EARLIER, DANGER_ID, DANGER_RISK } from './Dangerousness'
 import DrivingSection from './DrivingSection'
 import HospitalCommittal, { detainedAction, safetyActions, heldWords, untilAdmitted } from './HospitalCommittal'
 import InterimDisqualification from './InterimDisqualification'
 import Law from './Law'
 import MatterSentenceCard, { SettledCard } from './MatterSentenceCard'
+import MedicalReport, { MEDICAL_REPORT_ID, MEDICAL_REPORT_QUESTION } from './MedicalReport'
 import MentalHealthSection from './MentalHealthSection'
 import { useMissingMarks } from './MissingMarks'
 import type { AtStake } from './Prospect'
@@ -25,27 +27,38 @@ import MoneySection from './MoneySection'
 import OrderSection from './OrderSection'
 import { CO_LEFT_CHOICE } from './NoSeparatePenalty'
 import SsoSentenceCard from './SsoSentenceCard'
-import { breachesOrder } from '../breachOfOrder'
-import { breachOf, clashOf, type Fresh } from '../ssoFresh'
+import { breachesOrder, orderBroken } from '../breachOfOrder'
+import { isDomestic } from '../domestic'
+import { breachOf, clashOf, freshOf, turnsOnWhich, type FreshCharge } from '../ssoFresh'
 import PronouncementSection from './PronouncementSection'
+import RequirementList from './RequirementList'
 import ResultBox, { type ResultAction } from './ResultBox'
 import Section from './Section'
+import ShopTheft, { TOGETHER_ID, WORTH_ID, type WorthQuestions } from './ShopTheft'
 import { StepTodo } from './Step'
 import TermsSection, { TERMS_ID, TERMS_QUESTION } from './TermsSection'
-import { ANCILLARY, ancillaryContext, NO_ANCILLARY, type AncillaryAnswers } from '../ancillary'
-import { getGuideline } from '../api'
+import { ancillaryContext, ancillaryGaps, ancillaryResult, dogExpenses, NO_ANCILLARY, type AncillaryAnswers } from '../ancillary'
+import { getGuideline, guidelineKey } from '../api'
 import type { BailCharge } from '../bailLaw'
 import type { CdEntry } from '../breaches'
+import { type DangerAnswers, dangerOf, kindsOf, NO_DANGER, showsEarlier, specifiedOf } from '../dangerous'
+import type { Minimum } from '../minimum'
+import { ofPrior } from '../shopTheft'
 import {
   activates,
   assessCase,
   beyondAlone,
   type CustodyAnswers,
   type DefendantAnswers,
+  fineGone,
   forCommittal,
+  bearsOnPowers,
   isEitherWay,
-  isEndorsable,
+  finedOnlyHere,
+  firstTime,
   isImprisonable,
+  lawful,
+  finesPayable,
   longestOf,
   type MatterResult,
   type MoneyAnswers,
@@ -60,8 +73,9 @@ import {
   type PriorAnswers,
   type SentenceMatter,
   ssoAction,
-  ssoAmendments,
+  ssoExtensions,
   ssoGap,
+  ssoImposed,
   type TermItem,
   type Today,
   totalOf,
@@ -77,6 +91,7 @@ import {
   type CommittalName,
   crownOrdersUp,
   dischargesKept,
+  lastHeading,
   headed,
   listed,
   orderKept,
@@ -85,15 +100,20 @@ import {
   tallied,
 } from '../committal'
 import { CO_LABEL, type CoEntry } from '../community'
-import { NO_DRIVING, pointsToday, type DrivingAnswers } from '../driving'
+import { assessLicence, guidelineSays, NO_DRIVING, type DrivingAnswers, type LicenceMatter } from '../driving'
+import { drivingActions } from '../drivingActions'
+import { drivingRule } from '../drivingRules'
+import { dutyUnder } from '../excise'
+import { fineQuestions } from '../fineQuestions'
 import { pounds } from '../fines'
-import { sumOf } from '../means'
+import { reducible, sumOf } from '../means'
 import type { HospitalRoute } from '../hospitalRoute'
-import { placePicked } from '../hospitalRoute'
+import { orderOpen, placePicked } from '../hospitalRoute'
 import { commit, leave, noPenalty, send } from '../committalActions'
 import type { Missing } from '../missing'
-import { ordinal, pronounce, type BailDecision, type Details } from '../pronouncement'
-import { imposed, requirementDetails, withoutPunishment } from '../requirements'
+import { notification, type Convicted, type Disposal } from '../notification'
+import { factKey, ordinal, pronounce, type BailDecision, type Details } from '../pronouncement'
+import { filled, imposed, keptTo, onlyFor, withoutPunishment, type Span } from '../requirements'
 import { useSaved } from '../saved'
 import {
   BANDS,
@@ -103,35 +123,40 @@ import {
   custodyFor,
   daysBefore,
   formatMonths,
+  isPastLine,
   type MatterSentence,
   NO_SENTENCE,
   sayPick,
 } from '../sentence'
-import { LAW, MIN_SUSPENDED_DAYS } from '../sentencingLaw'
+import { LAW, LIMIT_MONTHS, MIN_SUSPENDED_DAYS, monthsToDays } from '../sentencingLaw'
 import { bySeriousness, type OutcomeFields } from '../seriousness'
-import { formatTerm, ssoTotal, SSO_LABEL, termDays, type SsoEntry } from '../sso'
+import { formatTerm, ssoRuns, ssoTotal, SSO_LABEL, termDays, type SsoEntry } from '../sso'
 import type { GuidelineFactors, Offence } from '../types'
 
 /** In the order they are sentenced in, which is the order No separate penalty lists them in. */
 const mostSeriousFirst = <T extends { matter: SentenceMatter }>(list: T[]) =>
   [...list].sort(bySeriousness((r) => r.matter.outcome))
 
-/** Every guideline the matters rest on, by offence code: the guideline once it has
+/** Every guideline the matters rest on, by offence and which applies to it: the guideline once it has
  * arrived, null where there is none or it could not be had, and absent while it is
  * still on its way. */
 function useGuidelines(offences: Offence[]): Record<string, GuidelineFactors | null> {
   const [held, setHeld] = useState<Record<string, GuidelineFactors | null>>({})
-  const wanted = offences.filter((o) => o.guidelineUrl).map((o) => o.code)
-  const key = [...new Set(wanted)].sort().join(',')
+  const wanted = new Map(offences.filter((o) => o.guidelineUrl).map((o) => [guidelineKey(o), o]))
+  const key = [...wanted.keys()].sort().join(',')
+  const latest = useRef(wanted)
+  useEffect(() => {
+    latest.current = wanted
+  })
   useEffect(() => {
     let cancelled = false
-    for (const code of key.split(',').filter(Boolean)) {
-      getGuideline(code)
+    for (const [at, offence] of latest.current) {
+      getGuideline(offence)
         .then((g) => {
-          if (!cancelled) setHeld((prev) => (code in prev ? prev : { ...prev, [code]: g }))
+          if (!cancelled) setHeld((prev) => (at in prev ? prev : { ...prev, [at]: g }))
         })
         .catch(() => {
-          if (!cancelled) setHeld((prev) => (code in prev ? prev : { ...prev, [code]: null }))
+          if (!cancelled) setHeld((prev) => (at in prev ? prev : { ...prev, [at]: null }))
         })
     }
     return () => {
@@ -143,6 +168,8 @@ function useGuidelines(offences: Offence[]): Record<string, GuidelineFactors | n
 
 /** What a committal sends up, and under which power. */
 interface CommittalPlan {
+  /** Committed because an extended sentence would be available, the Defendant being dangerous. */
+  s15: { label: string; title: string }[]
   /** Committed in their own right, a Magistrates' Court's powers being insufficient. */
   s14: { label: string; title: string }[]
   /** Of those, the ones related to an offence sent for trial, which go under section 18 where the
@@ -199,7 +226,7 @@ const AFTER_EVIDENCE = {
   ...NO_ADMISSION,
 }
 const AFTER_DOCTORS = { hospitalEvidence: null, ...AFTER_EVIDENCE }
-const AFTER_METHOD = { hospitalDoctors: null, ...AFTER_DOCTORS }
+const AFTER_METHOD = { hospitalDoctors: null, medicalReport: null, ...AFTER_DOCTORS }
 const AFTER_ACT = { hospitalSuitable: null, guardianshipSuitable: null, ...AFTER_METHOD }
 const AFTER_MENTAL = { mentalAct: null, ...AFTER_ACT }
 
@@ -223,6 +250,7 @@ export default function SentencingDetermination({
   penaltyStep,
   charges,
   finable,
+  spared,
   bailCharges,
   sent,
   hereCharges,
@@ -238,15 +266,24 @@ export default function SentencingDetermination({
   categories,
   adjournPsr,
   setAdjournPsr,
+  prior: priorGiven,
+  setPrior,
   ssos,
   cos,
   cds,
   duringSso,
-  duringCo,
+  coInForce,
   partial,
   passed,
   revoking,
   stake,
+  convictedBefore,
+  duringSchedule14,
+  under15,
+  onDangerous,
+  onSpared,
+  onBeyond,
+  worth,
 }: {
   /** The step that settles which offences take no separate penalty, where there is
    * more than one matter to choose between. Placed just before the sentence for each
@@ -254,9 +291,11 @@ export default function SentencingDetermination({
   penaltyStep?: React.ReactNode
   /** The charges this court is to consider, each with what its categorisation
    * resolved to. Those marked no separate penalty are left out by the caller. */
-  charges: { id: number; label: string; offence: Offence; outcome: OutcomeFields }[]
+  charges: { id: number; label: string; offence: Offence; outcome: OutcomeFields; minimum?: Minimum }[]
   /** Those not punishable with imprisonment, whether or not they are among these. */
   finable: { id: number; label: string; offence: Offence; outcome: OutcomeFields }[]
+  /** The charges taking no separate penalty here, for which the licence is dealt with all the same. */
+  spared: { id: number; label: string; offence: Offence; outcome: OutcomeFields }[]
   /** Every charge before the court, whether or not it is sentenced here, for the
    * bail decision. */
   bailCharges: { id: number; offence: Offence }[]
@@ -287,6 +326,9 @@ export default function SentencingDetermination({
   /** Whether sentencing is adjourned for a pre-sentence report, wherever it is asked. */
   adjournPsr: boolean | null
   setAdjournPsr: (adjourn: boolean) => void
+  /** What is done about the suspended sentence order, held by the page, which clears it with the order. */
+  prior: PriorAnswers
+  setPrior: Dispatch<SetStateAction<PriorAnswers>>
   /** The suspended sentence order, where this court made it and deals with it:
    * the offences it was made for. Empty where there is none to deal with. */
   ssos: SsoEntry[]
@@ -296,10 +338,10 @@ export default function SentencingDetermination({
   /** The offences conditional discharges were imposed for, where they are dealt with here, each
    * with how its discharge is named. */
   cds: { entry: CdEntry; label: string; outcome: OutcomeFields }[]
-  /** The offences were committed while a suspended sentence order was in force, or a community order is:
-   * whichever court made it. */
+  /** The offences were committed while a suspended sentence order was in force, whichever court made it. */
   duringSso: boolean
-  duringCo: boolean
+  /** A community order is in force, so the Defendant has been convicted before. */
+  coInForce: boolean
   /** The whole case is going to the Crown Court with an order that court made, and
    * what is left to decide is the power the new offences are committed under. */
   partial: PartialCommittal | null
@@ -310,11 +352,25 @@ export default function SentencingDetermination({
   revoking: { co: string[]; cds: string[][] }
   /** Everything the Defendant is facing, for the bail decision. */
   stake: AtStake
+  /** What was asked of the record shows an earlier conviction. */
+  convictedBefore: boolean
+  /** The offences were committed during a suspended sentence for one listed in Schedule 14 of the Sentencing Act 2020. */
+  duringSchedule14: boolean
+  /** The charges that go up under section 15 because the Defendant is dangerous, which take everything else with them;
+   * and told which they are. */
+  under15: string[]
+  onDangerous: (keys: string[]) => void
+  /** Told which charges have been found to have exceptional circumstances for less than their minimum sentence, and so
+   * need not be given one. */
+  onSpared: (keys: string[]) => void
+  /** Whether the sentences take the case up by themselves, being beyond a Magistrates’ Court’s powers. */
+  onBeyond: (beyond: boolean) => void
+  /** What can be asked of the thefts from a shop. */
+  worth: WorthQuestions
 }) {
-  const [sentences, setSentences] = useSaved<Record<string, MatterSentence>>('sentence.matters', {})
-  const [priorGiven, setPrior] = useSaved<PriorAnswers>('sentence.prior', NO_PRIOR)
+  const [setOut, setSentences] = useSaved<Record<string, MatterSentence>>('sentence.matters', {})
   const [custody, setCustody] = useSaved<CustodyAnswers>('sentence.custody', NO_CUSTODY)
-  const [order, setOrder] = useSaved<OrderAnswers>('sentence.order', NO_ORDER)
+  const [orderGiven, setOrder] = useSaved<OrderAnswers>('sentence.order', NO_ORDER)
   const [money, setMoney] = useSaved<MoneyAnswers>('sentence.money', NO_MONEY)
   const [driving, setDriving] = useSaved<DrivingAnswers>('sentence.driving', NO_DRIVING)
   const [ancillary, setAncillary] = useSaved<AncillaryAnswers>('sentence.ancillary', NO_ANCILLARY)
@@ -322,12 +378,14 @@ export default function SentencingDetermination({
   const [committalPsr, setCommittalPsr] = useSaved<boolean | null>('sentence.committalPsr', null)
   const [interim, setInterim] = useSaved('sentence.interim', false)
   const [details, setDetails] = useSaved<Details>('sentence.details', {})
+  const [danger, setDanger] = useSaved<DangerAnswers>('sentence.dangerous', NO_DANGER)
   // Reported by the bail decision below; not saved, since bail saves its own answers
   // and reports afresh from them.
   const [bail, setBail] = useState<BailDecision | null>(null)
   const reportBail = useCallback((decision: BailDecision | null) => setBail(decision), [])
 
   const committalOnly = partial !== null
+  const dangerous = under15.length > 0
   // Nothing past that first question is reached until it is answered, nor where sentencing is adjourned.
   const atReport = early !== null && adjournPsr !== false
   // This court's own orders are dealt with by the Crown Court wherever the case is
@@ -358,9 +416,8 @@ export default function SentencingDetermination({
     (hospital?.awaiting === 'reportPlace' && hospital.order === 'hospital')
   // Hospital detention under section 35 is sought without the one doctor's evidence it
   // needs, so the adjournment is for that one report. Every other is for the two which a
-  // hospital or guardianship order needs.
+  // hospital or guardianship order needs, but for the one on the Defendant's condition where neither is in view.
   const forDetention = defendant.reportImpracticable === true && defendant.reportSuspicion === false
-  const wanted = forDetention ? 'a report from a registered medical practitioner' : 'reports from two registered medical practitioners'
   const requesting = mayRequest && defendant.requestInformation === true
   const informant = healthBody(defendant.informationFrom)
   // Or about who could be guardian.
@@ -383,7 +440,7 @@ export default function SentencingDetermination({
   // Whether this court's powers are sufficient settles the section wherever there is an
   // either-way offence to commit.
   const powersAsked =
-    !awaitingHospital && !ordering && (committalOnly || (hospital !== null && hospital.eitherWay.length > 0))
+    !awaitingHospital && !ordering && (committalOnly || (hospital !== null && hospital.weighed))
   // The ranges answer it, so neither it nor the sentence it would turn on is asked.
   const skipping = powersAsked && shortcut !== null && !declined
 
@@ -396,12 +453,14 @@ export default function SentencingDetermination({
       days: total.parts.reduce((sum, p) => sum + termDays(p), 0),
       unit: total.sum?.unit ?? null,
       text: total.sum ? formatTerm(total.sum) : listed(total.parts.map(formatTerm)),
+      runs: ssoRuns(ssos).map((run) =>
+        run.map((s) => ({ key: `sso-${s.id}`, title: s.offence.title, text: s.custodialTerm ? formatTerm(s.custodialTerm) : '' })),
+      ),
       longest: Math.max(...ssos.map((s) => (s.custodialTerm ? termDays(s.custodialTerm) : 0))),
     }
   }, [ssos])
 
   // What the community order and each conditional discharge were imposed for, as they are named.
-  const coTitle = listed(tallied(cos.map((co) => co.entry.offence.title)))
   const discharges = [...new Set(cds.map((cd) => cd.entry.discharge))].map((id) => {
     const its = cds.filter((cd) => cd.entry.discharge === id)
     return {
@@ -409,17 +468,39 @@ export default function SentencingDetermination({
       label: its[0].label,
       title: listed(tallied(its.map((cd) => cd.entry.offence.title))),
       several: its.length > 1,
+      offences: its.map((cd) => cd.entry.offence.title),
     }
   })
+  // This court's own orders, as they are named where the case goes up without one of the Crown Court's.
+  const ownOrders: CommittalName[] = [
+    ...(ssos.length > 0
+      ? [
+          {
+            key: `sso-${ssos[0].id}`,
+            label: SSO_LABEL,
+            title: listed(tallied(ssos.map((s) => s.offence.title))),
+            offences: ssos.map((s) => s.offence.title),
+          },
+        ]
+      : []),
+    // The community order by everything it was imposed for: it goes as one, whichever of them is marked.
+    ...(cos.length > 0
+      ? [{ key: `co-${cos[0].entry.id}`, label: CO_LABEL, title: listed(tallied(revoking.co)), offences: revoking.co }]
+      : []),
+    ...discharges.map((d) => ({ key: `cd-${d.id}`, label: d.label, title: d.title, offences: d.offences })),
+  ]
 
+  const severalThefts = [...cos, ...cds].filter((o) => o.entry.offence.limits?.shopTheft).length > 1
   const matters: SentenceMatter[] = [
     ...charges.map((c) => ({
       key: `charge-${c.id}`,
       kind: 'charge' as const,
       label: c.label,
-      offence: c.offence,
+      offence: firstTime(c.offence, setOut[`charge-${c.id}`]),
       outcome: c.outcome,
       categories: categories[`charge-${c.id}`],
+      // Nothing turns on it where all that is settled is what the case is committed under.
+      minimum: powersAsked ? undefined : c.minimum,
     })),
     // The community order is revoked, and what it and each discharge were imposed for sentenced with
     // the rest.
@@ -428,7 +509,7 @@ export default function SentencingDetermination({
           key: `co-${co.entry.id}`,
           kind: 'co' as const,
           label: CO_LABEL,
-          offence: co.entry.offence,
+          offence: ofPrior(co.entry.offence, categories[`co-${co.entry.id}`], severalThefts),
           outcome: co.outcome,
           categories: categories[`co-${co.entry.id}`],
         }))
@@ -439,34 +520,82 @@ export default function SentencingDetermination({
           key: `cd-${cd.entry.id}`,
           kind: 'cd' as const,
           label: cd.label,
-          offence: cd.entry.offence,
+          offence: ofPrior(cd.entry.offence, categories[`cd-${cd.entry.id}`], severalThefts),
           outcome: cd.outcome,
           categories: categories[`cd-${cd.entry.id}`],
         }))),
   ]
 
+  // The offences committed under section 43, and alongside them. Their sentence is still worked through
+  // where the powers question turned on it, so that answer can be seen and changed.
+  const committed: SentenceMatter[] = detaining
+    ? [...hospital.going, ...hospital.here.filter((c) => finedOnlyHere(c.offence))].map((c) => ({
+        key: `charge-${c.id}`,
+        kind: 'charge' as const,
+        label: c.label,
+        offence: c.offence,
+        outcome: c.outcome,
+        categories: categories[`charge-${c.id}`],
+      }))
+    : []
+
+  const byCode = useGuidelines([...committed, ...matters].map((m) => m.offence))
+  const guidelines = Object.fromEntries([...committed, ...matters].map((m) => [m.key, byCode[guidelineKey(m.offence)] ?? null]))
+  const loading = (m: SentenceMatter) => Boolean(m.offence.guidelineUrl) && !(guidelineKey(m.offence) in byCode)
+
+  const sentences = Object.fromEntries([
+    ...Object.entries(setOut),
+    ...matters.flatMap((m) =>
+      setOut[m.key] ? [[m.key, lawful(m.offence, setOut[m.key], m.kind === 'charge' && finedOnlyHere(m.offence))]] : [],
+    ),
+  ]) as Record<string, MatterSentence>
+  const excepted = Object.keys(setOut).filter((key) => setOut[key].exceptional === true).join()
+  useEffect(() => onSpared(excepted.split(',').filter(Boolean)), [onSpared, excepted])
+
   // What is done about a suspended sentence turns on how serious the new offences are, on which their own
   // sentences bear. One taking no separate penalty does not say whether it requires custody.
-  const freshPicks = matters
-    .filter((m) => m.kind === 'charge')
-    .map((m) => ({ label: m.label, pick: beforePlea(sentences[m.key] ?? NO_SENTENCE) }))
-  const freshPassed = passed.filter((p) => p.key.startsWith('charge-')).length
-  const freshCustody = freshPicks.filter((f) => f.pick?.disposal === 'custody').map((f) => f.label)
-  const fresh: Fresh = {
-    several: freshPicks.length + freshPassed > 1,
-    custody: freshCustody,
-    spared:
-      freshCustody.length === 0 && freshPassed === 0 && freshPicks.every((f) => f.pick !== null)
-        ? freshPicks.map((f) => f.label)
-        : [],
+  const newCharges: FreshCharge[] = [
+    ...matters
+      .filter((m) => m.kind === 'charge')
+      .map((m) => ({
+        key: m.key,
+        label: m.label,
+        disposal: beforePlea(sentences[m.key] ?? NO_SENTENCE)?.disposal ?? null,
+        passed: false,
+      })),
+    ...passed.filter((p) => p.key.startsWith('charge-')).map((p) => ({ key: p.key, label: p.label, disposal: null, passed: true })),
+  ].sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true }))
+  // Only those committed during the order bear on it. Which they are is asked where it matters.
+  const whichAsked = turnsOnWhich(newCharges)
+  const during = whichAsked ? newCharges.filter((c) => priorGiven.ssoDuring.includes(c.key)) : newCharges
+  const fresh = freshOf(during)
+  // As the card shows it, and as it counts: nothing follows from an answer that cannot stand beside the
+  // sentences of those charges.
+  const priorShown: PriorAnswers = {
+    ...priorGiven,
+    ssoBreach: during.length === 0 ? null : breachOf(priorGiven.ssoBreach, fresh),
   }
-  const prior: PriorAnswers = { ...priorGiven, ssoBreach: breachOf(priorGiven.ssoBreach, fresh) }
+  const ssoClash = clashOf(priorShown.ssoBreach, fresh)
+  // Where an activated sentence was put among the others goes with the answers which activated it.
+  const forgotten = priorGiven.ssoBreach === null && priorGiven.ssoPenalty === null && custody.placed.sso !== undefined
+  useEffect(() => {
+    if (forgotten) setCustody((c) => ({ ...c, placed: Object.fromEntries(Object.entries(c.placed).filter(([key]) => key !== 'sso')) }))
+  }, [forgotten, setCustody])
+  const prior = ssoClash ? NO_PRIOR : priorShown
 
   // The hospital powers need an offence punishable with imprisonment among those dealt
   // with here. One answer for the whole page, so the question about a hospital order
-  // and the outcomes that make one cannot disagree.
-  const offencesHere = [...hereCharges, ...matters.filter((m) => m.kind !== 'charge').map((m) => m.offence)]
+  // and the outcomes that make one cannot disagree. An order that then waits, or goes up, is among them still, or
+  // the answers that sent it there would take their own questions away.
+  const behind = committalOnly
+    ? []
+    : [...cos.map((co) => ({ key: `co-${co.entry.id}`, label: CO_LABEL, offence: co.entry.offence })), ...cds.map((cd) => ({ key: `cd-${cd.entry.id}`, label: cd.label, offence: cd.entry.offence }))]
+  const offencesHere = [...hereCharges, ...behind.map((b) => b.offence)]
   const imprisonableHere = offencesHere.some(isImprisonable)
+  // Whether an order is made in place of a sentence is still to be settled, so none is asked for.
+  const orderAwaited = imprisonableHere && orderOpen(defendant)
+  // Nor while it is not known where the Defendant is to be held on a committal for a restriction order.
+  const halfAnswered = orderAwaited || (powersAsked && !admissionSettled)
   // Whether the Defendant is remanded to hospital for a report is asked wherever there is
   // no evidence from two doctors, or sentencing is adjourned for more of it. Read from the
   // answers, so the questions stay to be changed if sentencing then carries on.
@@ -480,22 +609,6 @@ export default function SentencingDetermination({
       (defendant.hospitalDoctors === true &&
         defendant.hospitalEvidence === false &&
         defendant.withoutEvidence === 'adjourn'))
-
-  // The offences committed under section 43, and alongside them. Their sentence is still worked through
-  // where the powers question turned on it, so that answer can be seen and changed.
-  const committed: SentenceMatter[] = detaining
-    ? hospital.going.map((c) => ({
-        key: `charge-${c.id}`,
-        kind: 'charge' as const,
-        label: c.label,
-        offence: c.offence,
-        outcome: c.outcome,
-      }))
-    : []
-
-  const byCode = useGuidelines([...committed, ...matters].map((m) => m.offence))
-  const guidelines = Object.fromEntries([...committed, ...matters].map((m) => [m.key, byCode[m.offence.code] ?? null]))
-  const loading = (m: SentenceMatter) => Boolean(m.offence.guidelineUrl) && !(m.offence.code in byCode)
 
   const activating = activates(prior)
   const doneAboutSso = ssoTerm ? ssoAction(prior, ssoTerm) : null
@@ -514,6 +627,10 @@ export default function SentencingDetermination({
         : { key: 'sso', label: SSO_LABEL, title: 'Suspended sentence activated in full', days: ssoTerm.days, text: ssoTerm.text }
       : null
 
+  // A community order is held to the requirements which the guideline for what it is made for allows.
+  const only = onlyFor(matters.filter((m) => beforePlea(sentences[m.key] ?? NO_SENTENCE)?.disposal === 'community').map((m) => m.offence))
+  const orderHeld: OrderAnswers = { ...orderGiven, requirements: keptTo(orderGiven.requirements, only) }
+
   // What takes the sentence out of the presumption to suspend, so far as the case says. An offence taking no
   // separate penalty is dealt with beside the rest, and counts as they do.
   const breaching = [
@@ -522,28 +639,46 @@ export default function SentencingDetermination({
   ].find((m) => breachesOrder(m.title))
   const known = {
     duringSso,
-    duringCo,
     resentencingCo: !ordersAway && revoking.co.length > 0,
     breach: breaching !== undefined,
   }
 
+  // An offence given no separate penalty is still one the Defendant is convicted of, and compensation can be ordered for
+  // it (Sentencing Act 2020, s.134(2)).
+  const passedCharges = passed.flatMap((p) => {
+    const charge = bailCharges.find((c) => `charge-${c.id}` === p.key)
+    return charge ? [{ key: p.key, label: p.label, title: charge.offence.title, offence: charge.offence }] : []
+  })
+  // Unpaid duty is ordered whatever the sentence.
+  const duties = dutyUnder(hereCharges)
+  const withDuty = duties.length > 0
+  // What is to be paid for a dog that is destroyed is among the costs.
+  const expenses = dogExpenses([...matters, ...passedCharges].map(({ key, offence }) => ({ offence, again: !key.startsWith('charge-') })), ancillary)
   const assessment = assessCase({
     matters,
+    passed: passedCharges.map((p) => p.key),
+    withDuty,
     sentences,
     guidelines,
     defendant,
     custody,
-    money,
+    money: money.costs === null ? money : { ...money, costs: money.costs + expenses },
     activated,
     known,
     orderFine:
-      withoutPunishment(order.requirements) && order.fine
-        ? { band: order.fine, percent: order.finePercent ?? BANDS[order.fine].start }
+      withoutPunishment(orderHeld.requirements) && orderGiven.fine
+        ? { band: orderGiven.fine, percent: orderGiven.finePercent ?? BANDS[orderGiven.fine].start }
         : null,
     breachFine: ssoTerm && !ordersAway && !adjournSso && doneAboutSso === 'fine' ? (prior.ssoFine ?? 0) : 0,
     empty: NO_SENTENCE,
+    ordering,
   })
   const { results } = assessment
+  // What its requirements are to be held to: the length of a community order, or the supervision period.
+  const span: Span = assessment.suspended
+    ? { kind: 'suspended', months: custody.supervisionMonths, today: new Date() }
+    : { kind: 'community', months: orderGiven.months, today: new Date() }
+  const order: OrderAnswers = { ...orderGiven, requirements: filled(orderHeld.requirements, span) }
   // Weighed apart from what is passed here, so that nothing the Crown Court will
   // sentence is counted in this court's sentence, fines or surcharge.
   const weighed = assessCase({
@@ -566,26 +701,40 @@ export default function SentencingDetermination({
     if (powersAsked && !skipping && powers !== held) setPowers(powers)
   }, [powersAsked, skipping, powers, held, setPowers])
   // With nothing else taking the case up, a sentence beyond those powers does.
-  const beyondUs = !atReport && !powersAsked && hospital === null && assessment.canCommit && found === 'insufficient'
+  const beyondUs = !atReport && !orderAwaited && !powersAsked && hospital === null && assessment.canCommit && found === 'insufficient'
   // Which one does so by itself, and nothing then turns on the sentences for the others.
   const settledBy = powersAsked || beyondUs ? (mostSeriousFirst(beyondAlone(judged))[0] ?? null) : null
   // The orders then go with it, and nothing is asked about them here.
-  const ordersGone = ordersAway || beyondUs
+  const goneBeyond = ordersAway || beyondUs
+  // And with a dangerous offender's.
+  const ordersGone = goneBeyond || dangerous
+  // A community order then goes whole, so nothing it was imposed for is left here without a penalty.
+  const stays = ordersGone ? passed.filter((p) => !p.key.startsWith('offence-co-')) : passed
+  // Handed back to the page, which shows what is marked accordingly.
+  useEffect(() => {
+    onBeyond(beyondUs)
+    return () => onBeyond(false)
+  }, [onBeyond, beyondUs])
   const cards = mostSeriousFirst(
     awaitingHospital || ordering || skipping || atReport
       ? []
       : powersAsked
         ? // Only what bears on the powers: the rest is sentenced there, or goes without a penalty.
-          [...weighed.results, ...results].filter((r) => isImprisonable(r.matter.offence))
-        : beyondUs
+          [...weighed.results, ...results].filter(bearsOnPowers)
+        : dangerous
           ? results.filter((r) => r.matter.kind === 'charge')
-          : results,
+          : beyondUs
+            ? // With any behind an order that the powers turned on, so that its sentence can be seen and changed.
+              results.filter((r) => r.matter.kind === 'charge' || r === settledBy || (settledBy === null && r.custody !== null))
+            : results,
   )
 
   // Beside them, the charges whose sentences have no bearing on the powers.
   const beside: SentenceMatter[] =
     powersAsked && cards.length > 0
-      ? finable.map((c) => ({ key: `charge-${c.id}`, kind: 'charge', label: c.label, offence: c.offence, outcome: c.outcome }))
+      ? finable
+          .map((c) => ({ key: `charge-${c.id}`, kind: 'charge' as const, label: c.label, offence: c.offence, outcome: c.outcome }))
+          .filter((m) => !cards.some((r) => r.matter.key === m.key))
       : []
   const inOrder = mostSeriousFirst<{ matter: SentenceMatter; result: MatterResult | null }>([
     ...cards.map((result) => ({ matter: result.matter, result })),
@@ -593,14 +742,15 @@ export default function SentencingDetermination({
   ])
 
   // The suspended sentence is dealt with among them, and ranked by its term as they are by theirs.
-  const ssoShown = !ordersGone && !atReport && !adjournSso && ssoTerm !== null
+  const ssoShown = !ordersGone && !atReport && !orderAwaited && !adjournSso && ssoTerm !== null
   const ssoTitle = listed(tallied(ssos.map((s) => s.offence.title)))
-  const ssoClash = clashOf(prior.ssoBreach, fresh)
   const ssoWaiting = !ssoShown
     ? null
-    : ssoClash
-      ? { at: 'sent-sso-breach', todo: ssoClash.todo }
-      : ssoGap(prior, fresh.several)
+    : during.length === 0
+      ? { at: 'sent-sso-during', todo: 'say which charges were committed during the Suspended Sentence Order.' }
+      : ssoClash
+        ? { at: 'sent-sso-breach', todo: ssoClash.todo }
+        : ssoGap(prior, fresh.several)
   const dealtWith: { key: string; outcome: OutcomeFields; matter: SentenceMatter | null; result: MatterResult | null }[] = [
     ...inOrder.map(({ matter, result }) => ({ key: matter.key, outcome: matter.outcome, matter, result })),
     ...(ssoShown
@@ -641,34 +791,40 @@ export default function SentencingDetermination({
   const narrow = partial?.narrow === true && hospital === null
   const undecided = narrow && powers === null
   // Of those listed, how many are sure to go: what section 20(4) does not reach goes only with an
-  // either-way offence committed under section 14.
+  // either-way offence committed under section 14. Nor does what section 43 does not, for a restriction order.
   const sure =
     inOrder.length -
-    (narrow && powers !== 'insufficient'
+    (hospital && powers !== 'insufficient' ? hospital.here.filter((c) => finedOnlyHere(c.offence)).length : 0) -
+    (narrow && powers !== 'insufficient' && !dangerous
       ? beside.filter((m) => partial!.charges.some((c) => c.key === m.key && c.reach === null)).length
       : 0)
   const isRelated = (m: { key: string }) => partial?.charges.some((c) => c.key === m.key && c.related) === true
   const either = chargeMatters.filter((m) => isEitherWay(m.offence))
+  const isDangerous = (m: SentenceMatter) => under15.includes(m.key)
   const plan: CommittalPlan = {
+    s15: either.filter(isDangerous).map(named),
     s14: either.map(named),
-    s18: either.filter(isRelated).map(named),
+    s18: either.filter((m) => isRelated(m) && !isDangerous(m)).map(named),
     s20: undecided ? [] : chargeMatters.filter((m) => !isEitherWay(m.offence)).map(named),
-    passed,
-    alongside: narrow && powers === 'sufficient' ? LAW.s20of4 : LAW.s20of2,
+    passed: stays,
+    alongside: narrow && powers === 'sufficient' && !dangerous ? LAW.s20of4 : LAW.s20of2,
     ifSufficient: [
       ...(either.some(isRelated) ? [LAW.s18] : []),
       ...(either.every(isRelated) ? [] : [narrow ? LAW.s20of4 : LAW.s20of2]),
     ],
   }
+  // What a prior order was imposed for can be all that takes the case beyond the powers, or part of it.
+  const combined =
+    beyondUs && settledBy?.matter.kind !== 'charge' && results.some((r) => r.matter.kind !== 'charge' && r.pick?.disposal === 'custody')
   // What the offences go under, once the sentences have settled whether the powers are
   // sufficient: under one provision, or those it turns on under one and the rest another.
   const goesUnder =
-    (!powersAsked && !beyondUs) || found === null
+    (!powersAsked && !beyondUs) || found === null || dangerous
       ? null
       : found === 'insufficient'
         ? {
-            first: { count: plan.s14.length, name: 'either-way', law: LAW.s14 },
-            rest: { count: plan.s20.length, law: plan.alongside },
+            first: { count: plan.s14.length, name: combined ? 'new either-way' : 'either-way', law: LAW.s14 },
+            rest: { count: plan.s20.length + (combined ? revoking.co.length + results.filter((r) => r.matter.kind === 'cd').length : 0), law: plan.alongside },
           }
         : hospital
           ? {
@@ -686,46 +842,77 @@ export default function SentencingDetermination({
             }
   // This court's own orders beside one of the Crown Court's: those that are committed, and
   // those section 20(4) does not name, which are left to a power the Crown Court has.
-  const ownLeft = narrow && powers === 'sufficient' ? (partial?.ownOrders ?? []) : []
+  const ownLeft = narrow && powers === 'sufficient' && !dangerous ? (partial?.ownOrders ?? []) : []
   const ownUp = partial ? [...partial.ownMatters, ...(ownLeft.length > 0 ? [] : partial.ownOrders)] : []
-  const ownNames = [...ownUp, ...ownLeft].map((m) => `${m.label} (${m.title})`)
-  // What else travels: the orders this court could otherwise have dealt with, or —
-  // where the Crown Court made one — every prior matter the committal result names.
-  const ordersUp = partial
-    ? [...partial.matters.map((m) => `${m.label} (${m.title})`), ...ownNames]
-    : [
-        ...(ssoTerm ? ['the breach of your suspended sentence order'] : []),
-        ...(cos.length > 0 ? ['your community order'] : []),
-        ...(discharges.length > 0 ? [`your conditional ${discharges.length > 1 ? 'discharges' : 'discharge'}`] : []),
-      ]
+  // Which the Crown Court deals with at the same time, however each comes before it.
+  const ordersUp = partial ? [...ownUp, ...ownLeft] : ownOrders
   // Whether to adjourn for a pre-sentence report is asked once a community order or custody
   // is in view, which is when Section 30 bites, and not where the case is to go up: whether
   // the Crown Court is to have one is asked after that.
   // Nor until it is known that it is not to: a term may yet be brought within the powers by the
   // credit for a plea, or several be over them by how they are served.
-  const unsettled = !atReport && !powersAsked && found === null && (judged.beyond.length > 0 || judged.turnsOnTerms)
+  const unsettled = !atReport && !orderAwaited && !powersAsked && found === null && (judged.beyond.length > 0 || judged.turnsOnTerms)
   // A community order cannot stand beside custody, a suspended sentence being activated among it. Nothing
   // that follows from the sentences is reached until one of them is changed. It is not said where the case
   // goes up, or may yet by a term which the credit for a plea has still to bring within the powers.
   const ordered = results.filter((r) => r.pick?.disposal === 'community')
   const conflict =
     !atReport &&
+    !orderAwaited &&
     !powersAsked &&
-    !ordersGone &&
+    !goneBeyond &&
     !detaining &&
     !awaitingHospital &&
     !ordering &&
     !(found === null && judged.beyond.length > 0) &&
     ordered.length > 0 &&
     (assessment.has.custody || (ssoTerm !== null && activating))
-  const reportStep =
-    !early && !conflict && !ordersGone && !ordering && !unsettled && (assessment.has.community || assessment.has.custody)
+  // Nor before it is known whether a community order or custody can be passed at all, or anything less than the
+  // minimum.
+  const asking = results.some((r) => r.gaps.some((g) => g.part === 'again' || g.part === 'exceptional'))
+  const reportsAsked = !atReport && !orderAwaited && !conflict && !goneBeyond && !ordering && !unsettled && !asking
+  const reportStep = !early && reportsAsked && (assessment.has.community || assessment.has.custody)
   const adjourning = reportStep || early ? adjournPsr : null
+  // Beside it, where the Defendant has a mental disorder and neither order is the way to deal with it, a medical
+  // report before custody. Not where the medical evidence has been weighed already and sentencing carries on.
+  const medicalStep =
+    reportsAsked &&
+    assessment.has.custody &&
+    defendant.mental === true &&
+    defendant.mentalAct === true &&
+    defendant.hospitalSuitable === false &&
+    defendant.guardianshipSuitable === false
+  const medicalReport = medicalStep ? (defendant.medicalReport ?? null) : false
+  // That report is from one doctor, as is one to detain the Defendant in hospital for the rest.
+  const oneDoctor = forDetention || medicalReport === true
+  const wanted = oneDoctor ? 'a report from a registered medical practitioner' : 'reports from two registered medical practitioners'
+  // Whether the Defendant is dangerous is asked where the offences are within the powers, since beyond them a specified
+  // one goes up with the Crown Court's full powers over it already; and after any report, on which the finding is to
+  // be made.
+  const specified = specifiedOf(chargeMatters)
+  const dangerStep =
+    specified.length > 0 &&
+    hospital === null &&
+    !atReport &&
+    !orderAwaited &&
+    !conflict &&
+    !unsettled &&
+    (skipping ? held : found) === 'sufficient' &&
+    (duringSso || coInForce || skipping || convictedBefore || showsEarlier(specified, sentences)) &&
+    !((reportStep || early) && adjourning !== false) &&
+    medicalReport === false
+  const isFound = dangerStep ? dangerOf(danger, duringSchedule14) : false
+  const goingUp15 = isFound ? specified.map((m) => m.key).join() : ''
+  // Handed back to the page, as the powers are, since the rest of the case then goes with them.
+  useEffect(() => onDangerous(goingUp15.split(',').filter(Boolean)), [onDangerous, goingUp15])
+  const dangerOpen = isFound !== dangerous
   // How the hearing ends is never asked either. It follows from what has been entered.
   const effectiveToday: Today | null = atReport
     ? adjourning
       ? 'psr'
       : null
+    : orderAwaited
+    ? null
     : ordering
     ? hospital.order === 'guardianship'
       ? 'guardianship'
@@ -739,19 +926,23 @@ export default function SentencingDetermination({
     : detaining
     ? 'detain'
     : powersAsked
-    ? powers
+    ? powers && !dangerOpen
       ? 'commit'
       : null
     : beyondUs
     ? 'commit'
-    : conflict
+    : conflict || medicalReport === null
     ? null
+    : medicalReport && !(reportStep && adjourning === null)
+    ? 'medical'
     : adjourning === true
     ? 'psr'
-    : unsettled || (reportStep && adjourning === null)
+    : unsettled || (reportStep && adjourning === null) || dangerOpen
     ? null
+    : dangerous
+    ? 'commit'
     : 'sentence'
-  const sufficient = committalOnly && powers === 'sufficient'
+  const sufficient = dangerous || (committalOnly && powers === 'sufficient')
 
   const sentencing = effectiveToday === 'sentence'
   const leaving =
@@ -760,7 +951,12 @@ export default function SentencingDetermination({
     effectiveToday === 'hospitalEvidence' ||
     (effectiveToday === 'psr' && psrToday === false) ||
     // How the Defendant is held until the trial, though the rest is dealt with today.
-    (sent.length > 0 && (sentencing || effectiveToday === 'psr'))
+    (sent.length > 0 && effectiveToday !== null)
+
+  // Bail is only for what is sent for trial, the rest being dealt with today or the Defendant held for it.
+  const trialOnly =
+    sent.length > 0 &&
+    (sentencing || ordering || detaining || effectiveToday === 'remandHospital' || (effectiveToday === 'psr' && psrToday === true))
 
   // How the terms are served is part of any sentence passed here. Otherwise it is asked only
   // where it settles whether the case goes up, and what it goes up under follows from it.
@@ -770,38 +966,114 @@ export default function SentencingDetermination({
     !skipping &&
     judged.terms.length > 1 &&
     !awaitingHospital &&
+    !halfAnswered &&
     !ordering &&
-    judged.results.every((r) => r.matter.kind !== 'charge' || !isImprisonable(r.matter.offence) || r.gaps.length === 0) &&
+    judged.results.every((r) => r.matter.kind !== 'charge' || !bearsOnPowers(r) || r.gaps.length === 0) &&
     ((sentencing && ssoWaiting === null) || judged.turnsOnTerms)
-  const powersFound = goesUnder && found !== null && (
+  const powersFound = goesUnder && found !== null && !dangerOpen && (
     <PowersFound
       powers={found}
       sent={sent.map((c) => c.label)}
-      fresh={(partial !== null && partial.matters.length + partial.ownMatters.length + partial.ownOrders.length > 0) || ssoTerm !== null || cos.length > 0 || cds.length > 0}
+      fresh={!combined && ((partial !== null && partial.matters.length + partial.ownMatters.length + partial.ownOrders.length > 0) || ssoTerm !== null || cos.length > 0 || cds.length > 0)}
       {...goesUnder}
       passed={passed.some((p) => p.key.startsWith('charge-'))}
     />
   )
 
+  // Whether the goods in a theft from a shop were worth more than £200 is asked only where it matters whether it is a
+  // summary offence: for a term, or terms one after another, that would then be too long, or a committal under a section
+  // which is only for one triable either way. It stays to be seen and changed once it has been.
+  const sixMonths = monthsToDays(LIMIT_MONTHS.summary) + 0.5
+  const theftResult = (key: string) => judged.results.find((r) => r.matter.key === key)
+  const thefts = [...worth.each.map((w) => w.key), ...(worth.together?.keys ?? [])]
+  const inAll =
+    judged.newRuns.length > 1 &&
+    judged.newDays > sixMonths &&
+    !judged.results.some((r) => r.custody && isEitherWay(r.matter.offence) && !thefts.includes(r.matter.key))
+  const goesUp = beyondUs || (powersAsked && powers === 'insufficient')
+  const worthMatters = (key: string): boolean => {
+    const r = theftResult(key)
+    return (
+      (r?.custody != null && (r.custody.days > sixMonths || inAll)) ||
+      ((goesUp || isPastLine(r?.pick ?? null)) && charges.some((c) => `charge-${c.id}` === key)) ||
+      (sufficient && partial?.charges.some((c) => c.key === key && c.related) === true)
+    )
+  }
+  const worthAsked = worth.each
+    .filter((w) => theftResult(w.key) !== undefined && (w.value !== null || worthMatters(w.key) || worth.together?.keys.some(worthMatters)))
+    .map((w) => ({ ...w, title: theftResult(w.key)!.matter.offence.title }))
+  // Which of them it is asked of turns on what each was worth, so that comes first.
+  const togetherAsked =
+    worth.together && worthAsked.every((w) => w.value !== null) && worth.together.keys.every((key) => theftResult(key)) && (worth.together.value !== null || worth.together.keys.some(worthMatters))
+      ? worth.together
+      : null
+  /** What is asked in the card of one of them, or of all of them where there are no cards. */
+  const worthOf = (key: string | null) => {
+    const each = worthAsked.filter((w) => key === null || w.key === key)
+    const first = dealtWith.find((d) => togetherAsked?.keys.includes(d.key))?.key
+    const both = key === null || key === first ? togetherAsked : null
+    return each.length > 0 || both ? <ShopTheft {...worth} each={each} together={both} /> : undefined
+  }
+
   // ---- What the sections need to know of one another ----
-  const endorsable = results.filter((r) => isEndorsable(r.matter.offence) || r.matter.outcome.some(([k]) => /disqual|points/i.test(k)))
+  // Immediate custody, once it is settled that none of it is suspended.
+  const served =
+    sentencing &&
+    assessment.has.custody &&
+    !assessment.suspended &&
+    (assessment.mustServe || !assessment.suspendable || assessment.suspend === 'immediate')
+  // A custodial sentence starts today, an earlier one activated among them.
+  const imprisoned = sentencing && (served || activated !== null)
+  // The Defendant is held from today, in prison or in hospital, for what is not sent for trial, so bail is said to be
+  // for what is.
+  const heldToday = imprisoned || detaining || effectiveToday === 'remandHospital' || effectiveToday === 'hospital'
+  // The licence is dealt with today for every offence that is, those taking no separate penalty among them, but not
+  // again for what an earlier order was made for.
+  const licensable: LicenceMatter[] = [
+    ...(sentencing || ordering ? results.filter((r) => r.matter.kind === 'charge') : []).map((r) => ({
+      ...r.matter,
+      custody: served && r.custody ? { days: r.custody.days, text: r.custody.text } : null,
+    })),
+    ...(sentencing || ordering || effectiveToday === 'commit' || detaining ? spared : []).map((c) => ({
+      key: `charge-${c.id}`,
+      label: c.label,
+      offence: c.offence,
+      outcome: c.outcome,
+      custody: null,
+    })),
+  ].sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true }))
+  const licence = assessLicence(driving, licensable)
+  // The offences that wait, or go up, for which the Defendant can be disqualified meanwhile.
+  const waiting = [
+    ...(detaining ? weighed.results : results).filter((r) => r.matter.kind === 'charge').map((r) => r.matter),
+    ...(adjourning === true || medicalReport === true || awaitingHospital ? spared : []),
+  ].filter((m) => drivingRule(m.offence))
   const level: CoLevel | null = results.reduce<CoLevel | null>((best, r) => {
     const l = r.pick?.disposal === 'community' ? r.pick.level : null
     return l && (!best || CO_LEVELS.indexOf(l) > CO_LEVELS.indexOf(best)) ? l : best
   }, null)
-  // Those going up under section 43, for which the licence can be taken meanwhile.
-  const endorsableUp = weighed.results.filter((r) => isEndorsable(r.matter.offence) || r.matter.outcome.some(([k]) => /disqual|points/i.test(k)))
   const interimToday =
     interim &&
-    (detaining
-      ? endorsableUp.length > 0
-      : endorsable.length > 0 && (adjourning === true || awaitingHospital || effectiveToday === 'commit'))
+    waiting.length > 0 &&
+    (detaining || adjourning === true || medicalReport === true || awaitingHospital || effectiveToday === 'commit')
   const requirements = imposed(order.requirements)
-  const immediate = assessment.has.custody && !assessment.suspended
   const tooShort = assessment.tooShort.length > 0
-  const domestic = results.some((r) => r.sentence.aggravating.some((f) => /domestic abuse/i.test(f)))
-  const sexual = matters.some((m) => guidelines[m.key]?.steps.some((s) => /automatic orders/i.test(s.title)))
-  const context = ancillaryContext(matters, Boolean(sexual), domestic)
+  const domestic = results.some((r) => isDomestic(r.matter.offence, r.sentence))
+  const context = ancillaryContext(
+    [...matters, ...passedCharges].map(({ key, offence }) => {
+      const r = results.find((r) => r.matter.key === key)
+      return {
+        offence,
+        sexual: guidelines[key]?.steps.some((s) => /automatic orders/i.test(s.title)) ?? false,
+        immediate: served ? (r?.custody?.days ?? null) : null,
+        absolute: r?.pick?.disposal === 'discharge' && r.pick.kind === 'absolute',
+        again: !key.startsWith('charge-'),
+        ban: guidelineSays(matters.find((m) => m.key === key)?.outcome ?? [], null)?.period,
+      }
+    }),
+    domestic,
+    licence.results.length > 0,
+  )
 
   // The one of the two orders in view; the Crown Court's to make, where it is dealing
   // with everything, in the case of guardianship.
@@ -818,8 +1090,8 @@ export default function SentencingDetermination({
   // The step the report is asked about in, and its heading.
   const [reportId, reportTitle] = early ? [REPORT_SHORTCUT_ID, 'Shortcut'] : [ADJOURN_REPORT_ID, 'Pre-sentence report']
   // `at` is the question's own id where the target is the section that holds it.
-  const need = (key: string, label: string, todo: string, target: string, title?: string, at?: string) =>
-    missing.push({ key, label, todo, target, title, at: at ? [at] : undefined })
+  const need = (key: string, label: string, todo: string, target: string, title?: string, at?: string, error?: boolean) =>
+    missing.push({ key, label, todo, target, title, at: at ? [at] : undefined, error })
   const needTerms = () =>
     need('terms', 'Concurrent and consecutive terms', 'say how the sentences are to be served.', TERMS_ID, undefined, TERMS_QUESTION)
 
@@ -937,7 +1209,7 @@ export default function SentencingDetermination({
       need('mental-willing', 'Mental Health', 'say whether an authority or a person is willing to receive the Defendant into guardianship.', TARGET.mental, undefined, 'mental-willing')
     else if (willing && (defendant.guardianKind ?? null) === null)
       need('mental-guardian', 'Mental Health', 'say who is to be the guardian.', TARGET.mental, undefined, 'mental-guardian')
-    else if (willing && !(defendant.guardianName ?? '').trim())
+    else if (willing && !guardianNamed(defendant.guardianKind, defendant.guardianName))
       need('mental-guardian-name', 'Mental Health', defendant.guardianKind === 'authority' ? 'give the name of the local social services authority.' : 'give the name of the person who is to be the guardian.', TARGET.mental, undefined, 'mental-guardian-name')
     else if (!willing && (defendant.requestGuardian ?? null) === null)
       need('mental-request-guardian', 'Mental Health', 'say whether information about guardianship is requested.', TARGET.mental, undefined, 'mental-request-guardian')
@@ -969,17 +1241,17 @@ export default function SentencingDetermination({
 
 
   // Nothing is sentenced today where there is to be a report.
-  const coOpen = effectiveToday === 'psr' ? undefined : passed.find((p) => orderKept(p.key) === 'co' && p.co == null)
+  const coOpen = effectiveToday === 'psr' || effectiveToday === 'medical' || halfAnswered ? undefined : passed.find((p) => orderKept(p.key) === 'co' && p.co == null)
   if (coOpen) need(CO_LEFT_CHOICE, coOpen.label, 'say whether the Community Order is revoked or left running.', 'nsp', coOpen.title, CO_LEFT_CHOICE)
 
-  if (detaining || awaitingHospital || ordering) {
+  if (detaining || awaitingHospital || ordering || halfAnswered) {
     // Everything that decides it has been answered.
   } else if (conflict) {
     // Nothing further on is asked yet.
   } else if (powersAsked || unsettled) {
     if (unsettled || powers === null) {
       for (const r of mostSeriousFirst(judged.results)) {
-        if (!isImprisonable(r.matter.offence)) continue
+        if (!bearsOnPowers(r)) continue
         for (const [i, gap] of r.gaps.entries())
           need(`${r.matter.key}-${i}`, r.matter.label, gap.todo, `sent-${r.matter.key}`, r.matter.offence.title, `sent-${r.matter.key}-${gap.part}`)
       }
@@ -987,9 +1259,18 @@ export default function SentencingDetermination({
     }
   } else if ((reportStep || atReport) && adjourning === null) {
     need('psr-adjourn', reportTitle, 'say whether sentencing is adjourned for a pre-sentence report.', reportId, undefined, ADJOURN_REPORT_QUESTION)
-  } else if (effectiveToday === 'psr' && psrToday === null) {
+  } else if (adjourning === true && medicalReport !== true && psrToday === null) {
     need('psr-today', reportTitle, 'say whether the report can be prepared today.', reportId, undefined, ADJOURN_REPORT_TODAY)
   }
+  if (medicalReport === null)
+    need('medical-report', 'Medical report', 'say whether sentencing is adjourned for a medical report.', MEDICAL_REPORT_ID, undefined, MEDICAL_REPORT_QUESTION)
+  if (isFound === null) {
+    if (danger.risk === null) need('danger-risk', 'Dangerousness', 'say whether there is a significant risk of serious harm to members of the public.', DANGER_ID, undefined, DANGER_RISK)
+    else need('danger-earlier', 'Dangerousness', 'say whether the Defendant had already been convicted of an offence listed in Schedule 14 of the Sentencing Act 2020.', DANGER_ID, undefined, DANGER_EARLIER)
+  }
+  for (const w of worthAsked) if (w.value === null) need(`worth-${w.key}`, w.label, 'say whether the goods were worth more than £200.', skipping ? 'sentence-shortcut' : `sent-${w.key}`, w.title, WORTH_ID(w.key))
+  if (togetherAsked && togetherAsked.value === null)
+    need('worth-together', listed(togetherAsked.labels), 'say whether they were before the Magistrates’ Court together at plea, with goods worth more than £200 in total.', skipping ? 'sentence-shortcut' : `sent-${togetherAsked.keys[0]}`, undefined, TOGETHER_ID)
 
   // In the order they are set out.
   if (sentencing || ordering || conflict) {
@@ -1011,11 +1292,12 @@ export default function SentencingDetermination({
         : 'a community order cannot be made alongside custody: change it, or do not activate the suspended sentence.',
       `sent-${ordered[0].matter.key}`,
     )
-  if (sentencing) {
+  // With a hospital or guardianship order, only what is paid and the other orders are left to say.
+  if (sentencing || ordering) {
     if (settled) {
       if (assessment.served === null) needTerms()
       for (const r of assessment.beyond)
-        need(`beyond-${r.matter.key}`, r.matter.label, 'reduce the term to what a Magistrates’ Court can impose, or commit for sentence.', TARGET.custody, r.matter.offence.title)
+        need(`beyond-${r.matter.key}`, r.matter.label, 'reduce the term to what a Magistrates’ Court can impose.', TARGET.custody, r.matter.offence.title)
       if (assessment.overAggregate) need('aggregate', 'Concurrent and consecutive terms', 'bring the total within what a Magistrates’ Court can impose.', TERMS_ID)
       if (assessment.has.custody) {
         if (defendant.adult21 === null) need('age', 'Custody', 'say whether the Defendant was 21 or over when convicted.', TARGET.custody, undefined, 'custody-age')
@@ -1025,57 +1307,65 @@ export default function SentencingDetermination({
     }
     // Nothing further on is reached with a term that cannot be passed.
     if (settled && !tooShort) {
-      if (assessment.has.custody && assessment.suspendable && !assessment.mustServe) {
-        const { presumption, asked } = assessment
+      if (assessment.has.custody && (assessment.suspendable || assessment.partly) && !assessment.mustServe) {
+        const { presumption, asked, partly } = assessment
         if (presumption === 'open') need('exempt', 'Custody', EXEMPTION_TODO[asked[asked.length - 1]], TARGET.custody, undefined, exemptionId(asked[asked.length - 1]))
+        else if (partly && (presumption === 'exempt' || assessment.suspend === 'immediate')) {
+          // It is served as it stands.
+        } else if (partly && assessment.suspend === 'suspended')
+          need('lengthen', 'Custody', 'make the sentences long enough to be suspended.', TARGET.custody, undefined, 'custody-lengthen')
         else if (assessment.suspend === null) need('suspend', 'Custody', 'say whether the sentence is suspended.', TARGET.custody, undefined, 'custody-suspend')
         if (assessment.suspended) {
           if (custody.operationalMonths === null) need('operational', 'Custody', 'set the operational period.', TARGET.custody, undefined, 'custody-operational')
           if (requirements.length > 0 && custody.supervisionMonths === null) need('supervision', 'Custody', 'set the supervision period.', TARGET.custody, undefined, 'custody-supervision')
         }
       }
+      if (assessment.asksServing) {
+        if ((custody.serving ?? null) === null) need('serving', 'Custody', 'say whether the Defendant is serving a custodial sentence.', TARGET.custody, undefined, 'custody-serving')
+        else if (custody.serving && assessment.withServing === null)
+          need('with-serving', 'Custody', `say whether ${assessment.terms.length > 1 ? 'these sentences are' : 'this sentence is'} served concurrently with or consecutively to the one the Defendant is already serving.`, TARGET.custody, undefined, 'custody-with-serving')
+      }
       if (assessment.order || assessment.suspended) {
-        for (const [i, gap] of orderGaps(order, assessment.order ? 'community' : 'suspended', assessment.has.fine).entries())
-          need(`order-${i}`, assessment.order ? 'Community order' : 'Suspended sentence order', gap.todo, TARGET.order, undefined, gap.at)
+        for (const [i, gap] of orderGaps(order, span, assessment.has.fine, fineGone(assessment)).entries())
+          need(`order-${i}`, assessment.order ? 'Community order' : 'Suspended sentence order', gap.todo, TARGET.order, undefined, gap.at, gap.error)
       }
       if (assessment.has.fine && money.income === null) need('income', 'Financial orders', 'enter the Defendant’s income.', TARGET.money, undefined, 'money-income')
-      for (const r of results) {
-        if (r.pick?.disposal === 'fine' && r.motorway && money.motorway[r.matter.key] === undefined)
-          need(`motorway-${r.matter.key}`, 'Financial orders', 'say whether the offence was committed on a motorway.', TARGET.money, r.matter.offence.title, `money-motorway-${r.matter.key}`)
+      for (const { about, key, title, prior: earlier, larger } of fineQuestions(results, money)) {
+        if (about === 'larger' && money.vehicle?.[key] === undefined)
+          need(
+            `vehicle-${key}`,
+            'Financial orders',
+            larger === 'previous'
+              ? earlier
+                ? 'say whether the Defendant had been convicted of loitering or soliciting before that offence.'
+                : 'say whether the Defendant has been convicted of loitering or soliciting before.'
+              : `say whether the vehicle was ${larger === 'goods' ? 'a goods vehicle, or ' : ''}adapted to carry more than eight passengers.`,
+            TARGET.money,
+            title,
+            `money-vehicle-${key}`,
+          )
+        if (about === 'most' && !money.most?.[key])
+          need(`most-${key}`, 'Financial orders', 'say what the maximum fine is.', TARGET.money, title, `money-most-${key}`)
       }
+      if (withDuty && money.duty == null) need('duty', 'Financial orders', 'say what unpaid duty is ordered, or that there is none.', TARGET.money, undefined, 'money-duty')
       if (money.costs === null) need('costs', 'Financial orders', 'say what prosecution costs are ordered, or that there are none.', TARGET.money, undefined, 'money-costs')
-      else if (assessment.full.total > 0 && !(assessment.has.fine && money.income === null)) {
+      else if (assessment.full.total > 0 && !(withDuty && money.duty == null) && !(assessment.has.fine && money.income === null)) {
+        const cuttable = reducible(assessment.full)
         if ((money.limited ?? null) === null) need('limited', 'Financial orders', 'say whether the total amount is reduced due to limited means.', TARGET.money, undefined, 'money-limited')
-        else if (money.limited && money.able == null) need('able', 'Financial orders', 'enter the total amount the Defendant is able to pay.', TARGET.money, undefined, 'money-able')
-        else if (money.limited && money.able! >= assessment.full.total) need('able', 'Financial orders', `enter an amount which is less than the total of ${pounds(assessment.full.total)}.`, TARGET.money, undefined, 'money-able')
-        else if (assessment.due.total > 0 && (money.payment ?? null) === null) need('payment', 'Financial orders', 'say whether a deduction from benefits order or an attachment of earnings order is made.', TARGET.money, undefined, 'money-payment')
+        else if (cuttable && money.limited && money.able == null) need('able', 'Financial orders', 'enter the total amount the Defendant is able to pay.', TARGET.money, undefined, 'money-able')
+        else if (cuttable && money.limited && money.able! >= assessment.full.total) need('able', 'Financial orders', `enter an amount which is less than the total of ${pounds(assessment.full.total)}.`, TARGET.money, undefined, 'money-able')
+        else if (assessment.due.total > 0 && assessment.payment === null) need('payment', 'Financial orders', 'say whether a deduction from benefits order or an attachment of earnings order is made.', TARGET.money, undefined, 'money-payment')
       }
-      for (const m of matters) {
-        if ((money.compensation[m.key] ?? 0) > 0 && !money.compensationFor[m.key]?.trim())
-          need(`comp-${m.key}`, 'Financial orders', 'say to whom the compensation is paid and for what.', TARGET.money, m.offence.title, `money-comp-${m.key}-for`)
+      for (const { key, title } of [...matters.map((m) => ({ key: m.key, title: m.offence.title })), ...passedCharges]) {
+        if ((money.compensation[key] ?? 0) > 0 && !money.compensationFor[key]?.trim())
+          need(`comp-${key}`, 'Financial orders', 'say to whom the compensation is paid and for what.', TARGET.money, title, `money-comp-${key}-for`)
       }
-      for (const def of ANCILLARY) {
-        const made = ancillary.made[def.id]
-        if (!made) continue
-        for (const field of def.fields) {
-          if (!made[field.key]?.trim()) need(`anc-${def.id}-${field.key}`, def.name, field.key === 'station' ? 'give the police station.' : `answer “${field.label}”`, TARGET.ancillary, undefined, `anc-${def.id}-${field.key}`)
-        }
-      }
+      for (const gap of ancillaryGaps(context, ancillary)) need(gap.key, gap.name, gap.todo, TARGET.ancillary, undefined, gap.key)
     }
   }
   // The licence is dealt with whatever the sentence, and with a hospital order too.
-  if ((sentencing && settled && !tooShort) || ordering) {
-    for (const r of endorsable) {
-      const d = driving.matters[r.matter.key]
-      if (!d?.action) need(`drive-${r.matter.key}`, 'Driving', 'say whether the licence is endorsed or the Defendant disqualified.', TARGET.driving, r.matter.offence.title, `driving-${r.matter.key}`)
-      else if (d.action === 'points' && d.points === null) need(`points-${r.matter.key}`, 'Driving', 'set the penalty points.', TARGET.driving, r.matter.offence.title, `driving-${r.matter.key}-points`)
-      else if (d.action === 'disqualify' && !d.term) need(`disq-${r.matter.key}`, 'Driving', 'set the period of disqualification.', TARGET.driving, r.matter.offence.title, `driving-${r.matter.key}-term`)
-    }
-    if (endorsable.length > 0 && pointsToday(driving, endorsable.map((r) => r.matter.key)) + driving.existingPoints >= 12) {
-      if (driving.totting === null) need('totting', 'Driving', 'say whether the Defendant is disqualified for the points.', TARGET.driving, undefined, 'driving-totting')
-      else if (driving.totting === 'disqualify' && driving.tottingMonths === null) need('totting-months', 'Driving', 'set the period of disqualification.', TARGET.driving, undefined, 'driving-totting-months')
-    }
-  }
+  const licensing = licence.results.length > 0 && ((sentencing && settled && !tooShort) || (effectiveToday !== null && !sentencing))
+  if (licensing) for (const gap of licence.gaps) need(gap.key, 'Driving', gap.todo, TARGET.driving, gap.title, gap.at)
   // Asked under the result, as bail is, so neither holds the result back.
   if (effectiveToday === 'commit' && committalPsr === null)
     need('committal-psr', 'Pre-sentence report', 'say whether a pre-sentence report should be produced.', COMMITTAL_REPORT_ID, undefined, 'committal-psr-question')
@@ -1088,8 +1378,7 @@ export default function SentencingDetermination({
   const bailMatters: BailCharge[] = bailCharges
     // Numbered before any is left out, so each keeps the name its card carries.
     .map((c, i) => ({ ...c, label: `Charge ${i + 1}`, forTrial: sent.some((s) => s.key === `charge-${c.id}`) }))
-    // What is sentenced today is done with.
-    .filter((c) => c.forTrial || !sentencing)
+    .filter((c) => c.forTrial || !trialOnly)
     .map(({ id, label, offence, forTrial }) => ({
       id,
       label,
@@ -1101,6 +1390,56 @@ export default function SentencingDetermination({
       ),
     }))
 
+  // ---- What follows from a sexual offence ----
+  // Every offence the Defendant is convicted of, by what is done with it today; and none where the case is only put
+  // back until later the same day.
+  const disposalOf = (key: string): Disposal => {
+    const r = results.find((r) => r.matter.key === key)
+    const pick = r?.pick
+    if (!r || !pick) return { kind: 'passed' }
+    if (pick.disposal === 'custody')
+      return { kind: 'custody', days: r.custody?.days ?? 0, run: assessment.runs.findIndex((run) => run.some((t) => t.key === key)) }
+    if (pick.disposal === 'community') return { kind: 'community', months: order.months ?? 0 }
+    if (pick.disposal === 'fine') return { kind: 'fine' }
+    return pick.kind === 'conditional' ? { kind: 'conditional', months: pick.months } : { kind: 'absolute' }
+  }
+  const convictedOf = (key: string, label: string, offence: Offence, disposal: Disposal): Convicted => {
+    // The factor says as much of a victim under 18.
+    const child = sentences[key]?.aggravating.some((f) => /victim or intended victim was under the age of 18/i.test(f)) ?? false
+    return { key, name: `${label} (${offence.title})`, offence, disposal, known: child ? { victim: true, intended: true } : undefined }
+  }
+  const convicted: Convicted[] =
+    sentencing || ordering
+      ? [
+          ...matters.map((m) =>
+            convictedOf(
+              m.key,
+              m.kind === 'charge' ? m.label : 'the original offence',
+              m.offence,
+              !ordering ? disposalOf(m.key) : { kind: !isImprisonable(m.offence) ? 'passed' : guardianship ? 'guardianship' : 'hospital' },
+            ),
+          ),
+          ...passedCharges.map((p) => convictedOf(p.key, p.label, p.offence, { kind: 'passed' })),
+        ]
+      : effectiveToday === 'psr' && psrToday
+        ? []
+        : bailMatters.filter((c) => c.convicted).map((c) => convictedOf(`charge-${c.id}`, c.label ?? '', c.offence, { kind: 'pending' }))
+
+  const notifiable = {
+    convicted,
+    activated: activated && {
+      offences: ssos.map((s) => s.offence),
+      days: activated.days,
+      run: assessment.runs.findIndex((run) => run.some((t) => t.key === activated.key)),
+    },
+    under21: defendant.adult21 === false,
+  }
+  // Apart from any order made today, whose own length would normally be the same.
+  const notified = notification(notifiable, 0, (of, fact) => {
+    const answer = details[factKey(of, fact)]
+    return answer === 'yes' ? true : answer === 'no' ? false : undefined
+  })
+
   // ---- The pronouncement ----
   const beforeBail = missing.filter((m) => m.key !== 'bail' && m.key !== 'committal-psr')
   // Handed to the page's one list. What comes after the result — the report on a
@@ -1108,7 +1447,7 @@ export default function SentencingDetermination({
   // then either.
   useMissingMarks('sentence', beforeBail.length > 0 ? beforeBail : missing)
   // Either-way offences that go up only alongside another, where the powers are sufficient.
-  const alongsideOnly = plan.s14.filter((c) => !plan.s18.some((r) => r.label === c.label))
+  const alongsideOnly = plan.s14.filter((c) => ![...plan.s15, ...plan.s18].some((r) => r.label === c.label))
   const pronouncement = pronounce(
     {
       sent,
@@ -1120,10 +1459,13 @@ export default function SentencingDetermination({
       order,
       money,
       driving,
+      licence,
       ancillary,
+      ancillaryContext: context,
+      notification: notifiable,
       prior: ordersAway || adjournSso ? NO_PRIOR : prior,
-      nsp: passed,
-      sso: ordersAway || adjournSso ? null : ssoTerm,
+      nsp: stays,
+      sso: ordersAway || adjournSso || !ssoTerm ? null : { ...ssoTerm, fresh: during.length },
       ssoAdjourned: adjournSso,
       cdsLeft,
       co: ordersAway ? [] : revoking.co,
@@ -1134,37 +1476,44 @@ export default function SentencingDetermination({
               .map((d) => matters.filter((m) => cds.some((cd) => `cd-${cd.entry.id}` === m.key && cd.entry.discharge === d.id)).map((m) => m.offence.title))
               .filter((offences) => offences.length > 0)
           : revoking.cds,
-      endorsable,
+      brokenOrder: breaching ? orderBroken(breaching.title) : null,
       committal:
         effectiveToday === 'commit'
           ? {
+              dangerous: dangerous
+                ? { offences: plan.s15.map((c) => c.title), kinds: kindsOf(specified.map((m) => m.offence)) }
+                : null,
               s14: sufficient ? [] : plan.s14.map((c) => c.title),
               s18: sufficient ? plan.s18.map((c) => c.title) : [],
               s20: [...(sufficient ? alongsideOnly : []), ...plan.s20].map((c) => c.title),
-              orders: partial ? ownNames : ordersUp,
+              orders: ordersUp,
+              combined,
               crownOrders: partial ? crownOrdersUp(partial.matters) : [],
               noSeparate: plan.passed,
               notSent: passed.filter((p) => p.key.startsWith('charge-')).map((p) => p.title),
               alongside: plan.alongside.text,
             }
           : null,
-      interim: interimToday && !detaining,
+      interim: interimToday && !detaining ? waiting.map((m) => m.offence.title) : [],
       psrToday: psrToday === true,
       committalPsr: effectiveToday === 'commit' && committalPsr === true,
+      heldToday,
       detained: detaining
         ? {
             place: hospital.place,
             offences: hospital.up.map((c) => c.offence.title),
             along: hospital.along.map((c) => c.offence.title),
-            orders: partial ? ownNames : ordersUp,
+            orders: ordersUp,
             crownOrders: partial ? crownOrdersUp(partial.matters) : [],
             noSeparate: hospital.here.map((c) => c.offence.title),
             admission: hospital.admission,
-            interim: interim ? endorsableUp : [],
+            interim: interimToday ? waiting.map((m) => m.offence.title) : [],
           }
         : null,
       awaiting: hospital?.awaiting ?? null,
-      doctors: forDetention ? 'one' : 'two',
+      doctors: oneDoctor ? 'one' : 'two',
+      withPsr: adjourning === true,
+      restriction: hospital?.restriction === true,
       informant: requesting ? informant.body : null,
       remandAdmission: hospital?.remand ? hospital.admission : null,
       sought: orderName,
@@ -1172,7 +1521,7 @@ export default function SentencingDetermination({
       guardianship:
         ordering && hospital.order === 'guardianship'
           ? {
-              name: (defendant.guardianName ?? '').trim(),
+              name: guardianNamed(defendant.guardianKind, defendant.guardianName),
               offences: matters.filter((m) => isImprisonable(m.offence)).map((m) => m.offence.title),
               noSeparate: matters.filter((m) => !isImprisonable(m.offence)).map((m) => m.offence.title),
             }
@@ -1191,6 +1540,7 @@ export default function SentencingDetermination({
 
   // ---- The result ----
   const result = beforeBail.length === 0 && effectiveToday ? withSent(withInterim(resultOf())) : null
+  const resultWithBail = result && leaving && bail ? withSent(withInterim(resultOf(bail))) : result
 
   /** With the licence taken meanwhile, where the case is unfinished. */
   function withInterim<T extends { actions: ResultAction[] }>(r: T): T {
@@ -1205,15 +1555,17 @@ export default function SentencingDetermination({
   }
 
   /** With what is sent for trial, which stands first whatever is done with the rest. A committal's
-   * heading names it already. */
+   * heading names it already. Where the rest is finished with today, bail is only until the trial, and so it is said
+   * with that. */
   function withSent<T extends CommittalHeading & { actions: ResultAction[] }>(r: T): T {
     if (sent.length === 0) return r
+    const trial = `Send ${listed(sent.map((c) => c.label))} to the Crown Court for trial`
     return {
       ...r,
-      title:
-        effectiveToday === 'commit'
-          ? r.title
-          : `Send ${listed(sent.map((c) => c.label))} to the Crown Court for trial. ${r.title}`,
+      // Bail is said after the title, so it follows what it is for.
+      ...(trialOnly
+        ? { title: trial, after: headed(r) }
+        : { title: effectiveToday === 'commit' ? r.title : `${trial}. ${r.title}` }),
       actions: [...sent.map(send), ...r.actions],
     }
   }
@@ -1227,38 +1579,17 @@ export default function SentencingDetermination({
       ...hospital.up.map((c) => detainedAction(c, hospital)),
       ...hospital.along.map((c) => commit(`along-${c.id}`, c.label, c.offence.title, by43)),
       ...ownUp.map((m) => commit(m.key, m.label, m.title, by43)),
-      ...(ssoTerm ? [commit('own-sso', SSO_LABEL, ssos.map((s) => s.offence.title).join(', '), by43)] : []),
-      // Section 20 reaches these where an either-way offence is going up. Where every
-      // offence is summary it does not name them, and the Crown Court has a power of
-      // its own once the Defendant is before it.
-      ...(cos.length > 0
-        ? [
-            hospital.eitherWay.length > 0
-              ? commit('own-co', CO_LABEL, coTitle, by43)
-              : leave({
-                  key: 'own-co',
-                  label: CO_LABEL,
-                  title: coTitle,
-                  noun: ['Community Order', 'Community Orders'],
-                  short: 'CO',
-                }),
-          ]
-        : []),
-      ...discharges.map((d) =>
-        hospital.eitherWay.length > 0
-          ? commit(`own-cd-${d.id}`, d.label, d.title, by43)
-          : leave({
-              key: `own-cd-${d.id}`,
-              label: d.label,
-              title: d.title,
-              noun: ['Conditional Discharge', 'Conditional Discharges'],
-              short: 'CD',
-            }),
+      // Section 20 reaches a community order and a discharge where an either-way offence is going up. Where
+      // every offence is summary it does not name them, and the Crown Court has a power of its own once the
+      // Defendant is before it.
+      ...ownOrders.map((m) =>
+        hospital.eitherWay.length > 0 || orderKept(m.key) === null ? commit(m.key, m.label, m.title, by43) : leave(m),
       ),
       ...hospital.here.map((c) => ({
         key: `nsp-${c.id}`,
         action: <><strong>{c.label}</strong> ({c.offence.title}) — no separate penalty.</>,
       })),
+      ...drivingActions(licence),
       ...safetyActions(hospital),
     ]
   }
@@ -1298,13 +1629,23 @@ export default function SentencingDetermination({
     return sum(now, was) + (now < was ? ' due to limited means' : '')
   }
 
-  function resultOf(): CommittalHeading & { actions: ResultAction[]; why?: React.ReactNode } {
+  /** The total, where there is anything to pay, as a heading ends. */
+  function payable(): string | null {
+    return assessment.full.total > 0 ? `Total to pay: ${pounds(assessment.due.total)}` : null
+  }
+
+  function resultOf(decided: BailDecision | null = null): CommittalHeading & { actions: ResultAction[]; why?: React.ReactNode } {
     const actions: ResultAction[] = []
     const add = (key: string, action: React.ReactNode) => actions.push({ key, action })
+    /** How long the case can be adjourned for, which turns on bail until that is decided. */
+    const adjournedFor = decided
+      ? `a maximum of ${decided.granted ? 4 : 3} weeks`
+      : 'a maximum of 4 weeks if on bail, or 3 weeks if in custody'
     const addPrior = () => {
       if (adjournSso) {
         add('sso', <><strong>{SSO_LABEL}</strong> ({ssoTitle}) — adjourn sine die.</>)
       } else if (ssoTerm && doneAboutSso) {
+        const imposedMore = ssoImposed(prior)
         const what =
           doneAboutSso === 'full'
             ? `activate in full (${ssoTerm.text})`
@@ -1312,20 +1653,35 @@ export default function SentencingDetermination({
               ? `activate with a lesser term of ${prior.ssoReducedTerm ? formatTerm(prior.ssoReducedTerm) : ''}`
               : doneAboutSso === 'fine'
                 ? `do not activate; fine ${sumWhy(assessment.breachFine, prior.ssoFine ?? 0)}`
-                : `do not activate; ${listed(ssoAmendments(prior))}`
-        add('sso', <><strong>{SSO_LABEL}</strong> ({ssoTitle}) — {what}, under <Law href={LAW.sch16para13.href}>{LAW.sch16para13.text}</Law>.</>)
+                : `do not activate; ${listed([...ssoExtensions(prior), ...(imposedMore.length > 0 ? [`impose the following ${imposedMore.length === 1 ? 'requirement' : 'requirements'}`] : [])])}`
+        add('sso', <><strong>{SSO_LABEL}</strong> ({ssoTitle}) — {what}, under <Law href={LAW.sch16para13.href}>{LAW.sch16para13.text}</Law>{imposedMore.length > 0 ? <>:<RequirementList made={imposedMore} /></> : '.'}</>)
       }
     }
     // The order is revoked the once, whatever it was imposed for.
     const revokedBy = matters.find((m) => m.kind === 'co')?.key
-    const addDriving = () => {
-      for (const r of endorsable) {
-        const d = driving.matters[r.matter.key]
-        if (d?.action === 'disqualify' && d.term) add(`disq-${r.matter.key}`, <>{r.matter.label} — disqualify from driving for {formatTerm(d.term)}.</>)
-        if (d?.action === 'points' && d.points) add(`points-${r.matter.key}`, <>{r.matter.label} — endorse with {d.points} penalty {d.points === 1 ? 'point' : 'points'}.</>)
+    const addDriving = () => actions.push(...drivingActions(licence))
+
+    const addMoney = () => {
+      const { due, full, payment } = assessment
+      if (full.total > 0) {
+        const parts = [
+          ...(ordering ? [] : finesPayable(assessment).map(({ label, now, was }) => `${label.toLowerCase()} ${sum(now, was)}`)),
+          ...(!ordering && full.breach > 0 ? [`breach of suspended sentence order ${sum(due.breach, full.breach)}`] : []),
+          `compensation ${sum(sumOf(due.compensation), sumOf(full.compensation))}`,
+          ...(ordering ? [] : [`surcharge ${sum(due.surcharge.amount, full.surcharge.amount)}`]),
+          ...(withDuty ? [`unpaid duty ${pounds(full.duty)}`] : []),
+          `costs ${sum(due.costs, full.costs)}`,
+        ]
+        add('money', <>Total to pay {sumWhy(due.total, full.total)} — {parts.join(', ')}.</>)
       }
-      if (driving.totting === 'disqualify' && driving.tottingMonths)
-        add('totting', <>Under <Law href={LAW.rtoa35.href}>{LAW.rtoa35.text}</Law>, disqualify for {formatMonths(driving.tottingMonths)} for the accumulation of points.</>)
+      if (due.total > 0 && payment && payment !== 'none') {
+        const law = sumOf(due.compensation) > 0 ? LAW.ca7A : LAW.caPart3
+        add('payment', <>Under <Law href={law.href}>{law.text}</Law>, make {payment === 'benefits' ? 'a deduction from benefits order' : 'an attachment of earnings order'}.</>)
+      }
+    }
+    const addAncillary = () => {
+      for (const { key, text, cites } of ancillaryResult(context, ancillary))
+        add(key, <><strong>{text}</strong>, under {cites.map((cite, i) => <span key={cite.href}>{i > 0 && ' and '}<Law href={cite.href}>{cite.text}</Law></span>)}.</>)
     }
 
     // What the two reports have to settle, which section 37(2)(a) puts differently for
@@ -1356,9 +1712,11 @@ export default function SentencingDetermination({
           title: !hospital
             ? ''
             : headed(
-                committalHeading(
-                  [...(ssoTerm ? [SSO_LABEL] : []), ...[...hospital.up, ...hospital.along].map((c) => c.label)],
-                  hospital.here.map((c) => c.label),
+                lastHeading(
+                  committalHeading(
+                    [...(ssoTerm ? [SSO_LABEL] : []), ...[...hospital.up, ...hospital.along].map((c) => c.label)],
+                    hospital.here.map((c) => c.label),
+                  ),
                 ),
                 heldWords(hospital),
               ),
@@ -1366,8 +1724,9 @@ export default function SentencingDetermination({
         }
       case 'remandHospital': {
         const at = hospital?.admission?.hospital
-        for (const c of hospital?.up ?? [])
-          add(`remand-${c.id}`, <><strong>{c.label}</strong> ({c.offence.title}) — admit and detain at {at} under <Law href={LAW.mha35.href}>{LAW.mha35.text}</Law> for medical examination and reports from two registered medical practitioners to be produced {determine}</>)
+        const remanded = (hospital?.up ?? []).map((c) => ({ key: `remand-${c.id}`, label: c.label, offence: c.offence }))
+        for (const c of remanded.length > 0 ? remanded : behind.filter((b) => isImprisonable(b.offence)))
+          add(c.key, <><strong>{c.label}</strong> ({c.offence.title}) — admit and detain at {at} under <Law href={LAW.mha35.href}>{LAW.mha35.text}</Law> for medical examination and reports from two registered medical practitioners to be produced {determine}</>)
         add('reports', twoReports)
         if (hospital) actions.push(...safetyActions(hospital))
         // Four weeks being the 28 days a remand to hospital may last. The three weeks are for
@@ -1379,13 +1738,13 @@ export default function SentencingDetermination({
         }
       }
       case 'hospitalEvidence':
-        add('adjourn', <>Under <Law href={LAW.mca10.href}>{LAW.mca10.text}</Law>, adjourn sentencing for {hospital?.awaiting === 'medical' ? `further medical evidence from ${forDetention ? 'a registered medical practitioner' : 'two registered medical practitioners'} regarding the Defendant` : hospital?.awaiting === 'guardian' ? 'evidence of whether a local social services authority or another person is willing to receive the Defendant into guardianship' : <>evidence of arrangements to admit the Defendant to a hospital {hospital?.awaiting === 'crownPlace' ? 'until the Crown Court disposes of the case' : hospital?.awaiting === 'reportPlace' ? <>within 7 days for reports from two registered medical practitioners under <Law href={LAW.mha35.href}>{LAW.mha35.text}</Law></> : 'within 28 days'}</>}, for a maximum of 4 weeks if on bail, or 3 weeks if in custody{hospital?.awaiting === 'medical' ? purpose : '.'}</>)
+        add('adjourn', <>Under <Law href={LAW.mca10.href}>{LAW.mca10.text}</Law>, adjourn sentencing for {hospital?.awaiting === 'medical' ? `further medical evidence from ${forDetention ? 'a registered medical practitioner' : 'two registered medical practitioners'} regarding the Defendant` : hospital?.awaiting === 'guardian' ? 'evidence of whether a local social services authority, or another person approved by one, is willing to receive the Defendant into guardianship' : <>evidence of arrangements to admit the Defendant to a hospital {hospital?.awaiting === 'crownPlace' ? 'until the Crown Court disposes of the case' : hospital?.awaiting === 'reportPlace' ? <>within 7 days for reports from two registered medical practitioners under <Law href={LAW.mha35.href}>{LAW.mha35.text}</Law></> : 'within 28 days'}</>}, for {adjournedFor}{hospital?.awaiting === 'medical' ? purpose : '.'}</>)
         // What has to be brought to that hearing, as the question asked for it.
         if (hospital?.awaiting === 'place' || hospital?.awaiting === 'crownPlace' || hospital?.awaiting === 'reportPlace')
           add('evidence', <>At the next hearing, there must be at least one oral or written report from:<ul className="mh-sublist"><li>an approved clinician who would {hospital.awaiting === 'reportPlace' ? 'be responsible for making the reports' : 'have overall responsibility for the Defendant’s case'}</li><li>or a person representing the managers at a hospital,</li></ul>that there are arrangements to admit the Defendant to a hospital {hospital.awaiting === 'crownPlace' ? 'until the Crown Court disposes of the case' : hospital.awaiting === 'reportPlace' ? 'within 7 days' : 'within 28 days'}.</>)
         if (hospital?.awaiting === 'medical') add('reports', forDetention ? oneReport : twoReports)
         if (hospital?.awaiting === 'guardian')
-          add('evidence', <>At the next hearing, there must be oral or written evidence that a local social services authority or another person is willing to receive the Defendant into guardianship.</>)
+          add('evidence', <>At the next hearing, there must be oral or written evidence that a local social services authority, or another person approved by one, is willing to receive the Defendant into guardianship.</>)
         if (requesting)
           add('information', <>Under <Law href={LAW.mha39.href}>{LAW.mha39.text}</Law>, request information from {inSentence(informant.body)} about hospitals which could admit the Defendant.</>)
         if (askingAuthority)
@@ -1408,76 +1767,54 @@ export default function SentencingDetermination({
           actions.push(...partial.matters.map((m) => commit(m.key, m.label, m.title, m.provision)))
           actions.push(...ownUp.map((m) => commit(m.key, m.label, m.title, plan.alongside)))
           actions.push(...ownLeft.map(leave))
+        } else {
+          actions.push(...ownOrders.map((m) => commit(m.key, m.label, m.title, LAW.s20of2)))
         }
-        for (const c of s14)
-          add(`s14-${c.label}`, <><strong>{c.label}</strong> ({c.title}) — commit to the Crown Court under <Law href={LAW.s14.href}>{LAW.s14.text}</Law>.</>)
-        for (const c of s18)
-          add(`s18-${c.label}`, <><strong>{c.label}</strong> ({c.title}) — commit to the Crown Court under <Law href={LAW.s18.href}>{LAW.s18.text}</Law>.</>)
-        for (const c of s20)
-          add(`s20-${c.label}`, <><strong>{c.label}</strong> ({c.title}) — commit to the Crown Court under <Law href={plan.alongside.href}>{plan.alongside.text}</Law>.</>)
+        // The charges in the order they were added, whatever each goes under.
+        const going = [
+          ...plan.s15.map((c) => ({ ...c, law: LAW.s15 })),
+          ...s14.map((c) => ({ ...c, law: LAW.s14 })),
+          ...s18.map((c) => ({ ...c, law: LAW.s18 })),
+          ...s20.map((c) => ({ ...c, law: plan.alongside })),
+        ].sort((x, y) => x.label.localeCompare(y.label, 'en', { numeric: true }))
+        actions.push(...going.map((c) => commit(`charge-${c.label}`, c.label, c.title, c.law)))
         actions.push(...plan.passed.map(noPenalty))
-        if (!committalOnly) {
-          for (const [i, o] of ordersUp.entries())
-            add(`order-${i}`, <>Commit {o.replace(/^your /, 'the ').replace(/^the breach of your /, 'the breach of the ')} to be dealt with at the same time, under <Law href={LAW.s20of2.href}>{LAW.s20of2.text}</Law>.</>)
-        }
+        addDriving()
         if (committalPsr) add('psr', <>Request a <strong>Pre-Sentence Report</strong> for the Crown Court.</>)
         return {
           ...committalHeading(
             [
-              ...(partial ? [...partial.matters, ...ownUp] : [...(ssoTerm ? [{ label: SSO_LABEL }] : []), ...(cos.length > 0 ? [{ label: CO_LABEL }] : []), ...discharges.map((d) => ({ label: d.label }))]),
+              ...(partial ? [...partial.matters, ...ownUp] : ownOrders),
               ...[...plan.s14, ...plan.s20].sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true })),
             ].map((x) => x.label),
             plan.passed.map((c) => c.label),
             sent.map((c) => c.label),
           ),
           actions,
-          // Which powers the Crown Court has, by the section each offence goes up under.
-          why: (
-            <>
-              <p>
-                {s14.length > 0 && (
-                  <>
-                    Under <Law href={LAW.s21.href}>{LAW.s21.text}</Law>, the Crown Court has its full
-                    powers in dealing with an offence committed under{' '}
-                    <Law href={LAW.s14.href}>{LAW.s14.text}</Law>.{' '}
-                  </>
-                )}
-                {s18.length > 0 && (
-                  <>
-                    Under <Law href={LAW.s21.href}>{LAW.s21.text}</Law>, the Crown Court has only
-                    Magistrates’ Court powers in dealing with an offence committed under{' '}
-                    <Law href={LAW.s18.href}>{LAW.s18.text}</Law>, unless the Defendant is convicted there of{' '}
-                    {sent.length === 1 ? sent[0].label : 'an offence sent for trial'}.{' '}
-                  </>
-                )}
-                {s20.length > 0 && (
-                  <>
-                    Under <Law href={LAW.s23.href}>{LAW.s23.text}</Law>, the Crown Court has only
-                    Magistrates’ Court powers in dealing with an offence committed under{' '}
-                    <Law href={plan.alongside.href}>{plan.alongside.text}</Law>.
-                  </>
-                )}
-              </p>
-              {hospital?.place === 'hospital' && (
-                <p>
-                  The Defendant cannot be admitted to and detained in hospital under{' '}
-                  <Law href={LAW.mha44.href}>{LAW.mha44.text}</Law> on this committal, which is in
-                  custody or on bail.
-                </p>
+          why: (plan.s15.length > 0 || s14.length > 0) && (
+            <p>
+              Under <Law href={LAW.s21.href}>{LAW.s21.text}</Law>, the Crown Court has its full
+              powers in dealing with an offence committed under{' '}
+              {plan.s15.length > 0 ? (
+                <Law href={LAW.s15.href}>{LAW.s15.text}</Law>
+              ) : (
+                <Law href={LAW.s14.href}>{LAW.s14.text}</Law>
               )}
-            </>
+              .
+            </p>
           ),
         }
       }
       case 'psr':
         add('adjourn', <>{psrToday ? 'Put the case back for an oral report today.' : <>Adjourn for a <strong>Pre-Sentence Report</strong>.</>}</>)
-        return { title: 'Adjourn for a pre-sentence report', actions }
+        return { title: psrToday ? 'Put the case back for an oral report today' : 'Adjourn for a pre-sentence report', actions }
       case 'medical':
-        add('adjourn', <>Under <Law href={LAW.pccsa11.href}>{LAW.pccsa11.text}</Law>, adjourn for a medical examination and {wanted}, for a maximum of 4 weeks if on bail, or 3 weeks if in custody{hospital?.awaiting === 'reports' ? purpose : '.'}</>)
-        add('reports', forDetention ? oneReport : twoReports)
-        add('bail', <>If bail is granted, a condition of bail must be to undergo the medical examination, attend where directed and comply with all directions for the medical examination and medical {forDetention ? 'report' : 'reports'}, under <Law href={EXAMINATION_LAW.href}>{EXAMINATION_LAW.text}</Law>.</>)
+        add('adjourn', <>Under <Law href={LAW.pccsa11.href}>{LAW.pccsa11.text}</Law>, adjourn for a medical examination and {wanted}, for {adjournedFor}{hospital?.awaiting === 'reports' ? purpose : '.'}</>)
+        add('reports', oneDoctor ? oneReport : twoReports)
+        add('bail', <>If bail is granted, a condition of bail must be to undergo the medical examination, attend where directed and comply with all directions for the medical examination and medical {oneDoctor ? 'report' : 'reports'}, under <Law href={EXAMINATION_LAW.href}>{EXAMINATION_LAW.text}</Law>.</>)
+        if (adjourning === true) add('pre-sentence', <>Adjourn for a <strong>Pre-Sentence Report</strong>.</>)
         return {
-          title: `Adjourn for medical examination and ${wanted}`,
+          title: `Adjourn for ${adjourning === true ? 'a pre-sentence report, and for ' : ''}medical examination and ${wanted}`,
           actions,
         }
       case 'guardianship':
@@ -1485,7 +1822,7 @@ export default function SentencingDetermination({
         if (ordering) {
           // What the order does, said in the heading and of each offence it is made for.
           const terms = guardianship
-            ? `placing the Defendant under the guardianship of ${(defendant.guardianName ?? '').trim()}`
+            ? `placing the Defendant under the guardianship of ${guardianNamed(defendant.guardianKind, defendant.guardianName)}`
             : `admitting and detaining the Defendant at ${hospital.admission?.hospital}`
           // Every matter this court deals with: the order where it is punishable with
           // imprisonment, and no separate penalty where it is not.
@@ -1493,17 +1830,19 @@ export default function SentencingDetermination({
             const law = m.kind === 'co' ? LAW.sch10para23 : LAW.sch2para5
             const by = m.kind !== 'charge' && <>under <Law href={law.href}>{law.text}</Law>, {m.key === revokedBy && 'revoke the order and '}</>
             add(m.key, isImprisonable(m.offence)
-              ? <><strong>{m.label}</strong> ({m.offence.title}) — {by ? <>{by}re-sentence to</> : 'make'} a {orderName} order under <Law href={LAW.mha37.href}>{LAW.mha37.text}</Law>, {terms}.</>
-              : <><strong>{m.label}</strong> ({m.offence.title}) — {by && m.key === revokedBy ? <>{by}impose no separate penalty</> : 'no separate penalty'}.</>)
+              ? <><strong>{m.label}</strong> ({m.offence.title}) — {by ? <>{by}re-sentence to</> : 'make'} a {orderName} order under <Law href={LAW.mha37.href}>{LAW.mha37.text}</Law>, {terms}{withCompensation(m.key)}.</>
+              : <><strong>{m.label}</strong> ({m.offence.title}) — {by && m.key === revokedBy ? <>{by}impose no separate penalty</> : 'no separate penalty'}{withCompensation(m.key)}.</>)
           }
           for (const d of cdsLeft) add(d.key, <><strong>{d.label}</strong> ({d.title}) — leave the discharge in force.</>)
           addPrior()
+          if (!guardianship) actions.push(...safetyActions(hospital))
           addDriving()
-          if (guardianship) {
-            return { title: `Make a guardianship order, ${terms}`, actions }
+          addMoney()
+          addAncillary()
+          return {
+            title: [`Make a ${orderName} order, ${terms}${guardianship ? '' : untilAdmitted(hospital)}`, payable()].filter(Boolean).join('. '),
+            actions,
           }
-          actions.push(...safetyActions(hospital))
-          return { title: `Make a hospital order, ${terms}${untilAdmitted(hospital)}`, actions }
         }
         add('order', <>Under <Law href={LAW.mha37.href}>{LAW.mha37.text}</Law>, make a hospital order, on the evidence of two registered medical practitioners, at least one of them approved under <Law href={LAW.mha12.href}>{LAW.mha12.text}</Law>, that the disorder makes detention in hospital for treatment appropriate, that appropriate treatment is available, and that the order is the most suitable way of dealing with the case.</>)
         return { title: 'Make a hospital order', actions }
@@ -1516,7 +1855,7 @@ export default function SentencingDetermination({
           const set = r.custody
             ? `custody of ${reductions(r.custody.before, [r.custody.text, 'guilty plea'])}`
             : r.fine
-              ? `${r.matter.kind === 'charge' ? '' : 'a '}fine of ${reductions(pounds(r.fine.beforePlea), [pounds(r.fine.afterPlea), 'guilty plea'], [pounds(assessment.due.fines[r.matter.key] ?? 0), 'limited means'])}`
+              ? `${assessment.excise.includes(r.matter.key) ? `${r.matter.kind === 'charge' ? '' : 'an '}excise penalty` : `${r.matter.kind === 'charge' ? '' : 'a '}fine`} of ${reductions(pounds(r.fine.beforePlea), [pounds(r.fine.afterPlea), 'guilty plea'], [pounds(assessment.due.fines[r.matter.key] ?? 0), 'limited means'])}`
               : r.pick
                 ? sayPick(r.pick) + (r.withOrder?.fine ? ` and a fine of ${reductions(pounds(r.withOrder.fine.beforePlea), [pounds(r.withOrder.fine.afterPlea), 'guilty plea'], [pounds(assessment.due.fines[r.matter.key] ?? 0), 'limited means'])}` : '')
                 : ''
@@ -1531,22 +1870,23 @@ export default function SentencingDetermination({
         const nameOf = (t: TermItem) => (all.filter((o) => o.label === t.label).length > 1 ? `${t.label} (${titleOf(t.key, t.title)})` : t.label)
         const together = (run: TermItem[]) =>
           `${listed(run.map((t) => `${t.label} (${nameOf(t) === t.label ? '' : `${titleOf(t.key, t.title)}, `}${t.text})`))}, ${run.length === 2 ? 'concurrent with each other' : 'all concurrent with one another'}`
-        const total = totalOf(runs)
+        // And, for all of them, against a sentence the Defendant is already serving.
+        const serving = assessment.withServing && `, ${assessment.withServing === 'concurrent' ? 'concurrent with' : 'consecutive to'} the sentence the Defendant is already serving`
+        const total = <>{totalOf(runs)}{all.length > 1 && ' in total'}{serving}</>
+        if (all.length === 1 && serving)
+          add('terms', <><strong>Concurrent and consecutive terms</strong> — {total}.</>)
         if (runs.length === 1 && all.length > 1)
-          add('terms', <><strong>Concurrent and consecutive terms</strong> — {total} in total: {together(all)}.</>)
+          add('terms', <><strong>Concurrent and consecutive terms</strong> — {total}: {together(all)}.</>)
         if (runs.length > 1)
-          add('terms', <><strong>Concurrent and consecutive terms</strong> — {total} in total:<ol className="mh-letters">{runs.map((run, i) => <li key={run[0].key}><strong>{longestOf(run).text}</strong>: {run.length > 1 ? together(run) : nameOf(run[0])}{i > 0 && `${run.length > 1 ? ' and' : ','} consecutive to (${'abcdefghijklmnopqrstuvwxyz'[i - 1]})`}{i < runs.length - 1 ? ';' : '.'}</li>)}</ol></>)
-        actions.push(...passed.map(noPenalty))
+          add('terms', <><strong>Concurrent and consecutive terms</strong> — {total}:<ol className="mh-letters">{runs.map((run, i) => <li key={run[0].key}><strong>{longestOf(run).text}</strong>: {run.length > 1 ? together(run) : nameOf(run[0])}{i > 0 && `${run.length > 1 ? ' and' : ','} consecutive to (${'abcdefghijklmnopqrstuvwxyz'[i - 1]})`}{i < runs.length - 1 ? ';' : '.'}</li>)}</ol></>)
+        if (assessment.curfew.credit > 0)
+          add('curfew', <><strong>Tagged bail curfew</strong> — {assessment.curfew.credit} {assessment.curfew.credit === 1 ? 'day counts' : 'days count'} towards the sentence, under <Law href={LAW.s325.href}>{LAW.s325.text}</Law>.</>)
+        actions.push(...passed.map((p) => noPenalty({ ...p, also: withCompensation(p.key) })))
         // What the order is and what it requires, in the one place.
         const following = requirements.length > 0 && (
           <>
             {' '}the following {requirements.length === 1 ? 'requirement' : 'requirements'}:
-            <ul className="mh-sublist">
-              {requirements.map(({ def, state }) => {
-                const details = requirementDetails(def, state)
-                return <li key={def.id}>{def.name}{details && ` — ${details}`}</li>
-              })}
-            </ul>
+            <RequirementList made={requirements} />
           </>
         )
         if (assessment.suspended)
@@ -1554,16 +1894,8 @@ export default function SentencingDetermination({
         if (assessment.order)
           add('order', <>The community order lasts {formatMonths(order.months ?? 0)}{following ? <> with{following}</> : '.'}</>)
         addDriving()
-        const { due, full } = assessment
-        if (full.total > 0)
-          add('money', <>Total to pay {sumWhy(due.total, full.total)} — fines {sum(sumOf(due.fines), sumOf(full.fines))}{full.breach > 0 ? `, breach of suspended sentence order ${sum(due.breach, full.breach)}` : ''}, compensation {sum(sumOf(due.compensation), sumOf(full.compensation))}, surcharge {sum(due.surcharge.amount, full.surcharge.amount)}, costs {sum(due.costs, full.costs)}.</>)
-        if (due.total > 0 && money.payment && money.payment !== 'none') {
-          const law = sumOf(due.compensation) > 0 ? LAW.ca7A : LAW.caPart3
-          add('payment', <>Under <Law href={law.href}>{law.text}</Law>, make {money.payment === 'benefits' ? 'a deduction from benefits order' : 'an attachment of earnings order'}.</>)
-        }
-        for (const def of ANCILLARY) {
-          if (ancillary.made[def.id]) add(`anc-${def.id}`, <>{def.name}, under <Law href={def.cite.href}>{def.cite.text}</Law>.</>)
-        }
+        addMoney()
+        addAncillary()
         const newTitle = assessment.has.custody
           ? assessment.suspended
             ? `Suspended sentence order: ${totalOf(assessment.newRuns)}, suspended for ${formatMonths(custody.operationalMonths ?? 0)}`
@@ -1583,12 +1915,13 @@ export default function SentencingDetermination({
             : ssoShown && results.length === 0
               ? 'Suspended sentence not activated'
               : null
+        const sentenceTitle = results.length > 0 ? newTitle : null
         return {
-          // With what is to be paid in all, whatever else is imposed.
+          // With what is to be paid in all, whatever else is imposed, and where nothing else is there to say.
           title: [
             activatedTitle,
-            results.length > 0 ? newTitle : null,
-            full.total > 0 ? `Total to pay: ${pounds(due.total)}` : null,
+            sentenceTitle,
+            payable() ?? (!activatedTitle && !sentenceTitle ? `Total to pay: ${pounds(assessment.due.total)}` : null),
           ]
             .filter(Boolean)
             .join('. '),
@@ -1610,15 +1943,26 @@ export default function SentencingDetermination({
     <PowersShortcut
       shortcut={shortcut}
       charges={plan.s14.map((c) => c.label)}
-      laws={shortcut.powers === 'insufficient' ? [LAW.s14] : hospital ? [LAW.mha43] : plan.ifSufficient}
+      laws={shortcut.powers === 'insufficient' ? [LAW.s14] : hospital ? [LAW.mha43] : dangerous ? [LAW.s15, ...(alongsideOnly.length > 0 ? [LAW.s20of2] : [])] : plan.ifSufficient}
       taken={!declined}
       onTake={(taken) => onDecline(!taken)}
+    >
+      {skipping && worthOf(null)}
+    </PowersShortcut>
+  )
+
+  const drivingStep = licence.results.length > 0 && (
+    <DrivingSection
+      licence={licence}
+      value={driving}
+      onChange={(patch) => setDriving((d) => ({ ...d, ...patch }))}
+      custodyBeside={imprisoned}
     />
   )
 
   const report = (
-    <AdjournReport shortcut={early} value={adjourning} onChange={setAdjournPsr} today={psrToday} onToday={setPsrToday}>
-      {endorsable.length > 0 && <InterimDisqualification value={interim} onChange={setInterim} />}
+    <AdjournReport shortcut={early} value={adjourning} onChange={setAdjournPsr} askToday={medicalReport !== true} today={psrToday} onToday={setPsrToday}>
+      {waiting.length > 0 && <InterimDisqualification value={interim} onChange={setInterim} />}
     </AdjournReport>
   )
 
@@ -1756,6 +2100,8 @@ export default function SentencingDetermination({
         safetyName={defendant.safetyName ?? ''}
         onSafetyName={(safetyName) => setDefendant((d) => ({ ...d, safetyName }))}
         offences={offencesHere.length}
+        eitherWay={hereCharges.some(isEitherWay)}
+        restrictable={hereCharges.some(isImprisonable)}
         imprisonable={imprisonableHere}
         crownOrder={committalOnly}
       />
@@ -1773,7 +2119,7 @@ export default function SentencingDetermination({
           title="Sentence for each offence"
           // It is about community orders and custody, which only these can take.
           guideline={
-            cards.some((r) => isImprisonable(r.matter.offence))
+            cards.some(bearsOnPowers)
               ? { label: 'View overarching guideline', href: IMPOSITION }
               : undefined
           }
@@ -1811,8 +2157,9 @@ export default function SentencingDetermination({
                   key="sso"
                   offences={ssos.map((s) => s.offence)}
                   term={ssoTerm!}
-                  value={prior}
+                  value={priorShown}
                   onChange={(patch) => setPrior((p) => ({ ...p, ...patch }))}
+                  charges={whichAsked ? newCharges.map((c) => ({ value: c.key, label: c.label })) : null}
                   several={fresh.several}
                   clash={ssoClash?.why ?? null}
                   gap={ssoWaiting}
@@ -1823,9 +2170,12 @@ export default function SentencingDetermination({
                   the sentence.
                 </SettledCard>
               ) : settledBy && settledBy.matter.key !== matter.key ? (
-                <SettledCard key={matter.key} matter={matter}>
+                <SettledCard key={matter.key} matter={matter} worth={worthOf(matter.key)}>
                   {matter.label} does not need to be considered, because the sentence for{' '}
-                  {settledBy.matter.label} is already beyond Magistrates’ Court powers.
+                  {settledBy.matter.kind === 'charge'
+                    ? settledBy.matter.label
+                    : `the original offence of ${settledBy.matter.offence.title}`}{' '}
+                  is already beyond Magistrates’ Court powers.
                 </SettledCard>
               ) : (
                 <MatterSentenceCard
@@ -1837,6 +2187,9 @@ export default function SentencingDetermination({
                   disorder={defendant.mental === true}
                   committing={powersAsked}
                   regardless={powersAsked && judged.regardless.includes(matter.key)}
+                  worth={worthOf(matter.key)}
+                  goingUp={powersAsked || beyondUs}
+                  passing={!powersAsked && !beyondUs && adjourning !== true}
                   onChange={(patch) => patchSentence(matter.key, patch)}
                 />
               ),
@@ -1883,9 +2236,22 @@ export default function SentencingDetermination({
 
       {reportStep && report}
 
+      {medicalStep && (
+        <MedicalReport
+          value={medicalReport}
+          onChange={(medicalReport) => setDefendant((d) => ({ ...d, medicalReport }))}
+        >
+          {/* Already asked under the other report where that is wanted too. */}
+          {waiting.length > 0 && adjourning !== true && <InterimDisqualification value={interim} onChange={setInterim} />}
+        </MedicalReport>
+      )}
+
+      {dangerStep && (
+        <Dangerousness charges={specified.map((m) => m.label)} value={danger} known={duringSchedule14} onChange={setDanger} />
+      )}
+
       {/* Wherever the case goes up, or waits on a hospital, with the licence not yet dealt with. */}
-      {((detaining && endorsableUp.length > 0) ||
-        ((awaitingHospital || effectiveToday === 'commit') && endorsable.length > 0)) && (
+      {waiting.length > 0 && (detaining || awaitingHospital || effectiveToday === 'commit') && (
         <Section id="sentence-interim" title="Interim disqualification">
           <InterimDisqualification value={interim} onChange={setInterim} />
         </Section>
@@ -1893,7 +2259,7 @@ export default function SentencingDetermination({
 
       {/* The parts of the sentence that belong to the case as a whole, once each
           offence has its own. */}
-      {sentencing && settled && (
+      {(sentencing || ordering) && settled && (
         <>
           {assessment.has.custody && (
             <CustodySection
@@ -1906,9 +2272,16 @@ export default function SentencingDetermination({
               onLengthen={lengthen}
               offences={{
                 several: results.length + passed.filter((p) => orderKept(p.key) === null).length > 1,
-                orders: [...(duringSso ? ['a Suspended Sentence Order'] : []), ...(duringCo ? ['a Community Order'] : [])],
+                duringSso,
                 breach: breaching && (breaching.key.startsWith('charge-') ? breaching.label : null),
               }}
+            />
+          )}
+          {!assessment.has.custody && assessment.toServe && (
+            <ActivatedCustody
+              assessment={assessment}
+              onChange={(patch) => setCustody((c) => ({ ...c, ...patch }))}
+              several={ssos.length > 1}
             />
           )}
           {!tooShort && (
@@ -1916,43 +2289,32 @@ export default function SentencingDetermination({
               {(assessment.order || assessment.suspended) && (
                 <OrderSection
                   kind={assessment.order ? 'community' : 'suspended'}
-                  value={order}
-                  onChange={(patch) => setOrder((o) => ({ ...o, ...patch }))}
+                  value={orderHeld}
+                  onChange={(patch) => setOrder((o) => ({ ...o, ...patch, requirements: { ...o.requirements, ...patch.requirements } }))}
                   level={level}
                   fined={results.some((r) => r.pick?.disposal === 'fine')}
+                  fineGone={fineGone(assessment)}
                   offences={ordered}
-                  supervisionMonths={custody.supervisionMonths}
+                  only={only}
+                  span={span}
                 />
               )}
               <MoneySection
                 assessment={assessment}
+                ordering={ordering}
+                passed={passedCharges}
+                duties={duties}
                 value={money}
                 onChange={(patch) => setMoney((m) => ({ ...m, ...patch }))}
               />
-              {endorsable.length > 0 && (
-                <DrivingSection
-                  results={endorsable}
-                  value={driving}
-                  onChange={(patch) => setDriving((d) => ({ ...d, ...patch }))}
-                  immediateDays={immediate ? assessment.newDays : null}
-                  terms={assessment.terms}
-                />
-              )}
-              <AncillarySection context={context} value={ancillary} onChange={setAncillary} />
+              {drivingStep}
+              <AncillarySection context={{ ...context, notified: notified.ask ? null : notified.months }} value={ancillary} onChange={setAncillary} />
             </>
           )}
         </>
       )}
 
-      {ordering && endorsable.length > 0 && (
-        <DrivingSection
-          results={endorsable}
-          value={driving}
-          onChange={(patch) => setDriving((d) => ({ ...d, ...patch }))}
-          immediateDays={null}
-          terms={[]}
-        />
-      )}
+      {!(sentencing || (ordering && settled && !tooShort)) && licensing && drivingStep}
 
       <hr className="mh-sep" />
 
@@ -1982,17 +2344,20 @@ export default function SentencingDetermination({
           <BailDetermination
             matters={bailMatters}
             stake={stake}
+            only={heldToday ? listed(sent.map((c) => c.label)) : null}
             onDecision={reportBail}
             waiting={effectiveToday === 'commit' && committalPsr === null}
-            examination={effectiveToday === 'medical' ? (forDetention ? 'one' : 'two') : null}
+            examination={effectiveToday === 'medical' ? (oneDoctor ? 'one' : 'two') : null}
+            serving={imprisoned}
             // The condition is stated as imposed once bail is decided, so what bail
             // would have to carry is not said again.
             lead={
-              result
+              resultWithBail
                 ? {
-                    title: result.title,
-                    after: result.after,
-                    actions: effectiveToday === 'medical' ? result.actions.filter((a) => a.key !== 'bail') : result.actions,
+                    title: resultWithBail.title,
+                    after: resultWithBail.after,
+                    final: resultWithBail.final,
+                    actions: effectiveToday === 'medical' ? resultWithBail.actions.filter((a) => a.key !== 'bail') : resultWithBail.actions,
                   }
                 : undefined
             }

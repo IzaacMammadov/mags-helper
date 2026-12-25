@@ -1,28 +1,29 @@
-import { HEALTH_BODIES } from './healthBodyAreas'
-import { POSTCODES } from './postcodeAreas'
-import { AUTHORITY_AREAS, AUTHORITY_POSTCODES } from './socialServicesAreas'
+import { AUTHORITY_AREAS, AUTHORITY_POSTCODES, HEALTH_BODIES, POSTCODES } from './areas'
 
 /** Found, but outside England and Wales, where the Act names no body. */
 export const OUTSIDE = 'outside'
 
 interface Table {
-  text: string
-  names: string[]
-  lines?: Map<string, string[]>
+  text: () => string
+  names: () => string[]
+  /** Its lines by the first half of the postcode, and the text they were read from, which can come late. */
+  read?: { from: string; lines: Map<string, string[]> }
 }
 
-const HEALTH: Table = { text: POSTCODES, names: HEALTH_BODIES }
-const SOCIAL: Table = { text: AUTHORITY_POSTCODES, names: AUTHORITY_AREAS }
+const HEALTH: Table = { text: () => POSTCODES, names: () => HEALTH_BODIES }
+const SOCIAL: Table = { text: () => AUTHORITY_POSTCODES, names: () => AUTHORITY_AREAS }
 
 function find(table: Table, outward: string, digit: string, letters: string): string | null {
-  table.lines ??= new Map(
-    table.text.split('\n').map((line) => {
+  const from = table.text()
+  if (table.read?.from !== from) {
+    const lines = from.split('\n').map((line) => {
       const [out, ...rest] = line.split(' ')
       return [out, rest] as const
-    }),
-  )
-  const named = (code: string): string => table.names[parseInt(code, 36)] ?? OUTSIDE
-  const line = table.lines.get(outward)
+    })
+    table.read = { from, lines: new Map(lines) }
+  }
+  const named = (code: string): string => table.names()[parseInt(code, 36)] ?? OUTSIDE
+  const line = table.read.lines.get(outward)
   if (!line) return null
   for (const part of line) {
     if (part[0] !== digit || part[1] !== '!') continue

@@ -61,9 +61,10 @@ export function daysInWords(days: number[], plural = false): string {
 const clauses = (sets: string[]) =>
   sets.length < 2 ? (sets[0] ?? '') : `${sets.slice(0, -1).join('; ')}; and ${sets[sets.length - 1]}`
 
-/** Whether the hours can be stated. A time alone, "at 10am", will do where `single`. */
+/** Whether the hours can be stated. A time alone, "at 10am", will do where `single`, and the same time given twice
+ * is a time alone. */
 export const complete = (h: Hours, single = false) =>
-  h.days.length > 0 && h.from !== '' && (h.until ? lengthOf(h) > 0 : single)
+  h.days.length > 0 && h.from !== '' && (single || lengthOf(h) > 0)
 
 /** The sets of hours with no day in more than one of them: a day in several, as an older
  * saved case can have, stays with the first. */
@@ -88,7 +89,7 @@ export function hoursGaps(hours: Hours[] | undefined, id: string, single = false
     if (h.days.length === 0) gaps.push({ at: `${id}-days-${i}`, what: `Days${which}` })
     if (!h.from) gaps.push({ at: `${id}-from-${i}`, what: `From${which}` })
     // The same time twice is no hours at all.
-    if (h.until ? h.from && lengthOf(h) === 0 : !single) gaps.push({ at: `${id}-until-${i}`, what: `Until${which}` })
+    if (!single && (!h.until || (h.from && lengthOf(h) === 0))) gaps.push({ at: `${id}-until-${i}`, what: `Until${which}` })
     return gaps
   })
 }
@@ -99,7 +100,7 @@ export const hoursInWords = (hours: Hours[], single = false): string =>
   clauses(apart(hours)
     .filter((h) => complete(h, single))
     .map((h) => {
-      const time = h.until ? `between ${clock(h.from)} and ${clock(h.until)}` : `at ${clock(h.from)}`
+      const time = lengthOf(h) > 0 ? `between ${clock(h.from)} and ${clock(h.until)}` : `at ${clock(h.from)}`
       return `${time} ${h.days.length === 7 ? '' : 'on '}${daysInWords(h.days, true)}`
     }))
 
@@ -108,12 +109,23 @@ export const hoursPronounced = (hours: Hours[]): string =>
   clauses(apart(hours)
     .map((h) => `between the hours of ${clock(h.from)} and ${clock(h.until)} on the following days: ${daysInWords(h.days)}`))
 
-/** Whether a curfew keeps to 2 to 20 hours in a day and 112 in any 7 days. */
+/** Whether a curfew keeps to 2 to 20 hours in a day and 112 in any 7 days: by the day each set of hours begins, and by
+ * the clock too, since hours that run past midnight can meet the next day's. */
 export function withinCurfewLimits(hours: Hours[]): boolean {
   const daily = DAYS.map((_, d) =>
     apart(hours).filter((h) => h.days.includes(d)).reduce((sum, h) => sum + lengthOf(h), 0),
   )
-  return daily.every((m) => m === 0 || (m >= 120 && m <= 1200)) && daily.reduce((a, b) => a + b, 0) <= 112 * 60
+  // Every minute of the week, Sunday night running on into Monday.
+  const week = new Uint8Array(7 * DAY)
+  for (const h of apart(hours))
+    for (const d of h.days)
+      for (let m = 0; m < lengthOf(h); m++) week[(d * DAY + minutesOf(h.from) + m) % week.length] = 1
+  const byClock = DAYS.map((_, d) => week.subarray(d * DAY, (d + 1) * DAY).reduce((sum, m) => sum + m, 0))
+  return (
+    daily.every((m) => m === 0 || (m >= 120 && m <= 1200)) &&
+    byClock.every((m) => m <= 1200) &&
+    daily.reduce((a, b) => a + b, 0) <= 112 * 60
+  )
 }
 
 /** A date picked on a date control ("2027-08-17") as it is said: "17 August 2027". */

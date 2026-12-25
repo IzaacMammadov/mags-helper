@@ -1,5 +1,11 @@
-import type { Classification, FactorNotes, GuidelineFactors, NoteBlock, Offence, SearchResult } from './types'
-import { likeness, line } from './likeness'
+import type { Analogous } from './analogous'
+import type {
+  Classification, ClassificationKind, FactorNotes, GuidelineChoice, GuidelineFactors, Limits, NoteBlock, Offence, Said, SearchResult,
+} from './types'
+import { COMMON } from './everyday'
+import { find, prepare, type Index, type Match } from './offenceSearch'
+import { searched } from './searched'
+import { LINE_MONTHS } from './sentence'
 
 /** Every offence, every guideline and what the guidelines say of each factor. All of it is loaded
  * whole as the page opens, whatever is then looked up, and looked up here: were each to be asked
@@ -21,8 +27,17 @@ type Shared = Omit<GuidelineFactors, 'code' | 'pointsNote' | 'maximum'>
 interface Guidelines {
   guidelines: Shared[]
   /** By offence: which guideline it has, and what of it is that offence's own. */
-  offences: Record<string, [guideline: number, pointsNote: string | null, maximum: string | null]>
+  offences: Record<string, Own>
+  /** Where the facts and not the charge decide which guideline an offence has: what each is called, and
+   * the same of each. The first is what `offences` has. */
+  choices?: Record<string, [label: string, ...Own][]>
+  /** The General guideline, for an offence with none of its own. */
+  general: number
+  /** Those which can be used for an analogous offence, each with every table it has. */
+  analogous: [label: string, guideline: number, longest: Analogous['longest']][]
 }
+
+type Own = [guideline: number, pointsNote: string | null, maximum: string | null]
 
 /** By factor, which of the explanations is given of it: the aggravating ones, then the mitigating. */
 type Explained = [Record<string, number>, Record<string, number>]
@@ -33,6 +48,10 @@ interface Notes {
   /** For an offence with no guideline of its own, which goes by the General one. */
   general: Explained
 }
+
+/** By offence, with how it is tried where the Offence Index has that wrong, and the offence whose guideline it goes
+ * by where the Council's list leaves it out, or until its own takes effect. */
+type Fixed = Record<string, Limits & { kind?: ClassificationKind; like?: string }>
 
 /** A file kept with the page: loaded once, and again only where that failed. */
 function kept<T>(name: string, read: (sent: Response) => Promise<T>): () => Promise<T> {
@@ -55,74 +74,149 @@ const offences = kept('offences.json', async (sent) => {
   const { kinds, offences: rows } = (await sent.json()) as Offences
   return { kinds, rows, byCode: new Map(rows.map((row) => [row[0].toUpperCase(), row])) }
 })
-const guidelines = kept('guidelines.json', (sent) => sent.json() as Promise<Guidelines>)
+const limits = kept('limits.json', (sent) => sent.json() as Promise<Fixed>)
+const guidelines = kept('guidelines.json', async (sent) => {
+  const [held, fixed] = await Promise.all([sent.json() as Promise<Guidelines>, limits()])
+  // One published before it takes effect is nobody's guideline until the day it does.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date())
+  const inForce = ([at]: Own) => !held.guidelines[at].effectiveFrom || held.guidelines[at].effectiveFrom <= today
+  held.offences = Object.fromEntries(Object.entries(held.offences).filter(([, own]) => inForce(own)))
+  held.analogous = (held.analogous ?? []).filter(([, at]) => inForce([at, null, null]))
+  for (const [code, { like }] of Object.entries(fixed)) {
+    if (like && held.offences[like]) held.offences[code] ??= held.offences[like]
+  }
+  return held
+})
 const notes = kept('notes.json', (sent) => sent.json() as Promise<Notes>)
+/** By guideline, the words the Sentencing Council files it under. */
+const words = kept('words.json', (sent) => sent.json() as Promise<Record<string, string[]>>)
 
 /** Loads all of it. What fails here is tried again when it is wanted. */
 export function loadAll() {
   const settle = (loading: Promise<unknown>) => loading.catch(() => {})
-  void Promise.all([settle(offences()), settle(guidelines())]).then(() => settle(notes()))
+  void Promise.all([settle(offences()), settle(guidelines()), settle(words())]).then(() => Promise.all([settle(indexes()), settle(notes())]))
 }
 
 const plain = (code: string) => code.trim().toUpperCase()
 
 export async function offence(typed: string): Promise<Offence | null> {
-  const [{ kinds, byCode }, { guidelines: all, offences: own }] = await Promise.all([offences(), guidelines()])
+  const [{ kinds, byCode }, fixed] = await Promise.all([offences(), limits()])
   const row = byCode.get(plain(typed))
-  if (!row) return null
+  return row ? upToDate({ ...listed(row, kinds, fixed), guidelineUrl: '', guidelineName: '' }) : null
+}
+
+/** What an offence has of its guideline: of the one said to apply, where it could be several. */
+function ownOf({ guidelines: all, offences: own, choices }: Guidelines, offence: Offence): Own | null {
+  const code = plain(offence.code)
+  const several = choices?.[code]
+  if (!several) return own[code] ?? null
+  const chosen = offence.guidelineChosen && several.find(([, at]) => all[at].url === offence.guidelineUrl)
+  return chosen ? [chosen[1], chosen[2], chosen[3]] : null
+}
+
+/** What the files have of an offence, but for its guideline, and what has been said of it where they do not say. */
+function listed(row: Row, kinds: Classification[], fixed: Fixed, said: Said = {}) {
   const [code, title, legislation, categoryCode, custodial, recordable, dvlaCode, startDate, blocked, xhb, offenceClass, kind] = row
-  const guideline = all[own[plain(typed)]?.[0]]
+  const { kind: tried, like: _like, ...most } = fixed[code] ?? {}
+  const as = (tried && kinds.find((k) => k.kind === tried)) || kinds[kind]
+  const { custody, crown } = said
+  const heard = most.unknown?.includes('custody') && custody !== undefined
+  if (heard) most.months = custody
+  if (most.unknown?.includes('indictment') && crown !== undefined) {
+    most.indictment = crown
+    // Custody can be set no further than it goes there, where that is short of what the line runs to.
+    if (most.months !== 0 && crown !== 'life' && crown > 0 && crown <= LINE_MONTHS) most.line = crown
+  }
   return {
     code, title, legislation, categoryCode, custodial, recordable, dvlaCode, startDate, blocked, xhb, offenceClass,
-    classification: kinds[kind],
-    guidelineUrl: guideline?.url ?? '',
-    guidelineName: guideline?.name ?? '',
+    classification:
+      (heard && custody === 0 && as.kind === 'summary_imprisonable' && kinds.find((k) => k.kind === 'summary_non_imprisonable')) || as,
+    limits: most,
   }
 }
 
-export async function guidelineOf(typed: string): Promise<GuidelineFactors | null> {
-  const { guidelines: all, offences: own } = await guidelines()
-  const code = plain(typed)
-  if (!own[code]) return null
-  const [at, pointsNote, maximum] = own[code]
-  return { ...all[at], code, pointsNote, maximum }
+/** The limits of an offence for which there is a guideline for goods vehicles over 3.5 tonnes, and for vehicles which
+ * carry more than eight passengers. Where that is the one which applies, the larger of its two fines is the limit. */
+function ofVehicle(limits: Limits, guideline: string): Limits {
+  if (limits.ask !== 'goods' || limits.larger === undefined || !/goods vehicle \(over 3\.5 tonnes\)$/.test(guideline)) return limits
+  const { larger, ask: _ask, fine: _fine, ...rest } = limits
+  return larger === null ? rest : { ...rest, fine: larger }
 }
 
-export async function notesOf(typed: string): Promise<FactorNotes> {
-  const [{ blocks, guidelines: each, general }, { offences: own }] = await Promise.all([notes(), guidelines()])
-  const code = plain(typed)
-  const [aggravating, mitigating] = own[code] ? each[own[code][0]] : general
+/** An offence as the files now have it, which since it was saved can have changed. The same one where nothing has.
+ * Which guideline applies stays as it was said, for as long as that is still one of them. */
+export async function upToDate(offence: Offence): Promise<Offence> {
+  const [{ kinds, byCode }, held, fixed] = await Promise.all([offences(), guidelines(), limits()])
+  const row = byCode.get(plain(offence.code))
+  const own = ownOf(held, offence)
+  const guideline = own && held.guidelines[own[0]]
+  const choices: GuidelineChoice[] | undefined = held.choices?.[plain(offence.code)]?.map(([label, at]) => ({
+    label,
+    url: held.guidelines[at].url,
+    name: held.guidelines[at].name,
+  }))
+  const { guidelineChoices: _choices, guidelineChosen: _chosen, ...rest } = offence
+  // One picked for an analogous offence which is no longer there is asked for again.
+  const { guideline: picked, ...others } = offence.said ?? {}
+  if (picked && !held.analogous.some(([, at]) => held.guidelines[at].url === picked.url)) rest.said = others
+  const has = row && listed(row, kinds, fixed, offence.said)
+  const now: Offence = {
+    ...rest,
+    ...(has && { ...has, limits: ofVehicle(has.limits, guideline?.name ?? '') }),
+    guidelineUrl: guideline?.url ?? '',
+    guidelineName: guideline?.name ?? '',
+    ...(choices && { guidelineChoices: choices, ...(own && { guidelineChosen: true }) }),
+  }
+  const said = (of: Offence) => JSON.stringify(Object.entries(of).sort(([a], [b]) => (a < b ? -1 : 1)))
+  return said(now) === said(offence) ? offence : now
+}
+
+export async function guidelineOf(offence: Offence): Promise<GuidelineFactors | null> {
+  const held = await guidelines()
+  const own = ownOf(held, offence)
+  if (!own) return null
+  const [at, pointsNote, maximum] = own
+  return { ...held.guidelines[at], code: plain(offence.code), pointsNote, maximum }
+}
+
+/** What of a guideline is no offence's in particular. */
+const shared = (of: Shared): GuidelineFactors => ({ ...of, code: '', pointsNote: null, maximum: null })
+
+/** The General guideline, whose factors are those of an offence with no guideline of its own. */
+export async function generalGuideline(): Promise<GuidelineFactors> {
+  const held = await guidelines()
+  return shared(held.guidelines[held.general])
+}
+
+/** The guidelines there are to sentence an analogous offence by. */
+export async function analogousOnes(): Promise<Analogous[]> {
+  const held = await guidelines()
+  return held.analogous.map(([label, at, longest]) => ({ url: held.guidelines[at].url, label, longest }))
+}
+
+/** One of them, by its address. */
+export async function analogousAt(url: string): Promise<GuidelineFactors> {
+  const held = await guidelines()
+  const found = held.analogous.find(([, at]) => held.guidelines[at].url === url)
+  if (!found) throw new Error(`There is no guideline at ${url}`)
+  return shared(held.guidelines[found[1]])
+}
+
+/** The guidelines of the offences that answer to what was typed, by address, the likeliest first. */
+export async function guidelinesBy(typed: string): Promise<string[]> {
+  if (!typed.trim()) return []
+  const [held, { usual }] = await Promise.all([guidelines(), indexes()])
+  const found = find(whole ?? usual, typed).filter(({ code }) => held.offences[code])
+  return [...new Set(found.map(({ code }) => held.guidelines[held.offences[code][0]].url))]
+}
+
+export async function notesOf(offence: Offence): Promise<FactorNotes> {
+  const [{ blocks, guidelines: each, general }, held] = await Promise.all([notes(), guidelines()])
+  const own = ownOf(held, offence)
+  const [aggravating, mitigating] = own ? each[own[0]] : general
   const given = (side: Record<string, number>) =>
     Object.fromEntries(Object.entries(side).map(([factor, at]) => [factor, blocks[at]]))
   return { aggravating: given(aggravating), mitigating: given(mitigating) }
-}
-
-/** An offence as the search goes through it. */
-interface Title {
-  code: string
-  title: string
-  lowerCode: string
-  lowerTitle: string
-  hasGuideline: boolean
-}
-
-let titles: Promise<Title[]> | null = null
-function allTitles(): Promise<Title[]> {
-  titles ??= Promise.all([offences(), guidelines()])
-    .then(([{ byCode }, { offences: own }]) =>
-      [...byCode].map(([code, row]) => ({
-        code,
-        title: row[1],
-        lowerCode: code.toLowerCase(),
-        lowerTitle: row[1].toLowerCase(),
-        hasGuideline: code in own,
-      })),
-    )
-    .catch((e) => {
-      titles = null
-      throw e
-    })
-  return titles
 }
 
 /** Lets the page be drawn and typed in before going on. */
@@ -136,82 +230,47 @@ const breathe = () =>
     port2.postMessage(null)
   })
 
-const lines = new Map<string, ReturnType<typeof line>>()
-let lately: { typed: string; found: Promise<{ at: Title; score: number }[]> } | null = null
-
-/** Every offence whose title is something like what was typed, the likest first. It is a second's work
- * on a slow device, so it is done a little at a time, and kept for the next page of the same search. */
-function alike(typed: string, all: Title[], signal?: AbortSignal) {
-  if (lately?.typed === typed) return lately.found
-  const search = async () => {
-    const sought = line(typed)
-    const found: { at: Title; score: number }[] = []
-    let since = performance.now()
-    for (const at of all) {
-      let title = lines.get(at.title)
-      if (!title) lines.set(at.title, (title = line(at.title)))
-      const score = likeness(sought, title, 70)
-      if (score >= 70) found.push({ at, score })
-      if (performance.now() - since > 8) {
-        await breathe()
-        signal?.throwIfAborted()
-        since = performance.now()
-      }
-    }
-    return found.sort((a, b) => b.score - a.score)
-  }
-  const found = search()
-  lately = { typed, found }
-  found.catch(() => {
-    if (lately?.found === found) lately = null
-  })
-  return found
+/** The search takes about a second to get ready on a slow device. So that nothing typed the moment the page opens has to
+ * wait for it, the offences usually meant, a tenth of them, are got ready first, and all of them after that. */
+let ready: Promise<{ usual: Index; whole: Promise<Index> }> | null = null
+let whole: Index | null = null
+function indexes() {
+  // Without the Council's words the search still has the titles and the everyday names.
+  ready ??= Promise.all([offences(), guidelines(), words().catch(() => ({}))])
+    .then(async ([{ kinds, rows }, listed, filed]) => {
+      const all = searched({ kinds, offences: rows }, listed, filed)
+      const usual = await prepare(all.filter((o) => o.hasGuideline || o.code in COMMON), breathe)
+      return { usual, whole: prepare(all, breathe).then((index) => (whole = index)) }
+    })
+    .catch((e) => {
+      ready = null
+      throw e
+    })
+  return ready
 }
 
-type Order = (number | string)[]
-function inOrder(a: Order, b: Order): number {
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] < b[i]) return -1
-    if (a[i] > b[i]) return 1
-  }
-  return 0
+/** Resolves once every offence can be found: true where that was not so already, and what was found may be added to. */
+export async function searchGrows(): Promise<boolean> {
+  if (whole) return false
+  await (await indexes()).whole
+  return true
 }
 
-/** One page of what matches: by code; then by title as spelt; then, where those do not fill the page,
- * by titles something like it. Within each, an offence with a guideline comes first. */
+/** What was last found, for the next page of the same search. */
+let lately: { typed: string; index: Index; found: Match[] } | null = null
+
+/** One page of the offences that answer to what was typed, the likeliest first. */
 export async function search(typed: string, offset: number, limit: number, signal?: AbortSignal): Promise<SearchResult[]> {
-  const query = typed.trim()
-  if (!query) return []
-  const all = await allTitles()
-  signal?.throwIfAborted()
-  const need = offset + limit
-  const lower = query.toLowerCase()
-  const ranked = (found: { at: Title; order: Order }[]) => found.sort((a, b) => inOrder(a.order, b.order)).map((f) => f.at)
-  const later = (yes: boolean) => (yes ? 1 : 0)
-
-  const byCode = ranked(
-    all
-      .filter((at) => at.lowerCode.includes(lower))
-      .map((at) => ({ at, order: [later(!at.lowerCode.startsWith(lower)), later(!at.hasGuideline), at.code] })),
-  )
-  const seen = new Set(byCode)
-  const byTitle = ranked(
-    all.flatMap((at) => {
-      const found = seen.has(at) ? -1 : at.lowerTitle.indexOf(lower)
-      return found < 0 ? [] : [{ at, order: [later(found > 0), later(!at.hasGuideline), found, at.title.length, at.code] }]
-    }),
-  )
-  const results = [
-    ...byCode.map((at) => ({ at, score: 100 })),
-    ...byTitle.map((at) => ({ at, score: at.lowerTitle.startsWith(lower) ? 98 : 90 })),
-  ]
-  if (results.length < need) {
-    for (const { at } of results) seen.add(at)
-    const near = (await alike(query, all, signal)).slice(0, need - results.length + seen.size)
-    near.sort((a, b) => later(!a.at.hasGuideline) - later(!b.at.hasGuideline) || b.score - a.score)
-    results.push(...near.filter(({ at }) => !seen.has(at)))
+  const page = (index: Index) => {
+    if (lately?.typed !== typed || lately.index !== index) lately = { typed, index, found: find(index, typed) }
+    return lately.found.slice(offset, offset + limit)
   }
-  return results
-    .slice(offset, need)
-    .map(({ at, score }) => ({ code: at.code, title: at.title, score, hasGuideline: at.hasGuideline }))
+  if (whole) return page(whole)
+  const { usual, whole: coming } = await indexes()
+  signal?.throwIfAborted()
+  const found = page(whole ?? usual)
+  if (found.length || whole) return found
+  const index = await coming
+  signal?.throwIfAborted()
+  return page(index)
 }

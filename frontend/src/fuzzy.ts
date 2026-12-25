@@ -76,13 +76,13 @@ function distance(typed: string, label: string): number | null {
 }
 
 /** The items whose label matches, best first. Misspelt matches are given only where
- * nothing matches as spelt. */
-export function fuzzyFind<T extends { label: string }>(items: T[], typed: string): T[] {
+ * nothing matches as spelt, and only if they are wanted. */
+export function fuzzyFind<T extends { label: string }>(items: T[], typed: string, misspelt = true): T[] {
   if (!plain(typed)) return items
   const scored = items
     .map((item) => ({ item, score: distance(typed, item.label) }))
     .filter((s): s is { item: T; score: number } => s.score !== null)
     .sort((a, b) => a.score - b.score || a.item.label.localeCompare(b.item.label))
   const spelt = scored.filter((s) => s.score < 10)
-  return (spelt.length > 0 ? spelt : scored.slice(0, 8)).map((s) => s.item)
+  return (spelt.length > 0 || !misspelt ? spelt : scored.slice(0, 8)).map((s) => s.item)
 }

@@ -1,4 +1,5 @@
 import type { Category } from '../category'
+import { Adds } from './Icons'
 import { useState } from 'react'
 import AddOffence from './AddOffence'
 import BreachCard from './BreachCard'
@@ -7,6 +8,7 @@ import PriorMatterSection from './PriorMatterSection'
 import ResentenceNotice from './ResentenceNotice'
 import { SavedScope } from '../saved'
 import { canResentence, dischargesOf, type CdCourt, type CdEntry } from '../breaches'
+import { orderImpossible, type CrownFooting } from '../orders'
 import type { OutcomeFields } from '../seriousness'
 import type { Offence } from '../types'
 
@@ -24,8 +26,10 @@ export default function ConditionalDischarge({
   onActive,
   onAdd,
   onRemove,
+  onOffence,
   onCourt,
   onOutcome,
+  footing,
   collapseSignal = 0,
 }: {
   /** The offences the discharges were imposed for, as entered so far. */
@@ -38,9 +42,13 @@ export default function ConditionalDischarge({
   /** Adds an offence to a discharge already there, or as the first of another. */
   onAdd: (offence: Offence, discharge?: number) => void
   onRemove: (id: number) => void
+  /** Which guideline applies to one of them has been said, or has changed. */
+  onOffence?: (id: number, offence: Offence) => void
   onCourt: (discharge: number, court: CdCourt) => void
   /** Reports a re-sentenced offence's outcome, as a charge reports its own. */
   onOutcome?: (id: number, fields: OutcomeFields | null, pending: boolean, categories: Category[]) => void
+  /** What the case says of a committal, where the Crown Court made a discharge. */
+  footing: CrownFooting
   /** Bumped when the bench moves past this section. */
   collapseSignal?: number
 }) {
@@ -54,7 +62,7 @@ export default function ConditionalDischarge({
     <PriorMatterSection
       idPrefix="cd"
       title="Conviction during Conditional Discharge"
-      question="Has the defendant been sentenced previously to a conditional discharge, and were any of the above offences committed during the conditional discharge period?"
+      question="Has the Defendant been sentenced previously to a Conditional Discharge, and were any of the above offences committed during the period of that Conditional Discharge?"
       searchLabel={holdsOne ? undefined : FIRST_OFFENCE}
       active={active}
       onActive={(value) => {
@@ -85,16 +93,19 @@ export default function ConditionalDischarge({
         ) : (
           <div className="mh-ticks mh-ticks--compact mh-extra mh-cd__another">
             <button type="button" className="mh-tick mh-tick--bar" onClick={() => setAdding(true)}>
-              <span className="mh-tick__label">+ Add another Conditional Discharge</span>
+              <Adds>Add another Conditional Discharge</Adds>
             </button>
           </div>
         ))
       }
     >
-      {discharges.map((d, i) => (
+      {discharges.map((d, i) => {
+        // Nothing is asked of a discharge while an offence is there that it cannot have been made for.
+        const asked = convicted && !d.entries.some((e) => orderImpossible('cd', e.offence))
+        return (
         <div className="mh-cd__order" key={d.id}>
           {several && <h4 className="mh-cd__ordertitle">Conditional Discharge {i + 1}</h4>}
-          {convicted && canResentence(d.entries[0]) && (
+          {asked && canResentence(d.entries[0]) && (
             <ResentenceNotice order="Conditional Discharge" offences={d.entries.map((e) => e.offence)} />
           )}
           <ul className="mh-cd__list">
@@ -102,9 +113,10 @@ export default function ConditionalDischarge({
               <BreachCard
                 key={entry.id}
                 entry={entry}
-                convicted={convicted}
+                convicted={asked}
                 label={d.label}
                 onRemove={() => onRemove(entry.id)}
+                onOffence={(offence) => onOffence?.(entry.id, offence)}
                 onOutcome={(fields, pending, categories) => onOutcome?.(entry.id, fields, pending, categories)}
                 collapseSignal={collapseSignal}
               />
@@ -115,18 +127,20 @@ export default function ConditionalDischarge({
             label="Add another offence the Conditional Discharge was imposed for"
             onAdd={(offence) => onAdd(offence, d.id)}
           />
-          {convicted && (
+          {asked && (
           <SavedScope name={`cd-details-${d.id}`}>
             <ConditionalDischargeDetails
               id={d.id}
               entries={d.entries}
               onCourt={(court) => onCourt(d.id, court)}
+              footing={footing}
               collapseSignal={collapseSignal}
             />
           </SavedScope>
           )}
         </div>
-      ))}
+        )
+      })}
     </PriorMatterSection>
   )
 }

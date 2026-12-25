@@ -1,7 +1,11 @@
+import type { Limits, MostFine, Offence } from './types'
+
 // The Sentencing Council's fine calculator, as its own page works it
 // (sentencingcouncil.org.uk/fine-calculator). Every figure and every rounding here
 // is the calculator's, so a total reached in this tool is the total the bench would
 // reach there.
+
+import type { Figures } from './figures'
 
 /** How often the income entered is received. */
 export type IncomePeriod = 'weekly' | 'fortnightly' | 'monthly' | 'yearly'
@@ -21,58 +25,83 @@ const WEEKS_IN: Record<IncomePeriod, number> = {
   yearly: 52.08333333,
 }
 
-/** The two incomes the Council's guidance supplies where the court has no better
+/** The two weekly incomes the Council's guidance supplies where the court has no better
  * figure: £120 where the offender's only income is state benefit or their take-home
  * pay is £120 or less, and £440 where it has no reliable information at all. */
-export const ASSUMED_INCOMES: { value: number; label: string }[] = [
-  { value: 120, label: '£120 — on benefits or low income' },
-  { value: 440, label: '£440 — no reliable information' },
+const assumed = (low: number, unknown: number): { value: number; label: string }[] => [
+  { value: low, label: `${pounds(low)} — on benefits or low income` },
+  { value: unknown, label: `${pounds(unknown)} — no reliable information` },
 ]
+export let ASSUMED_INCOMES = assumed(120, 440)
 
-/** Relevant weekly income from what was entered. */
+/** Relevant weekly income from what was entered. It is never taken to be less than the lower of them: "£120 per week or
+ * less - the relevant weekly income is deemed to be £120" (Approach to fines, 3). */
 export function weeklyIncome(amount: number, period: IncomePeriod): number {
-  return amount / WEEKS_IN[period]
+  return Math.max(ASSUMED_INCOMES[0].value, amount / WEEKS_IN[period])
 }
 
 /** What a Defendant is likely to be able to pay in all, as a rule of thumb: 25/12 of their relevant weekly income, to the pound
  * below. */
 export const likelyAble = (weekly: number): number => Math.floor((weekly * 25) / 12 + 1e-6)
 
-/** The most a fine can be for an offence: the cash limit of its level on the
- * standard scale, or none where the maximum is level 5 (unlimited) or custody. */
-export type FineCap = 200 | 500 | 1000 | 2500 | null
+/** The most a fine can be for an offence, in pounds, or null where there is no limit to it. */
+export type FineCap = number | null
 
-/** The cap a guideline's maximum-penalty statement gives. Read from the words the
- * offence information shows — "Level 3 fine (£1,000)" — so the two agree. */
-export function fineCap(maximum: string | null, motorway = false): FineCap {
-  if (!maximum) return null
-  // "Level 3 fine (£1,000; Level 4 (£2,500) if motorway)": the last level named
-  // before "if motorway" is the maximum there, the first level named is the maximum
-  // anywhere else.
-  const at = maximum.search(/if motorway/i)
-  const levels = [...maximum.slice(0, at === -1 ? undefined : at).matchAll(/level\s*(\d)/gi)]
-  const level = motorway && at !== -1 ? levels[levels.length - 1] : levels[0]
-  if (!level) return null
-  return ({ 1: 200, 2: 500, 3: 1000, 4: 2500 } as Record<string, FineCap>)[level[1]] ?? null
+/** The levels of the standard scale, but for level 5, which has no limit. */
+export const FINE_LEVELS: Record<string, number> = { 1: 200, 2: 500, 3: 1000, 4: 2500 }
+
+/** The most a fine can be, in pounds: what its level comes to now, or the sum its Act gives. */
+const inPounds = (most: MostFine | null = null): FineCap =>
+  most === null || typeof most === 'number' ? most : FINE_LEVELS[most.level]
+
+/** What a maximum fine is said to be, where it is not known. */
+export type SaidFine = '1' | '2' | '3' | '4' | 'unlimited'
+
+/** What there is to say. */
+export const saidFines = (): { value: SaidFine; label: string }[] => [
+  ...(['1', '2', '3', '4'] as const).map((n) => ({ value: n, label: `Level ${n} (${pounds(FINE_LEVELS[n])})` })),
+  { value: 'unlimited', label: 'Unlimited' },
+]
+
+/** The most the offence can be fined. For some it is more where the vehicle was a goods vehicle or could carry more
+ * than eight passengers (Schedule 2 to the Road Traffic Offenders Act 1988), or after an earlier conviction. */
+export function fineCap(limits: Limits | undefined, largerVehicle = false, said?: SaidFine): FineCap {
+  if (limits?.unknown?.includes('fine')) return said && said !== 'unlimited' ? FINE_LEVELS[said] : null
+  // Nothing entered says what the goods were worth, or what the VAT came to, so it is not held to the figure that gives
+  // way to them. Five times the duty on a vehicle seldom comes to more.
+  if (limits?.orIfGreater === 'goods' || limits?.orIfGreater === 'vat') return null
+  if (largerVehicle && limits?.larger !== undefined) return inPounds(limits.larger)
+  return inPounds(limits?.fine)
 }
 
-/** Whether the offence's maximum fine is higher where it was committed on a
- * motorway — speeding, in particular — so that has to be asked. */
-export function motorwayMaximum(maximum: string | null): boolean {
-  return Boolean(maximum && /if motorway/i.test(maximum))
+/** Whether the maximum fine is asked: where it is not known, and the fine is over the least it could be. */
+export const mostAsked = (limits: Limits | undefined, weekly: number, percent: number): boolean =>
+  limits?.unknown?.includes('fine') === true && (weekly * percent) / 100 > FINE_LEVELS[1]
+
+/** Which vehicle it is more for, where the fine would be over the ordinary limit: under it, the answer would change
+ * nothing. */
+export function vehicleAsked(limits: Limits | undefined, weekly: number, percent: number): Limits['ask'] | null {
+  const most = fineCap(limits)
+  return limits?.ask && most !== null && (weekly * percent) / 100 > most ? limits.ask : null
 }
+
+/** Whether the guideline for an offence has the economic benefit derived from it added to the fine: those for individuals
+ * on waste, food hygiene, and health and safety. */
+export const asksBenefit = (offence: Offence): boolean =>
+  /\/individuals-(?:unauthorised-or-harmful-deposit|breach-of-food-safety|breach-of-duty-of-employer)/.test(offence.guidelineUrl)
 
 /** One fine, before and after the reduction for a guilty plea.
  *
- * The share of weekly income, held to the offence's maximum, then reduced — and
+ * The share of weekly income, with any economic benefit added, held to the offence's maximum, then reduced — and
  * each figure rounded down to the pound, as the calculator rounds it. */
 export function fineFor(
   weekly: number,
   percent: number,
   cap: FineCap,
   reduction: number,
+  benefit = 0,
 ): { beforePlea: number; afterPlea: number; capped: boolean } {
-  const raw = (weekly * percent) / 100
+  const raw = (weekly * percent) / 100 + benefit
   const held = cap === null ? raw : Math.min(raw, cap)
   return {
     beforePlea: Math.floor(held),
@@ -94,12 +123,20 @@ export type SurchargeBasis =
 
 /** The fixed surcharges for an adult, and the share of a fine with the most it can come to. For offences
  * committed on or after 16 June 2022, which every offence is taken to be. */
-const SURCHARGE = {
+export const SURCHARGE = {
   conditionalDischarge: 26,
   community: 114,
   custodyShort: 154,
   custodyLong: 187,
-  fine: { rate: 0.4, max: 2000 },
+  finePercent: 40,
+  fineMost: 2000,
+}
+
+/** Takes the figures as they are now, in place of those built in. */
+export function takeFineFigures({ fineLevels, incomes, surcharge }: Figures): void {
+  Object.assign(FINE_LEVELS, fineLevels)
+  Object.assign(SURCHARGE, surcharge)
+  ASSUMED_INCOMES = assumed(incomes.low, incomes.unknown)
 }
 
 /** The surcharge for a sentence of one kind. For a fine it is a share of the total
@@ -109,7 +146,7 @@ export function surchargeFor(basis: SurchargeBasis, totalFine: number): number {
     case 'none':
       return 0
     case 'fine':
-      return Math.min(Math.round(totalFine * SURCHARGE.fine.rate), SURCHARGE.fine.max)
+      return Math.min(Math.round((totalFine * SURCHARGE.finePercent) / 100), SURCHARGE.fineMost)
     default:
       return SURCHARGE[basis]
   }

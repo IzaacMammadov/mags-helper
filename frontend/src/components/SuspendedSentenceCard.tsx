@@ -1,12 +1,8 @@
+import ImpossibleOffence from './ImpossibleOffence'
 import PriorMatterCard from './PriorMatterCard'
 import { SavedScope } from '../saved'
-import {
-  ssoImpossible,
-  ssoImpossibleTarget,
-  SSO_BREACH_GUIDELINE,
-  SSO_LABEL,
-  type SsoEntry,
-} from '../sso'
+import { SSO_BREACH_GUIDELINE, SSO_LABEL, type SsoEntry } from '../sso'
+import type { Offence } from '../types'
 
 /** One offence the suspended sentence order was imposed for.
  *
@@ -15,10 +11,12 @@ import {
 export default function SuspendedSentenceCard({
   entry,
   onRemove,
+  onOffence,
   collapseSignal = 0,
 }: {
   entry: SsoEntry
   onRemove: () => void
+  onOffence?: (offence: Offence) => void
   collapseSignal?: number
 }) {
   return (
@@ -33,6 +31,7 @@ export default function SuspendedSentenceCard({
            back to an empty section. */
         removeLabel={`Remove ${SSO_LABEL}`}
         onRemove={onRemove}
+        onOffence={onOffence}
         breachGuideline={{
           label: 'View sentencing guideline for breach of SSO',
           href: SSO_BREACH_GUIDELINE,
@@ -41,14 +40,7 @@ export default function SuspendedSentenceCard({
         // assessment to make.
         assess={false}
         collapseSignal={collapseSignal}
-        notices={
-          ssoImpossible(entry) && (
-            <div className="mh-card__warning" id={ssoImpossibleTarget(entry.id)} role="alert">
-              <span aria-hidden="true">⚠</span>
-              <span>A Suspended Sentence Order cannot have been imposed for a non-imprisonable offence!</span>
-            </div>
-          )
-        }
+        notices={<ImpossibleOffence kind="sso" id={entry.id} offence={entry.offence} />}
       />
     </SavedScope>
   )

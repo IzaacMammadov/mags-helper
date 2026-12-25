@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import FactorNote from './FactorNote'
+import { borrowed, goesByGeneral } from '../analogous'
 import { getFactorNotes } from '../api'
 import { aboutFactor } from '../factorNote'
 import Guide from './Guide'
@@ -13,14 +14,18 @@ import OffenceHead from './OffenceHead'
 import OutcomeBox from './OutcomeBox'
 import SectionToggle from './SectionToggle'
 import SentencePicker from './SentencePicker'
+import { YesNo } from './Section'
 import ToConsider from './ToConsider'
 import TickList from './TickList'
 import {
   chargedUplift,
+  upliftSettled,
   custodyLimits,
+  finedOnlyHere,
   isImprisonable,
   type MatterResult, type SentenceMatter,
 } from '../caseSentence'
+import { isShort, LEAST } from '../minimum'
 import { pounds } from '../fines'
 import {
   GENERAL_GUIDELINE,
@@ -37,8 +42,9 @@ import {
   type MatterSentence,
   type Pick,
 } from '../sentence'
-import { LAW } from '../sentencingLaw'
+import { LAW, LIMIT_MONTHS } from '../sentencingLaw'
 import type { GuidelineFactors, FactorNotes } from '../types'
+import { useGeneral } from '../useGuideline'
 
 /** What the guideline gives a plea at each point, marked on the slider. */
 const PLEA_POINTS: SliderMark[] = [
@@ -58,13 +64,23 @@ const STATUTORY_FACTORS = [
 ]
 
 /** A charge whose sentence is not worked through, and why. */
-export function SettledCard({ matter, children }: { matter: SentenceMatter; children: React.ReactNode }) {
+export function SettledCard({
+  matter,
+  children,
+  worth,
+}: {
+  matter: SentenceMatter
+  children: React.ReactNode
+  /** What the goods in a theft from a shop were worth, where that is asked. */
+  worth?: React.ReactNode
+}) {
   return (
     <div className="mh-card mh-sent" id={`sent-${matter.key}`}>
       <OffenceHead offence={matter.offence} badge={matter.label} heading="h3" guideline />
       <div className="mh-ga">
         <div className="mh-ga__body">
-          <Notice>{children}</Notice>
+          {/* One with something to be asked is still being considered. */}
+          {worth ?? <Notice>{children}</Notice>}
         </div>
       </div>
     </div>
@@ -86,6 +102,9 @@ export default function MatterSentenceCard({
   disorder,
   committing,
   regardless,
+  worth,
+  goingUp,
+  passing,
   onChange,
 }: {
   result: MatterResult
@@ -99,28 +118,41 @@ export default function MatterSentenceCard({
   committing: boolean
   /** That being so, it is within a Magistrates' Court's powers whatever the credit for a plea. */
   regardless: boolean
+  /** What the goods in a theft from a shop were worth, where that is asked. */
+  worth?: React.ReactNode
+  /** The case is going to the Crown Court, so that nothing is done here about the order an offence was behind. */
+  goingUp: boolean
+  /** The sentence is to be passed today, and so is pronounced. */
+  passing: boolean
   onChange: (patch: Partial<MatterSentence>) => void
 }) {
-  const { matter, sentence: s, scale } = result
+  const { matter, sentence: s, scale, least, crownOnly } = result
   const offence = matter.offence
   const [open, setOpen] = useState({ factors: true, sentence: true, uplift: true, plea: true })
   const toggle = (panel: keyof typeof open) => setOpen((o) => ({ ...o, [panel]: !o[panel] }))
   const id = `sent-${matter.key}`
 
   const uplift = guideline ? chargedUplift(offence, guideline.uplifts) : null
-  const limits = custodyLimits(offence, guideline?.maximum ?? null, under21)
+  // Given by the category of the basic offence, where the guideline goes by that.
+  const settledLevel = uplift ? upliftSettled(uplift, matter.categories ?? []) : null
+  const limits = custodyLimits(offence, under21)
   const bounds = {
     minDays: limits.minDays,
     scale: limits.scale,
   }
-  const imprisonable = isImprisonable(offence)
+  // What only the Crown Court can pass is still there to be set, which is what takes the offence to it.
+  const imprisonable = isImprisonable(offence) || result.finedOnly
 
   // ---- Step two factors ----
+  // With no guideline of its own, those of the General one.
+  const unguided = goesByGeneral(offence)
+  const general = useGeneral(unguided)
+  const factors = guideline ?? general.data
   const groups =
-    guideline && guideline.aggravating.length > 0
-      ? guideline.aggravating
+    factors && factors.aggravating.length > 0
+      ? factors.aggravating
       : [{ title: 'Statutory aggravating factors', factors: STATUTORY_FACTORS }]
-  const mitigating = guideline?.mitigating ?? []
+  const mitigating = factors?.mitigating ?? []
   const flip = (list: 'aggravating' | 'mitigating', factor: string) =>
     onChange({
       [list]: s[list].includes(factor) ? s[list].filter((f) => f !== factor) : [...s[list], factor],
@@ -129,7 +161,7 @@ export default function MatterSentenceCard({
   const [notes, setNotes] = useState<FactorNotes | null>(null)
   useEffect(() => {
     let cancelled = false
-    getFactorNotes(offence.code)
+    getFactorNotes(offence)
       .then((next) => {
         if (!cancelled) setNotes(next)
       })
@@ -139,7 +171,7 @@ export default function MatterSentenceCard({
     return () => {
       cancelled = true
     }
-  }, [offence.code])
+  }, [offence])
   const about = (list: 'aggravating' | 'mitigating', factor: string) => {
     const blocks = aboutFactor(notes?.[list][factor] ?? [])
     return blocks.length > 0 ? <FactorNote blocks={blocks} /> : undefined
@@ -150,9 +182,12 @@ export default function MatterSentenceCard({
 
   // ---- Plea ----
   const pick = result.pick
+  const credit = least?.credit ?? FULL_CREDIT
 
+  // That there are exceptional circumstances for less than the minimum stands for as long as it is less. That there
+  // are none does only for the minimum itself, which that sets.
   function setBasic(next: Pick) {
-    onChange({ basic: next })
+    onChange({ basic: next, ...(least && { exceptional: isShort(next) && s.exceptional === true ? true : null }) })
   }
 
   // ---- What the card comes to ----
@@ -160,9 +195,9 @@ export default function MatterSentenceCard({
   // Past every credit for a plea, so what it comes to is said once, and as what matters of it.
   const past = isPastLine(pick)
   // The credit then settles nothing, so it is not asked.
-  const settled = past || regardless
-  if (past) summary.push(['Sentence', 'More than 12 Months’ Custody'])
-  else if (pick && regardless) summary.push(['Sentence', describeKind(pick)])
+  const settled = past || crownOnly || regardless
+  if (past) summary.push(['Sentence', `More than ${LIMIT_MONTHS.eitherWay} Months’ Custody`])
+  else if (pick && (crownOnly || regardless)) summary.push(['Sentence', describeKind(pick)])
   else if (pick) {
     if (uplift && s.basic) summary.push(['Basic offence', describePick(s.basic)])
     summary.push([result.reduction > 0 ? 'Before plea' : 'Sentence', describePick(pick)])
@@ -180,7 +215,7 @@ export default function MatterSentenceCard({
       <OffenceHead offence={offence} badge={matter.label} heading="h3" guideline />
 
       {/* What is being done about the prior order it was imposed for. */}
-      {matter.kind !== 'charge' && (
+      {matter.kind !== 'charge' && !goingUp && (
         <div className="mh-ga">
           <div className="mh-ga__body">
             <Notice>
@@ -214,11 +249,12 @@ export default function MatterSentenceCard({
         {open.factors && (
           <div className="mh-ga__body">
             <p className="mh-ga__hint">
-              Select the factors present. Do not count again anything already taken into account
-              in the categorisation.
+              Select the factors present.
+              {!(unguided && !borrowed(offence)) &&
+                ' Do not count again anything already taken into account in the categorisation.'}
             </p>
-            {loading && <p className="mh-muted">Loading guideline…</p>}
-            {!loading && (
+            {(loading || general.loading) && <p className="mh-muted">Loading guideline…</p>}
+            {!loading && !general.loading && (
               <div className="mh-ga__cols">
                 <div className="mh-ga__col">
                   {groups.map((group) => (
@@ -274,6 +310,8 @@ export default function MatterSentenceCard({
         )}
       </div>
 
+      {worth && <div className="mh-ga mh-card__related">{worth}</div>}
+
       {/* The sentence, before any uplift or reduction */}
       <div className="mh-ga" id={`${id}-sentence`}>
         <SectionToggle
@@ -287,7 +325,9 @@ export default function MatterSentenceCard({
             <p className="mh-ga__hint" id={`${id}-basic`}>
               {uplift
                 ? 'Set the sentence the basic offence would receive, before the uplift and before any reduction for a guilty plea.'
-                : 'Move from the starting point to reflect the factors above, before any reduction for a guilty plea.'}
+                : unguided && !borrowed(offence)
+                  ? 'Set the sentence to reflect the factors above, before any reduction for a guilty plea.'
+                  : 'Move from the starting point to reflect the factors above, before any reduction for a guilty plea.'}
             </p>
             <ToConsider
               aggravating={allAggravating}
@@ -295,6 +335,21 @@ export default function MatterSentenceCard({
               disorder={disorder}
               order={matter.kind === 'co'}
             />
+            {matter.minimum && (!pick || least?.short) && (
+              <Notice>
+                {matter.minimum === 'threat' ? (
+                  <>
+                    Under <Law href={LAW.s312.href}>{LAW.s312.text}</Law>, the sentence must be at least 6
+                    months’ custody unless there are exceptional circumstances.
+                  </>
+                ) : (
+                  <>
+                    Under <Law href={LAW.s315.href}>{LAW.s315.text}</Law>, because of the earlier conviction, the
+                    sentence must be at least 6 months’ custody unless there are exceptional circumstances.
+                  </>
+                )}
+              </Notice>
+            )}
             {/* Over the ladder it explains: with neither available, the ladder below
                 stops at the fines. */}
             {!imprisonable && (
@@ -303,7 +358,9 @@ export default function MatterSentenceCard({
                   <span aria-hidden="true">⚠</span>
                   <span>
                     Under <Law href={LAW.s202.href}>{LAW.s202.text}</Law>, because the offence is
-                    not punishable with imprisonment, a community order is not available.
+                    not punishable with imprisonment
+                    {finedOnlyHere(offence) && ' in a Magistrates’ Court'}, a community
+                    order is not available.
                   </span>
                 </p>
               </div>
@@ -315,8 +372,30 @@ export default function MatterSentenceCard({
               onChange={setBasic}
               custody={bounds}
               imprisonable={imprisonable}
+              conditional={!offence.limits?.notConditional}
               committing={committing}
             />
+            {offence.limits?.again &&
+              ((s.again ?? null) !== null || pick?.disposal === 'community' || pick?.disposal === 'custody') && (
+                <div className="mh-sec__after">
+                  <YesNo
+                    id={`${id}-again`}
+                    label="Has the Defendant been convicted of this offence before?"
+                    value={s.again ?? null}
+                    onChange={(again) => onChange({ again })}
+                  />
+                </div>
+              )}
+            {least && (least.short || s.exceptional === false) && (
+              <div className="mh-sec__after">
+                <YesNo
+                  id={`${id}-exceptional`}
+                  label="Are there exceptional circumstances which justify less than 6 months’ custody?"
+                  value={s.exceptional ?? null}
+                  onChange={(exceptional) => onChange(exceptional ? { exceptional } : { exceptional, basic: LEAST })}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -333,33 +412,40 @@ export default function MatterSentenceCard({
           {open.uplift && (
             <div className="mh-ga__body">
               <p className="mh-ga__hint">
-                {uplift.kind === 'emergency'
-                  ? 'Select the category of the basic offence, then set the sentence after the uplift.'
-                  : 'Select the level of aggravation, then set the sentence after the uplift.'}
+                {settledLevel === null &&
+                  (uplift.kind === 'emergency'
+                    ? 'Select the category of the basic offence, then set the sentence after the uplift.'
+                    : 'Select the level of aggravation, then set the sentence after the uplift.')}
                 {uplift.maximum && <> {uplift.maximum}.</>}
               </p>
-              <div className="mh-ga__levels" role="radiogroup" aria-label="Level of aggravation">
-                {uplift.levels.map((level, i) => (
-                  <button
-                    type="button"
-                    key={level.label}
-                    role="radio"
-                    aria-checked={s.upliftLevel === i}
-                    className={'mh-level' + (s.upliftLevel === i ? ' mh-level--on' : '')}
-                    onClick={() => onChange({ upliftLevel: i })}
-                  >
-                    <span className="mh-level__label">{level.label}</span>
-                    {level.factors.length > 0 && (
-                      <ul className="mh-level__factors">
-                        {level.factors.map((f) => (
-                          <li key={f}>{f}</li>
-                        ))}
-                      </ul>
-                    )}
-                    <span className="mh-sent__uplift">Uplift: {level.uplift}</span>
-                  </button>
-                ))}
-              </div>
+              {settledLevel !== null ? (
+                <p className="mh-label">
+                  {uplift.levels[settledLevel].label}: {uplift.levels[settledLevel].uplift}
+                </p>
+              ) : (
+                <div className="mh-ga__levels" role="radiogroup" aria-label="Level of aggravation">
+                  {uplift.levels.map((level, i) => (
+                    <button
+                      type="button"
+                      key={level.label}
+                      role="radio"
+                      aria-checked={s.upliftLevel === i}
+                      className={'mh-level' + (s.upliftLevel === i ? ' mh-level--on' : '')}
+                      onClick={() => onChange({ upliftLevel: i })}
+                    >
+                      <span className="mh-level__label">{level.label}</span>
+                      {level.factors.length > 0 && (
+                        <ul className="mh-level__factors">
+                          {level.factors.map((f) => (
+                            <li key={f}>{f}</li>
+                          ))}
+                        </ul>
+                      )}
+                      <span className="mh-sent__uplift">Uplift: {level.uplift}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               {s.basic && (
                 <>
                   <p className="mh-label mh-sent__after" id={`${id}-uplifted`}>
@@ -372,6 +458,7 @@ export default function MatterSentenceCard({
                     onChange={(next) => onChange({ uplifted: next })}
                     custody={bounds}
                     imprisonable={imprisonable}
+                    conditional={!offence.limits?.notConditional}
                     committing={committing}
                     rangeLabel="Basic offence range"
                   />
@@ -384,10 +471,12 @@ export default function MatterSentenceCard({
                   )}
                 </>
               )}
-              <p className="mh-hint mh-sent__after">
-                You should state in open court that the offence was so aggravated, and what
-                the sentence would have been without it. The pronouncement below does both.
-              </p>
+              {passing && (
+                <p className="mh-hint mh-sent__after">
+                  You should state in open court that the offence was so aggravated, and what
+                  the sentence would have been without it. The pronouncement below does both.
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -412,13 +501,19 @@ export default function MatterSentenceCard({
           <div className="mh-ga__body">
             <Notice>
               The sentence for this {matter.kind === 'charge' ? 'charge' : 'offence'} will be{' '}
-              {past ? 'greater than 12 months’ custody' : 'within Magistrates’ Court powers'},
+              {past ? `greater than ${LIMIT_MONTHS.eitherWay} months’ custody` : `${crownOnly ? 'beyond' : 'within'} Magistrates’ Court powers`},
               regardless of credit for a guilty plea.
             </Notice>
           </div>
         )}
         {!settled && open.plea && (
           <div className="mh-ga__body">
+            {credit < FULL_CREDIT && (
+              <Notice>
+                Under <Law href={LAW.s73.href}>{LAW.s73.text}</Law>, the reduction cannot take the sentence below
+                80% of 6 months’ custody.
+              </Notice>
+            )}
             <div
               className="mh-plea"
               id={`${id}-plea-percent`}
@@ -430,22 +525,24 @@ export default function MatterSentenceCard({
                 value={s.plea?.percent ?? null}
                 onChange={(percent) => onChange({ plea: { percent } })}
                 min={0}
-                max={FULL_CREDIT}
+                max={credit}
                 unit="%"
                 format={(n) => `${n}%`}
                 plain
-                marks={PLEA_POINTS}
+                marks={PLEA_POINTS.filter((m) => m.at <= credit)}
               />
             </div>
-            <button
-              type="button"
-              className={'mh-yn__btn mh-plea__type' + (s.plea?.byType ? ' mh-yn__btn--on' : '')}
-              aria-pressed={s.plea?.byType === true}
-              onClick={() => onChange({ plea: s.plea?.byType ? null : { percent: 0, byType: true } })}
-            >
-              Guilty Plea already taken into account by changing type of sentence
-            </button>
-
+            {/* Not with a minimum sentence, which cannot be changed for another kind. */}
+            {(!least || least.short) && (
+              <button
+                type="button"
+                className={'mh-yn__btn mh-plea__type' + (s.plea?.byType ? ' mh-yn__btn--on' : '')}
+                aria-pressed={s.plea?.byType === true}
+                onClick={() => onChange({ plea: s.plea?.byType ? null : { percent: 0, byType: true } })}
+              >
+                Guilty Plea already taken into account by changing type of sentence
+              </button>
+            )}
           </div>
         )}
       </div>
