@@ -5,6 +5,7 @@
 pkgs.mkShell {
   packages = [
     pkgs.nodejs
+    pkgs.rsync # for server/deploy.sh
     (pkgs.python3.withPackages (ps: with ps; [
       fastapi
       uvicorn

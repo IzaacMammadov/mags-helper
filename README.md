@@ -27,11 +27,21 @@ by itself.
 
 ## Hosting it
 
-`npm run build` in `frontend/` gives plain files in `frontend/dist/`, which any web host
-can serve; nothing runs behind them. To keep the offences and
-guidelines up to date, `backend/build_data.py` has to be run on a schedule, and `data/`
-published again. `run.sh` does the first of these each time it is started, where it has not
-been done for 12 hours.
+The site is at **https://magshelper.co.uk**, on a server of its own running NixOS. Everything
+about the server is in `server/`:
+
+| File | What it does |
+|---|---|
+| `configuration.nix` | The web server, HTTPS, firewall, who can log in, and the nightly jobs |
+| `disk.nix`, `flake.nix` | How its disk is laid out, and which NixOS it runs |
+| `deploy.sh` | Builds the site and puts it on the server, for everyone |
+
+Each night the server brings its own offences and guidelines up to date with
+`backend/build_data.py`, and itself with the latest NixOS. No visit is written down.
+
+The site is plain files, so any web host will do: `npm run build` in `frontend/` gives them in
+`frontend/dist/`. `run.sh` brings the offences and guidelines here up to date each time it is
+started, where that has not been done for 12 hours.
 
 ## Layout
 
@@ -45,6 +55,7 @@ mags_helper/
 │   ├── build_data.py      # writes the offences and guidelines for the page
 │   ├── build_postcodes.py # packs the postcodes for the page
 │   └── requirements.txt   # the Python deps as pinned on the old system (now from shell.nix)
+├── server/                # the server the site is on, and how it gets there
 └── frontend/
     ├── src/
     │   ├── App.tsx            # header, tabs and the list of cases
