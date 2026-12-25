@@ -8,8 +8,11 @@ looked up ever leaves the reader's device.
 
 Run from anywhere:
 
-    python3 backend/build_data.py               # read the guidelines afresh
+    python3 backend/build_data.py               # read everything afresh
     python3 backend/build_data.py --if-older 12 # only where the files are 12 hours old
+
+The offences are from CJS_Codes.csv, the Ministry of Justice's CJS Offence Index. A new edition is
+put out every few months, and takes the place of the last one here when it is.
 
 A guideline that cannot be fetched, or that comes back with nothing in it where there was
 something before, keeps what was last read of it. Each file is replaced in one go, so the
@@ -17,9 +20,12 @@ page never finds half of one.
 """
 
 import argparse
+import csv
+import io
 import json
 import os
 import sys
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +34,9 @@ import main  # noqa: E402
 OUT = os.path.join(main.HERE, "..", "frontend", "public", "data")
 # What was last read of each guideline, for when one cannot be read again.
 LAST_READ = os.path.join(main.HERE, "guidelines_read.json")
+# The page the Offence Index is published on, as gov.uk gives it to programs, and the edition held.
+INDEX_PAGE = "https://www.gov.uk/api/content/guidance/criminal-justice-system-data-standards-forum-guidance"
+INDEX_HELD = os.path.join(main.HERE, "offence_index.json")
 FILES = ("offences.json", "guidelines.json", "notes.json")
 
 ROW = (
@@ -42,6 +51,39 @@ def write(path: str, data) -> None:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, path)
     print(f"  {os.path.basename(path)}: {os.path.getsize(path):,} bytes")
+
+
+def codes_in(text: str) -> set[str]:
+    rows = csv.DictReader(io.StringIO(text))
+    missing = [column for column in main.FIELDS if column not in (rows.fieldnames or [])]
+    if missing:
+        raise ValueError(f"it has no column called {missing[0]}")
+    return {code for row in rows if (code := (row["CJS Offence Code"] or "").strip())}
+
+
+def refresh_offences() -> None:
+    """Takes the latest Offence Index, where it is not the one held. One that does not look like the
+    index, or that is missing a good many of the offences there were, is not taken."""
+    try:
+        listed = json.loads(main._fetch(INDEX_PAGE))["details"]["attachments"]
+        latest = next(a for a in listed if a["title"].startswith("CJS Offence Index") and a["url"].endswith(".csv"))
+        if main.load_json_cache(INDEX_HELD).get("url") == latest["url"]:
+            print(f"{latest['title']} is the latest, and is held")
+            return
+        with urllib.request.urlopen(latest["url"], timeout=60) as sent:
+            text = sent.read().decode("cp1252").replace("\r\n", "\n")
+        with open(main.CSV_PATH, encoding="cp1252", newline="") as f:
+            before = codes_in(f.read())
+        after = codes_in(text)
+        if len(before - after) > len(before) / 20:
+            raise ValueError(f"{len(before - after)} of the {len(before)} offences held are not in it")
+        with open(main.CSV_PATH + ".tmp", "w", encoding="cp1252", newline="") as f:
+            f.write(text)
+        os.replace(main.CSV_PATH + ".tmp", main.CSV_PATH)
+        write(INDEX_HELD, {"title": latest["title"], "url": latest["url"]})
+        print(f"{latest['title']} taken: {len(after - before)} offences new, {len(before - after)} gone")
+    except Exception as e:
+        print(f"The Offence Index was left as it is ({type(e).__name__}: {e})")
 
 
 def says_something(data: dict) -> bool:
@@ -82,6 +124,7 @@ def read_guidelines(urls: list[str], last: dict[str, dict]) -> list[str]:
 
 
 def build() -> None:
+    refresh_offences()
     main.load_csv()
     main.GUIDELINE_MAP = main.load_json_cache(main.GUIDELINE_MAP_PATH)
     main.FINE_LEVELS = main.load_json_cache(main.FINE_LEVELS_PATH)
@@ -158,6 +201,6 @@ if __name__ == "__main__":
     args.add_argument("--if-older", type=float, metavar="HOURS", help="do nothing where the files are newer than this")
     hours = args.parse_args().if_older
     if hours is not None and all(main._cache_age(os.path.join(OUT, f)) < hours * 3600 for f in FILES):
-        print("The guidelines were read recently.")
+        print("The offences and guidelines were read recently.")
     else:
         build()

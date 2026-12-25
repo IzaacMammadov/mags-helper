@@ -3,7 +3,7 @@ AL19001,Person subject to the Aliens Restrictions (Amendment) Act 1919 cause sed
 AL19002,Person subject to the Aliens Restrictions (Amendment) Act 1919 cause disaffection,Contrary to section 3(1) of the Aliens Restrictions (Amendment) Act 1919.,CE,Y,Y,,02-Jan-19,N,N,3
 AL19003,Person subject to the Aliens Restrictions (Amendment) Act 1919 cause industrial unrest,Contrary to section 3(2) of the Aliens Restrictions (Amendment) Act 1919.,CS,Y,Y,,03-Jan-19,N,N,S
 AL19006,Unlawfully employ a person subject to the Aliens Restrictions (Amendment) Act 1919 in the Civil Service,Contrary to section 6 of the Aliens Restrictions (Amendment) Act 1919.,CS,Y,Y,,02-Jan-19,N,N,S
-AL81001,Failed to comply with information notice relating to acquisition of land,Contrary to section 5B(1) and (5) of the Acquisition of Land Act 1981.,CS,N,N,,01-Nov-04,N,N,S
+AL81001,Failed to comply with information notice relating to acquisition of land,Contrary to section 5B(1) and (5) of the Acquisition of Land Act 1981.,CS,N,N,,02-Nov-04,N,N,S
 AB06001,Obstruct person acting in execution of the regulations,,CS,N,N,,12-May-06,N,N,S
 AB13002,Intentionally obstruct an authorised person,Contrary to regulations 18(a) and 20 of the Animal By-Products (Enforcement) (England) Regulations 2013.,CE,Y,Y,,13-Mar-15,N,N,3
 AB13003,Fail to give to an authorised person information / assistance / provide facilities that person may require,Contrary to regulations 18(b) and 20 of the Animal By-Products (Enforcement) (England) Regulations 2013.,CE,Y,Y,,13-Mar-15,N,N,3
@@ -306,7 +306,7 @@ AN81012,Land an animal with intent to evade the rabies regulations,Contrary to s
 AT01034,Threaten use of noxious substance - terrorism,"Contrary to section 113(3), and (4) of the Anti-Terrorism, Crime and Security Act 2001.",CE,Y,Y,,14-Mar-15,N,N,3
 AT01036,Contravene either way offence under regs relating to security of the nuclear industry made under s.77,"Contrary to section 77(3)(a) of the Anti-terrorism, Crime and Security Act 2001.",CE,Y,Y,,14-Mar-15,N,N,3
 AT01037,Contravene a summary offence under regs relating to the security of the nuclear industry made under s.77,"Contrary to section 77(3)(b) of the Anti-Terrorism, Crime and Security Act 2001.",CS,Y,Y,,13-Mar-15,N,N,S
-AT01038,Fail to provide document re freezing order - Terrorism,"Contrary to paragraph 7(4)(a) and(7) of Schedule 3 to the Anti-terrorism, Crime and Security Act 2001.",CE,Y,Y,,04-Apr-17,N,N,3
+AT01038,Fail to provide document re freezing order - Terrorism,"Contrary to paragraph 7(4)(a) and (7) of Schedule 3 to the Anti-terrorism, Crime and Security Act 2001.",CE,Y,Y,,05-Apr-17,N,N,3
 AT01039,Provide false information re freezing order - Terrorism,"Contrary to paragraph 7(4)(b) and (7) of Schedule 3 to the Anti-terrorism, Crime and Security Act 2001.",CE,Y,Y,,04-Apr-17,N,N,3
 AT01040,Produce false document re freezing order - Terrorism,"Contrary to paragraph 7(4)(b) and (7) of Schedule 3 to the Anti-terrorism, Crime and Security Act 2001.",CE,Y,Y,,04-Apr-17,N,N,3
 AT01041,Recklessly provide false information re a freezing order- Terrorism,"Contrary to paragraph 7(4)(c) and (7) of Schedule 3 to the Anti-terrorism, Crime and Security Act 2001.",CE,Y,Y,,04-Apr-17,N,N,3
@@ -422,7 +422,7 @@ AN86009,Carry out regulated procedure on animal which was shown live on televisi
 AN86010,Advertise the carrying out of a regulated procedure on animal as an exhibition,Contrary to sections 16(2) and 22(3)(a) of the Animals (Scientific Procedures) Act 1986.,CS,Y,Y,,03-Mar-94,N,N,S
 AN86011,Advertise the carrying out of a regulated procedure on animal shown live on television,Contrary to sections 16(2) and 22(3)(a) of the Animals (Scientific Procedures) Act 1986.,CS,Y,Y,,03-Mar-94,N,N,S
 AN86012,Use a neuromuscular blocking agent in a regulated procedure on an animal without authorisation,Contrary to sections 17(1)(a) and 22(3)(a) of the Animals (Scientific Procedures) Act 1986.,CS,Y,Y,,03-Mar-94,N,N,S
-AN86013,Neuromuscular blocking agent in regulated procedure not in combination with determined level of anaesthesia / analgesia,Contrary to sections 17(1)(b) and 22(3)(a) of the Animals (Scientific Procedures) Act 1986.,CS,Y,Y,,03-Mar-94,N,N,S
+AN86013,Neuromuscular blocking agent in regulated procedure not in combination with determined level of anaesthesia / analgesia,Contrary to sections 17(1)(b) and 22(3)(a) of the Animals (Scientific Procedures) Act 1986.,CS,Y,Y,,04-Mar-94,N,N,S
 AN86014,Fail to kill a protected animal when required to do so by an inspector,Contrary to sections 18(3) and 22(3)(b) of the Animals (Scientific Procedures) Act 1986.,CS,Y,Y,,03-Mar-94,N,N,S
 AN86015,Procure person to carry out regulated procedure on animal otherwise than in programme specified in project licence,Contrary to section 22(2)(a) and (1) of the Animals (Scientific Procedures) Act 1986.,CE,Y,Y,,12-Mar-15,N,N,3
 AN86016,Procure a person to carry out regulated procedure on animal otherwise than in accordance with personal licence,Contrary to section 22(2)(b) and (1) of the Animals (Scientific Procedures) Act 1986.,CE,Y,Y,,12-Mar-15,N,N,3
@@ -631,7 +631,7 @@ AN16089,Fly UK aircraft in North Atlantic Minimum Navigation Performance Specifi
 AN16090,Fly UK aircraft in Reduced Vertical Separation Minimum airspace when not appropriately equipped / authorised,Contrary to articles 82 and 265(6) of the Air Navigation Order 2016.,CS,N,N,,27-Aug-16,N,N,S
 AN16091,Fly non-UK aircraft in Reduced Vertical Separation Minimum airspace in UK when not appropriately equipped / authorised,Contrary to articles 83 and 265(6) of the Air Navigation Order 2016.,CS,N,N,,25-Aug-16,N,N,S
 AN16092,Fly UK aircraft in Required Navigation Performance airspace w / o required navigation equipment,Contrary to articles 84 and 265(6) of the Air Navigation Order 2016.,CS,N,N,,28-Aug-16,N,N,S
-AN16093,Fly non-UK aircraft in Required Navigation Performance airspace in UK w/o required area navigation equipment,Contrary to articles 85 and 265(6) of the Air Navigation Order 2016.,CS,N,N,,28-Aug-16,N,N,S
+AN16093,Fly non-UK aircraft in Required Navigation Performance airspace in UK w/o required area navigation equipment,Contrary to articles 85 and 265(6) of the Air Navigation Order 2016.,CS,N,N,,30-Aug-16,N,N,S
 AN16094,Act as organiser of flying display without applying for / obtaining permission of CAA,Contrary to articles 86(1) and 265(6) of the Air Navigation Order 2016.,CS,N,N,,27-Aug-16,N,N,S
 AN16095,Flying display director permit unauthorised person to act as pilot of aircraft in flying display,Contrary to articles 86(5) and 265(6) of the Air Navigation Order 2016.,CS,N,N,,27-Aug-16,N,N,S
 AN16096,Flying display director permit military aircraft to participate in flying display in non-compliance with conditions,Contrary to articles 86(17) and 265(6) of the Air Navigation Order 2016.,CS,N,N,,27-Aug-16,N,N,S
@@ -1100,7 +1100,7 @@ BA12093,Fail to hand in property found at Bristol Airport,Contrary to byelaws 9 
 BA76001,Fail to surrender to police / court bail at the appointed time,Contrary to section 6(1) of the Bail Act 1976.,CS,Y,Y,,18-Mar-15,N,N,S
 BA76002,Fail to answer to court / police bail as soon as practicable,Contrary to section 6(2) of the Bail Act 1976.,CS,Y,Y,,16-Mar-15,N,N,S
 BA76004,Arrest by a constable as unlikely to surrender to custody,"Pursuant to section 7(3)(a), (4) and (5) of the Bail Act 1976.",CR,N,N,,07-Jan-07,N,N,3
-BA76005,Arrest by a constable for breaking / likely to break bail conditions - duty to surrender into the custody of a court,"Contrary to section 7(3)(b), (4) and (5) of the Bail Act 1976.",CS,N,N,,13-Jan-07,N,N,S
+BA76005,Arrest by a constable for breaking / likely to break bail conditions - duty to surrender into the custody of a court,"Contrary to section 7(3)(b), (4) and (5) of the Bail Act 1976.",CS,N,N,,14-Jan-07,N,N,S
 BA76006,Arrest by constable - surety notifying desire to withdraw from acting as such,"Contrary to section 7(3)(c), (4) and (5) of the Bail Act 1976.",CR,N,N,,07-Jan-07,N,N,3
 BA76007,Agree to indemnify a surety / surety agree to be indemnified against any bail liability in criminal proceedings,Contrary to Section 9(1) of the Bail Act 1976.,CE,Y,Y,,12-Mar-15,N,N,3
 BA76504,Application to vary conditions of bail,In accordance with Section 3(8) of the Bail Act 1976.,CR,N,N,,05-Jan-76,N,N,3
@@ -1274,6 +1274,7 @@ CD71040,Destroy / damage property of a value unknown,Contrary to sections 1(1) a
 CD71040C,Conspire to destroy / damage property of a value unknown,Contrary to section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,13-Mar-15,N,N,3
 CD71041,Damage / destroy property with intent to endanger life,Contrary to sections 1(2) and (4) of the Criminal Damage Act 1971.,CI,Y,Y,,18-Sep-11,N,N,3
 CD71041A,Attempt to damage / destroy property with intent to endanger life,Contrary to section 1(1) of the Criminal Attempts Act 1981.,CI,Y,Y,,29-Dec-04,N,N,3
+CD71041C,Conspiracy to destroy or damage property with intent to endanger life,Contrary to section 1(1) of the Criminal Law Act 1977 and sections 1(2) and (4) of the Criminal Damage Act 1971.,CI,Y,Y,,17-Nov-97,N,N,3
 CD71042,Criminal damage - recklessly endangering life,Contrary to sections 1(2) and (4) of the Criminal Damage Act 1971.,CI,Y,Y,,29-Aug-10,N,N,3
 CD71043,Threat to damage / destroy property,Contrary to sections 2(a) and 4 of the Criminal Damage Act 1971.,CE,Y,Y,,25-Nov-97,N,N,3
 CD71044,Threaten to destroy / damage own property - endanger life,Contrary to sections 2(b) and 4 of the Criminal Damage Act 1971.,CE,Y,Y,,12-Mar-15,N,N,3
@@ -1878,7 +1879,6 @@ CJ01010,Intimidate witness in civil proceedings,Contrary to section 39(1) and (4
 CJ01011,Harm witness in civil proceedings,Contrary to Section 40(1) and (5) of the Criminal Justice and Police Act 2001.,CE,Y,Y,,12-Mar-15,N,N,3
 CJ01013,Place advert re prostitution on / near public telephone,Contrary to section 46(1) and (4) of the Criminal Justice and Police Act 2001.,CS,Y,Y,,13-Mar-15,N,N,S
 CJ01014,Contravene requirement of constable to surrender liquor - Criminal Justice and Police Act 2001,Contrary to section 12(2)(b) and (4) of the Criminal Justice and Police Act 2001.,CS,N,N,,22-Oct-14,N,N,S
-CJ01015,"Harassment of a person in his home,",Contrary to section 42A of the Criminal Justice and Police Act 2001.,CS,Y,Y,,07-May-07,N,N,S
 CJ01016,"Fail to comply with police direction to leave vicinity,",Contrary to section 42(7A) and (7B) of the Criminal Justice and Police Act 2001.,CS,Y,Y,,18-Nov-05,N,N,S
 CJ01501,Application closure order for unlicensed premises,In accordance with sections 20 and 21 of the Criminal Justice and Police Act 2001.,VP,N,N,,04-Jan-01,N,N,3
 CJ01502,Application to discharge a closure order - unlicensed premises,In accordance with section 23 of the Criminal Justice and Police Act 2001.,VP,N,N,,23-Nov-05,N,N,3
@@ -1887,7 +1887,7 @@ CJ03002,Publish a newspaper / periodical when not the editor / publisher / propr
 CJ03004,Recall to prison after release on licence which is revoked,Pursuant to the Criminal Justice Act 2003.,CR,N,N,,25-Nov-03,N,N,3
 CJ03005,Recall to prison after early release on licence - condition breached,Pursuant to the Criminal Justice Act 2003.,CR,N,N,,25-Nov-03,N,N,3
 CJ03006,Fail to comply with requirements of post release supervision for young offender,Pursuant to section 256C of the Criminal Justice Act 2003.,CR,N,N,,05-Dec-12,N,N,3
-CJ03007,Remain unlawfully at large after recall to prison - Criminal Justice Act 2003,Contrary to section 255ZA(1) and (5) of the Criminal Justice Act 2003.,CE,Y,Y,,16-Apr-15,N,N,3
+CJ03007,Remain unlawfully at large after recall to prison - Criminal Justice Act 2003,Contrary to section 255ZA(1) and (5) of the Criminal Justice Act 2003.,CE,Y,Y,,17-Apr-15,N,N,3
 CJ03505,Application to alter pattern of temporary release on intermittent custody order,In accordance with paragraph 6 of Schedule 10 of Criminal Justice Act 2003.,CR,N,N,,30-Oct-07,N,Y,3
 CJ03506,Failing to comply with the community requirements of a suspended sentence order,In accordance with Part 2 of Schedule 12 to the Criminal Justice Act 2003.,CB,N,N,,21-Jan-08,N,N,S
 CJ03507,Commission of a further offence during the operational period of a suspended sentence order,In accordance with Part 2 Schedule 12 to the Criminal Justice Act 2003.,CB,N,N,,26-Oct-06,N,N,S
@@ -2177,7 +2177,7 @@ COML016A,Attempt to escape from lawful custody,Contrary to Common Law and sectio
 COML016B,Aid / abet escape from lawful custody,Contrary to section 8 of the Accessories and Abettors Act 1861.,CI,Y,Y,,04-Jan-07,N,N,3
 COML016C,Conspire to escape from lawful custody,Contrary to CommonLaw and section1(1) of the Criminal Law Act 1977.,CI,Y,Y,,02-Jan-00,N,N,3
 COML017,False imprisonment,Contrary to Common Law.,CI,Y,Y,,05-Oct-94,N,N,3
-COML017C,Conspire to falsely imprison another,Contrary to Common Law and section 1(1) of Criminal Law Act 1977.,CI,Y,Y,,02-Jan-77,N,N,3
+COML017C,Conspire to falsely imprison another,Contrary to Common Law and section 1(1) of Criminal Law Act 1977.,CI,Y,Y,,03-Jan-77,N,N,3
 COML019,Keep a disorderly house,Contrary to Common Law.,CI,Y,Y,,02-Jan-00,N,N,3
 COML020,Kidnap - common law,Contrary to Common Law.,CI,Y,Y,,04-Oct-94,N,N,3
 COML020A,Attempt kidnap - common law,Contrary to section 1(1) of the Criminal Attempts Act 1981.,CI,Y,Y,,19-Nov-94,N,N,3
@@ -3370,7 +3370,7 @@ EP90008,Fail without reasonable excuse to provide information required by author
 EP90009,Knowingly / recklessly make false / misleading statement in purported compliance with Part 1 / to obtain authorisation,Contrary to section 23(1)(h) and (3) of the Environmental Protection Act 1990.,CE,Y,Y,,12-Mar-15,N,N,3
 EP90010,Intentionally make false entry in record required to be kept under section 7,Contrary to section 23(1)(i) and (3) of the Environmental Protection Act 1990.,CE,Y,Y,,12-Mar-15,N,N,3
 EP90013,Fail to comply with order issued under section 26,Contrary to section 23(1)(l) and (2) of the Environmental Protection Act 1990.,CE,Y,Y,,13-Mar-15,N,N,3
-EP90015,Deposit without an environmental permit controlled / extractive waste in / on land,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,13-Mar-15,N,N,3
+EP90015,Deposit without an environmental permit controlled / extractive waste in / on land,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
 EP90015A,Attempt to deposit controlled / extractive waste in / on land without an environmental permit,Contrary to section 1(1) of the Criminal Attempts Act 1981.,CE,Y,Y,,01-Jan-90,N,N,3
 EP90015C,Conspire to deposit controlled waste without an environmental permit controlled / extractive waste in / on land,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990 and section 1(1) of the Criminal Law Act 1977.",CI,Y,Y,,02-May-94,N,N,3
 EP90016,Treat/keep/dispose of without a licence controlled non-special waste in/on land,,CE,N,Y,,02-Mar-08,N,Y,3
@@ -3412,13 +3412,13 @@ EP90072,Falsely pretend to be an inspector for genetically modified organisms,Co
 EP90076,Finder of a stray dog fail to return it to owner / take it to Local Authority,Contrary to section 150(1) and (5) of the Environmental Protection Act 1990.,CS,N,N,,07-Apr-08,N,N,S
 EP90077,Fail to keep a found dog for at least one month after informing Local Authority that it will be kept,Contrary to section 150(3) and (5) of the Environmental Protection Act 1990.,CS,N,N,,04-Jan-90,N,N,S
 EP90080,Obstruct entry to premises / vehicle / machinery / equipment under Environmental Protection Act 1990,Contrary to paragraph 3(1) of Schedule 3 to the Environmental Protection Act 1990.,CS,N,N,,03-Jan-90,N,N,S
-EP90081,Cause the deposition without an environmental permit of controlled waste in / on land - Environmental Protection,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,13-Mar-15,N,N,3
-EP90082,Permit the deposition without an environmental permit of controlled waste in / on land - Environmental Protection,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
-EP90089,Cause the deposit of controlled / extractive waste in / on land without a permit,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
-EP90090,Permit the deposit of controlled / extractive waste in / on land without a permit,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
-EP90100,Person treat controlled waste in manner likely to cause pollution / harm to human health,"Contrary to section 33(1)(c), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,13-Mar-15,N,N,3
-EP90101,Person keep controlled waste in manner likely to cause pollution or harm to human health,"Contrary to section 33(1)(c), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,13-Mar-15,N,N,3
-EP90102,Person dispose of controlled waste in manner likely to cause pollution or harm to human health,"Contrary to section 33(1)(c), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,13-Mar-15,N,N,3
+EP90081,Cause the deposition without an environmental permit of controlled waste in / on land - Environmental Protection,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
+EP90082,Permit the deposition without an environmental permit of controlled waste in / on land - Environmental Protection,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,15-Mar-15,N,N,3
+EP90089,Cause the deposit of controlled / extractive waste in / on land without a permit,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,15-Mar-15,N,N,3
+EP90090,Permit the deposit of controlled / extractive waste in / on land without a permit,"Contrary to section 33(1)(a), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,15-Mar-15,N,N,3
+EP90100,Person treat controlled waste in manner likely to cause pollution / harm to human health,"Contrary to section 33(1)(c), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
+EP90101,Person keep controlled waste in manner likely to cause pollution or harm to human health,"Contrary to section 33(1)(c), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
+EP90102,Person dispose of controlled waste in manner likely to cause pollution or harm to human health,"Contrary to section 33(1)(c), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
 EP90102C,Conspire to dispose of controlled waste in manner likely to cause pollution or harm to human health,"Contrary to section 33(1)(c), (6) and (8) of the Environmental Protection Act 1990 and section 1(1) of the Criminal Law Act 1977.",CI,Y,Y,,02-Apr-92,N,N,3
 EP90103,Forge document purporting to have been issued / required under s. 111 Environmental Protection Act 1990,Contrary to section 118(1)(n) and (6) of the Environmental Protection Act 1990.,CE,Y,Y,,12-Mar-15,N,N,3
 EP90104,Use a document purporting to have been issued / required under s. 111 Environmental Protection Act 1990,Contrary to section 118(1)(n) and (6) of the Environmental Protection Act 1990.,CE,Y,Y,,12-Mar-15,N,N,3
@@ -3440,15 +3440,15 @@ EP90119,Fail to give assistance to authorised officer/PC in exercise of s.34(4) 
 EP90120,Intentionally obstruct an authorised officer / PC in exercise of s. 34(4) or (5) powers,,CS,N,N,,25-Jan-06,N,N,S
 EP90121,Fail to give name / address / info to authorised officer / PC in exercise of s. 34B(8) power,,CS,N,N,,25-Jan-06,N,N,S
 EP90122,Give false/misleading info to Give false info to auth officer/PC exercise power of stop veh/search premises-s.34B(9) ,,CM,N,N,,25-Jan-06,N,N,S
-EP90123,Submit controlled waste to listed operation likely to cause pollution / harm to human health - Environmental Protection,"Contrary to section 33(1)(c), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,13-Mar-15,N,N,3
-EP90124,Submit controlled waste to a listed operation without an environmental permit,"Contrary to section 33(1)(b), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,13-Mar-15,N,N,3
+EP90123,Submit controlled waste to listed operation likely to cause pollution / harm to human health - Environmental Protection,"Contrary to section 33(1)(c), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
+EP90124,Submit controlled waste to a listed operation without an environmental permit,"Contrary to section 33(1)(b), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
 EP90124C,Conspire to submit controlled waste to a listed operation without an environmental permit,"Contrary to section 33(1)(b), (6) and (8) of the Environmental Protection Act 1990 and section 1(1) of the Criminal Law Act 1977.",CI,Y,Y,,07-Apr-08,N,N,3
-EP90125,Knowingly cause the submission of controlled waste to a listed operation without a permit,"Contrary to section 33(1)(b), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,12-Mar-15,N,N,3
-EP90126,Knowingly permit the submission of controlled waste to a listed operation without a permit,"Contrary to section 33(1)(b), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,12-Mar-15,N,N,3
+EP90125,Knowingly cause the submission of controlled waste to a listed operation without a permit,"Contrary to section 33(1)(b), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,13-Mar-15,N,N,3
+EP90126,Knowingly permit the submission of controlled waste to a listed operation without a permit,"Contrary to section 33(1)(b), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,13-Mar-15,N,N,3
 EP90129,Fail to comply with a household waste collection requirement under s. 46 Environmental Protection Act 1990,Contrary to section 46(6) of the Environmental Protection Act 1990.,CS,N,N,,25-Nov-05,N,N,S
 EP90130,Fail to comply with a requirement imposed by a waste collection authority under s.47 Environmental Protection Act 1990,Contrary to section 47(6) of the Environmental Protection Act 1990.,CS,N,N,,04-Apr-92,N,N,S
 EP90131,Release / market / import / acquire genetically modified organism without risk assessment / notice to Secretary of State,Contrary to sections 108(1) and 118(1)(a) and (5) of the Environmental Protection Act 1990.,CE,Y,Y,,12-Mar-15,N,N,3
-EP90132,Cause the deposit from a motor vehicle of controlled waste in / on land without a permit,"Contrary to section 33(1)(a), (5), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,13-Mar-15,N,N,3
+EP90132,Cause the deposit from a motor vehicle of controlled waste in / on land without a permit,"Contrary to section 33(1)(a), (5), (6) and (8) of the Environmental Protection Act 1990.",CE,Y,Y,,14-Mar-15,N,N,3
 EP90133,Fail to provide name or address or give a false or inaccurate name or address,Contrary to section 33ZB(7) of the Environmental Protection Act 1990.,CS,N,N,,24-Oct-17,N,N,S
 EP90134,Occupier of land fail to comply with requirement of notice,Contrary to section 59ZB(6) of the Environmental Protection Act 1990.,CS,N,N,,08-May-18,N,N,S
 EP90135,Owner of land fail to comply with requirement of notice,Contrary to section 59ZB(6) of the Environmental Protection Act 1990.,CS,N,N,,08-May-18,N,N,S
@@ -3825,16 +3825,16 @@ EY12002,Registered early years provider fail to ensure person caring for a child
 EY12003,Registered early years provider fail to ensure person living / working on the premises did not use corporal punishment,Contrary to regulations 7(1)(b) and 12(1) of the Early Years Foundation Stage (Welfare Requirements) Regulations 2012.,CS,N,N,,13-Mar-15,N,N,S
 EY12004,Registered early years provider fail to notify Chief Inspector of occurrence of specified event / provide information,"Contrary to regulations 8(1), 8(2) and 12(1) of the Early Years Foundation Stage (Welfare Requirements) Regulations 2012.",CS,N,N,,12-Mar-15,N,N,S
 EY12005,Registered early years provider fail to comply with a welfare requirement notice given by the Chief Inspector of schools,Contrary to regulation 10 and 12(1) of the Early Years Foundation Stage (Welfare Requirements) Regulations 2012.,CS,N,N,,13-Mar-15,N,N,S
-FA06001,Fraud by false representation - Fraud Act 2006,Contrary to sections 1 and 2 of the Fraud Act 2006.,CE,Y,Y,,14-Mar-15,N,N,3
-FA06001B,Aid / abet fraud by false representation,Contrary to sections 1 and 2 of the Fraud Act 2006 and section 8 of the Accessories and Abettors Act 1861.,CE,Y,Y,,12-Mar-15,N,N,3
-FA06001C,Conspire to commit fraud by false representation - Fraud Act 2006,Contrary to section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,18-Jan-06,N,N,3
-FA06002,Dishonestly fail to disclose information to make a gain for self / another or cause / expose other to a loss,Contrary to sections 1 and 3 of the Fraud Act 2006.,CE,Y,Y,,12-Mar-15,N,N,3
-FA06002B,Aid / abet dishonest failure to disclose information to make a gain for self / another / cause / expose other to a loss,Contrary to sections 1 and 3 of the Fraud Act 2006 and section 8 of the Accessories and Abettors Act 1861.,CE,Y,Y,,13-Mar-15,N,N,3
-FA06002C,Conspire to commit fraud by failing to disclose information - Fraud Act 2006,Contrary to section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,18-Jan-06,N,N,3
-FA06003,Fraud by abuse of position - Fraud Act 2006,Contrary to sections 1 and 4 of the Fraud Act 2006.,CE,Y,Y,,12-Mar-15,N,N,3
+FA06001,Fraud by false representation - Fraud Act 2006,Contrary to sections 1 and 2 of the Fraud Act 2006.,CE,Y,Y,,15-Mar-15,N,N,3
+FA06001B,Aid / abet fraud by false representation,Contrary to sections 1 and 2 of the Fraud Act 2006 and section 8 of the Accessories and Abettors Act 1861.,CE,Y,Y,,13-Mar-15,N,N,3
+FA06001C,Conspire to commit fraud by false representation - Fraud Act 2006,Contrary to section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,19-Jan-06,N,N,3
+FA06002,Dishonestly fail to disclose information to make a gain for self / another or cause / expose other to a loss,Contrary to sections 1 and 3 of the Fraud Act 2006.,CE,Y,Y,,13-Mar-15,N,N,3
+FA06002B,Aid / abet dishonest failure to disclose information to make a gain for self / another / cause / expose other to a loss,Contrary to sections 1 and 3 of the Fraud Act 2006 and section 8 of the Accessories and Abettors Act 1861.,CE,Y,Y,,14-Mar-15,N,N,3
+FA06002C,Conspire to commit fraud by failing to disclose information - Fraud Act 2006,Contrary to section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,19-Jan-06,N,N,3
+FA06003,Fraud by abuse of position - Fraud Act 2006,"Contrary to sections 1(1), (2)(c), (3) and 4 of the Fraud Act 2006.",CE,Y,Y,,13-Mar-15,N,N,3
 FA06003A,Attempt fraud by abuse of position - Fraud Act 2006,Contrary to sections 1 and 4 of the Fraud Act 2006 and section 1(1) of the Criminal Attempts Act 1981.,CE,Y,Y,,01-May-10,N,N,3
-FA06003B,Aid and abet fraud by abuse of position,Contrary to sections 1 and 4 of the Fraud Act 2006.,CE,Y,Y,,12-Mar-15,N,N,3
-FA06003C,Conspire to commit fraud by abuse of position - Fraud Act 2006,Contrary to section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,17-Jan-06,N,N,3
+FA06003B,Aid and abet fraud by abuse of position,Contrary to sections 1 and 4 of the Fraud Act 2006.,CE,Y,Y,,13-Mar-15,N,N,3
+FA06003C,Conspire to commit fraud by abuse of position - Fraud Act 2006,Contrary to section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,18-Jan-06,N,N,3
 FA06004,Possess / control article for use in fraud - Fraud Act 2006,Contrary to section 6 of the Fraud Act 2006.,CE,Y,Y,,12-Mar-15,N,N,3
 FA06005,Make / supply article for use in fraud - Fraud Act 2006,Contrary to section 7 of the Fraud Act 2006.,CE,Y,Y,,13-Mar-15,N,N,3
 FA06005B,Aid abet counsel and procure a person in the making / supplying of an article for use in fraud,Contrary to section 7 of the Fraud Act 2006 and section 44 of the Magistrates' Courts Act 1980.,CE,Y,Y,,12-Mar-15,N,N,3
@@ -4004,8 +4004,8 @@ FG03001,Genital mutilation of female,Contrary to section 1 of the Female Genital
 FG03002,Aid / abet / counsel / procure the genital mutilation of a female,Contrary to section 2 of the Female Genital Mutilation Act 2003.,CE,Y,Y,,12-Mar-15,N,N,3
 FG03003,Aid abet counsel or procure a non UK citizen to mutilate the genitals of a UK female citizen overseas,Contrary to section 3 of the Female Genital Mutilation Act 2003.,CE,Y,Y,,13-Mar-15,N,N,3
 FG03004,Include in a publication matter breaching anonymity of victim of female genital mutilation,Contrary to paragraphs 2(1) and 2(2) of Schedule 1 to the Female Genital Mutilation Act 2003.,CS,N,N,,03-May-15,N,N,S
-FG03005,Fail to protect girl from risk of genital mutilation,Contrary to sections 3A(1) and 5(2) of the Female Genital Mutilation Act 2003.,CE,Y,Y,,05-May-15,N,N,3
-FG03006,Breach a Female Genital Mutilation protection order,Contrary to paragraphs4(1) and 4(5) of Schedule 2 to the Female Genital Mutilation Act 2003.,CE,Y,Y,,19-Jul-15,N,N,3
+FG03005,Fail to protect girl from risk of genital mutilation,Contrary to sections 3A(1) and 5(2) of the Female Genital Mutilation Act 2003.,CE,Y,Y,,06-May-15,N,N,3
+FG03006,Breach a Female Genital Mutilation protection order,Contrary to paragraphs 4(1) and 4(5) of Schedule 2 to the Female Genital Mutilation Act 2003.,CE,Y,Y,,20-Jul-15,N,N,3
 FG03501,Application to vary/discharge a female genital mutilation protection order,"In accordance with paragraph 6, schedule 2 of the Female Genital Mutilation Act 2003.",VP,N,N,,17-Jul-15,N,N,3
 FG06001,Fail to comply with a food hygiene improvement notice in Wales,Contrary to regulations 6(2) and 17(2) of the Food Hygiene (Wales) Regulations 2006.,CE,Y,Y,,12-Mar-15,N,N,3
 FG06002,Contravene / fail to comply with specified Community provision re food hygiene in Wales,Contrary to regulations 17(1) and 17(2) of and Schedule 2 to the Food Hygiene (Wales) Regulations 2006.,CE,Y,Y,,12-Mar-15,N,N,3
@@ -4041,7 +4041,7 @@ FH13003,Operator of food business fail to retain valid food hygiene sticker - Wa
 FH13004,Operator of food business part possession of food hygiene rating sticker to unauthorised person - Wales,Contrary to sections 9(1)(d) and 20 of the Food Hygiene (Rating) Wales Act 2013.,CS,N,N,,29-Nov-13,N,N,S
 FH13005,Operator of a food business deny request to be informed verbally of food establishment hygiene rating - Wales,Contrary to sections 9(2)(a) and 20 of the Food Hygiene (Rating) Wales Act 2013.,CS,N,N,,28-Nov-13,N,N,S
 FH13006,Operator of a food business provide false / misleading information about food hygiene rating - Wales,"Contrary to sections 9(2)(b), and 20 of the Food Hygiene (Rating) Wales Act 2013.",CS,N,N,,28-Nov-13,N,N,S
-FH13007,Alter / deface / tamper with food hygiene rating sticker - Wales,Contrary to sections 9(4) and 20 of the Food Hygiene (Rating) Wales Act 2013.,CS,N,N,,28-Nov-13,N,N,S
+FH13007,Alter / deface / tamper with food hygiene rating sticker - Wales,Contrary to sections 9(4) and 20 of the Food Hygiene (Rating) Wales Act 2013.,CS,N,N,,29-Nov-13,N,N,S
 FH13008,Obstruct authorised officer of food authority acting in exercise of their functions,Contrary to sections 18 and 20 of the Food Hygiene (Rating) Wales Act 2013.,CS,N,N,,28-Nov-13,N,N,S
 FH81001,Fail to keep or produce records on demand relating to the sea fish industry,Contrary to section 5(3)(a) of the Fisheries Act 1981.,CS,N,N,,02-Jan-81,N,N,S
 FH81002,Wilful obstruction of an officer in the exercise of powers under section 5(2) of the Fisheries Act 1981,Contrary to section 5(3)(b) of the Fisheries Act 1981.,CS,N,N,,02-Jan-81,N,N,S
@@ -4091,7 +4091,6 @@ FI68048,Fail to comply with condition of authority given under section 5 of the 
 FI68049,Fail to surrender an authority under section 5 of the Firearms Act 1968 within 21 days of the notice,"Contrary to section 5(6) of, and Schedule 6 to, the Firearms Act 1968.",CS,N,N,,05-Jan-68,N,N,S
 FI68050,Contravene an order under section 6 of the Firearms Act 1968 prohibiting removal of firearms,Contrary to section 6(3) of and Schedule 6 to the Firearms Act 1968.,CS,Y,Y,,04-Jan-68,N,N,S
 FI68051,Contravene an order under section 6 of the Firearms Act 1968 prohibiting removal of ammunition,Contrary to section 6(3) of the Firearms Act 1968.,CS,Y,Y,,04-Jan-68,N,N,S
-FI68052,Make a false statement to procure police permit under section 7 of the Firearms Act 1968 for a firearm / ammunition,Contrary to section 7(2) of and Schedule 6 to the Firearms Act 1968.,CS,Y,Y,,14-Mar-15,N,N,S
 FI68053,Make a false statement to procure police permit under section 7 of the Firearms Act 1968 for a shotgun,Contrary to section 7(2) of and Schedule 6 to the Firearms Act 1968.,CS,Y,Y,,14-Mar-15,N,N,S
 FI68054,Make a false statement to obtain permit under section 9(2) to auction firearms / ammunition,Contrary to section 9(3) of and Schedule 6 to the Firearms Act 1968.,CS,Y,Y,,14-Mar-15,N,N,S
 FI68055,Make a false statement to procure a permit under section 9 of the Firearms Act 1968 to auction a shotgun,Contrary to section 9(3) of and Schedule 6 to the Firearms Act 1968.,CS,Y,Y,,14-Mar-15,N,N,S
@@ -4111,7 +4110,7 @@ FI68068,Possess firearm while committing Schedule 1 offence,"Contrary to section
 FS00060,Knowingly / recklessly provide false / misleading information in purported compliance with s.131E / 131F requirement,Contrary to section 131L(3) and (4) of the Financial Services and Markets Act 2000.,CE,Y,Y,,12-Mar-15,N,N,3
 FS00061,Obstruct the exercise of a right conferred by a warrant under s.131FB Financial Services and Markets Act 2000,Contrary to section 131L(5) of the Financial Services and Markets Act 2000.,CS,N,Y,,12-Mar-15,N,N,S
 FS00062,Fail to comply with direction given by Bank of England under section 190,Contrary to section 191F(4A) and (9) of the Financial Services and Markets Act 2000.,CE,Y,Y,,17-Dec-16,N,N,3
-FS04001,Do act / make omission resulting in injury or illness to obtain award or sum under fire service pension scheme,Contrary to section 34(6) and (7) of the Fire and Rescue Services Act 2004.,CE,Y,Y,,16-Apr-05,N,N,3
+FS04001,Do act / make omission resulting in injury or illness to obtain award or sum under fire service pension scheme,Contrary to section 34(6) and (7) of the Fire and Rescue Services Act 2004.,CE,Y,Y,,17-Apr-05,N,N,3
 FS04002,Water undertaker fail to provide water supply and pressure at fire service request re fire fighting,Contrary to section 40(4) and (5) of the Fire and Rescue Services Act 2004.,CS,N,N,,16-Apr-05,N,N,S
 FS04003,Use fire hydrant for purpose other than fire fighting or authorised purpose,Contrary to section 42(6) and (8) of the Fire and Rescue Services Act 2004.,CS,N,N,,16-Apr-05,N,N,S
 FS04004,Damage or obstruct a fire hydrant other than as consequence of authorised purpose,Contrary to section 42(7) and (8) of the Fire and Rescue Services Act 2004.,CS,N,N,,16-Apr-05,N,N,S
@@ -4510,7 +4509,7 @@ FI68306,Possess ammunition for a shotgun when prohibited for five years,Contrary
 FI68307,Possess ammunition for an air weapon when prohibited for five years,Contrary to section 21(2) and (4) of and Schedule 6 to the Firearms Act 1968.,CE,Y,Y,,13-Mar-15,N,N,3
 FI68320,Possess a firearm with intent to cause fear of violence,"Contrary to section16A of, and Schedule6 to, the Firearms Act 1968.",CI,Y,Y,,05-Oct-94,N,N,3
 FI68320A,Attempt to possess a firearm with intent to cause fear of violence,"Contrary to section16A of, and Schedule6 to, the Firearms Act 1968 and section1(1) of the Criminal Attempts Act 1981.",CI,Y,Y,,03-Jan-68,N,N,3
-FI68320C,Conspire to possess a firearm with intent to cause fear of violence,Contrary to section 1(1) of the Criminal Law Act 1977 and section16A of and Schedule 6 to the Firearms Act 1968.,CI,Y,Y,,04-Oct-94,N,N,3
+FI68320C,Conspire to possess a firearm with intent to cause fear of violence,Contrary to section 1(1) of the Criminal Law Act 1977 and section16A of and Schedule 6 to the Firearms Act 1968.,CI,Y,Y,,05-Oct-94,N,N,3
 FI68321,Possess an imitation firearm with intent to cause fear of violence,"Contrary to section 16A of, and Schedule 6 to, the Firearms Act 1968.",CI,Y,Y,,06-Oct-94,N,N,3
 FI68322,Shotgun - possession with intent to cause fear of violence,"Contrary to section 16A of, and Schedule 6 to, the Firearms Act 1968.",CI,Y,Y,,05-Oct-94,N,N,3
 FI68323,Air weapon - possession with intent to cause fear of violence,"Contrary to section 16A of, and Schedule 6 to, the Firearms Act 1968.",CI,Y,Y,,04-Oct-94,N,N,3
@@ -6593,9 +6592,9 @@ MS15003,Arrange or facilitate travel of another person with a view to exploitati
 MS15003C,Conspire to arrange or facilitate travel of another person with a view to exploitation,Contrary to sections 2(1) and 5(1) of the Modern Slavery Act 2015 and section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,01-Aug-15,N,N,3
 MS15005,Commit offence other than kidnapping or false imprisonment with intent to commit human trafficking offence,Contrary to sections 4 and 5(2) of the Modern Slavery Act 2015.,CE,Y,Y,,01-Aug-15,N,N,3
 MS15006,Commit offence of kidnapping or false imprisonment with intention of committing human trafficking offence,Contrary to sections 4 and 5(3) of the Modern Slavery Act 2015.,CI,Y,Y,,31-Jul-15,N,N,3
-MS15007,Breach a slavery and trafficking risk or prevention order,Contrary to sections 30(1) and 30(3) of the Modern Slavery Act 2015.,CE,Y,Y,,01-Aug-15,N,N,3
-MS15008,Fail to comply with requirement to surrender passport under Modern Slavery Act 2015,Contrary to sections 30(2)(a) and 30(3) of the Modern Slavery Act 2015.,CE,Y,Y,,02-Aug-15,N,N,3
-MS15009,Fail to comply with requirement to provide name and address under Modern Slavery Act 2015,Contrary to sections 30(2)(b) and 30(3) of the Modern Slavery Act 2015.,CE,Y,Y,,02-Aug-15,N,N,3
+MS15007,Breach a slavery and trafficking risk or prevention order,Contrary to section 30(1) and 30(3) of the Modern Slavery Act 2015.,CE,Y,Y,,02-Aug-15,N,N,3
+MS15008,Fail to comply with requirement to surrender passport under Modern Slavery Act 2015,Contrary to section 30(2)(a) and 30(3) of the Modern Slavery Act 2015.,CE,Y,Y,,03-Aug-15,N,N,3
+MS15009,Fail to comply with requirement to provide name and address under Modern Slavery Act 2015,Contrary to section 30(2)(b) and 30(3) of the Modern Slavery Act 2015.,CE,Y,Y,,03-Aug-15,N,N,3
 MS15010,Obstruct constable/enforcement officer in performance of functions under Part 1 of Schedule 2 Modern Slavery Act 2015,Contrary to paragraph 10(1)(a) and (3) of Schedule 2 to the Modern Slavery Act 2015.,CS,N,N,,02-Aug-15,N,N,S
 MS15011,Fail comply with constable/enforcement officer in performance of Part 1 Schedule 2 Modern Slavery Act 2015 functions,Contrary to paragraph 10(1)(b) and (3) of Schedule 2 to the Modern Slavery Act 2015.,CS,N,N,,02-Aug-15,N,N,S
 MS15012,Give false information to constable/enforcement officer performing Part 1 Schedule 2 Modern Slavery Act functions,Contrary to paragraph 10(2)(a) and (3) of Schedule 2 to the Modern Slavery Act 2015.,CS,N,N,,02-Aug-15,N,N,S
@@ -7092,12 +7091,12 @@ MQ69020,Wilfully obstruct person entitled to enter land to carry out exploratory
 MQ69021,Wilfully obstruct person entitled to enter land to carry out remedial operations / works of reinstatement,Contrary to section 18(6) of the Mines and Quarries (Tips) Act 1969.,CS,N,N,,05-Jan-69,N,N,S
 MQ69022,Wilfully prevent / interfere with the carrying out of exploratory tests / remedial operations on a disused tip,Contrary to section 26(1) of the Mines and Quarries (Tips) Act 1969.,CS,N,N,,01-Jul-69,N,N,S
 MQ69023,Damage / interfere with works completed in the course of remedial operations to ensure stability of disused tip,Contrary to 26(2) Mines and Quarries (Tips) Act 1969.,CS,N,N,,01-Jul-69,N,N,S
-MR14001,Smoke / carry lighted item on the Merseyrail Railway,Contrary to byelaws 3 and 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,20-Jan-14,N,N,S
-MR14002,Use abusive / threatening / obscene / offensive language on the Merseyrail Railway,Contrary to byelaws 6.1 and 24.1 of the Merseyrail Railway Byelaws 2014.,CS,N,N,,20-Jan-14,N,N,S
-MR14003,Molest / wilfully interfere with comfort or convenience of person on the Merseyrail Railway,Contrary to byelaws 6(8) and 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,20-Jan-14,N,N,S
-MR14004,Stand / walk / run on escalator in wrong direction on the Merseyrail railway,Contrary to byelaws 9(1) and 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,19-Jan-14,N,N,S
-MR14005,Move / operate / stop escalator on Merseyrail railway premises other than in an emergency,Contrary to byelaws 9(5) and 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,20-Jan-14,N,N,S
-MR14006,Enter / remain on premises where notice prohibits access,Contrary to byelaw 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,20-Jan-14,N,N,S
+MR14001,Smoke / carry lighted item on the Merseyrail Railway,Contrary to byelaws 3 and 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,21-Jan-14,N,N,S
+MR14002,Use abusive / threatening / obscene / offensive language on the Merseyrail Railway,Contrary to byelaws 6.1 and 24.1 of the Merseyrail Railway Byelaws 2014.,CS,N,N,,21-Jan-14,N,N,S
+MR14003,Molest / wilfully interfere with comfort or convenience of person on the Merseyrail Railway,Contrary to byelaws 6(8) and 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,21-Jan-14,N,N,S
+MR14004,Stand / walk / run on escalator in wrong direction on the Merseyrail railway,Contrary to byelaws 9(1) and 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,20-Jan-14,N,N,S
+MR14005,Move / operate / stop escalator on Merseyrail railway premises other than in an emergency,Contrary to byelaws 9(5) and 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,21-Jan-14,N,N,S
+MR14006,Enter / remain on premises where notice prohibits access,Contrary to byelaw 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,21-Jan-14,N,N,S
 MR14007,Place / leave vehicle / bicycle / conveyance in a manner to cause obstruction,Contrary to byelaws 14(2) and 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,20-Jan-14,N,N,S
 MR14008,Use motor vehicle/bicycle/other conveyance on Merseyrail in contravention of traffic sign,Contrary to byelaws 14(1) and 24(1) of the Merseyrail Railway Byelaws 2014.,CS,N,N,,18-Jan-14,N,N,S
 MR73001,Occupier / manager of premises fail to keep controlled drugs in a locked store,"Contrary to regulation 3(2) and (3) of the Misuse of Drugs (Safe Custody) Regulations 1973 and section 18(1) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,03-Jan-73,N,N,3
@@ -7716,23 +7715,23 @@ SE20566,Review of suspended sentence order,In accordance with section 293 of the
 CE79354,Import prohibited weapons with intent to evade a prohibition / restriction,Contrary to section 50(3) and (4) of the Customs and Excise Management Act 1979.,CE,Y,Y,,14-Mar-15,N,N,3
 BU84039,Contravention of a building control compliance notice,Contrary to section 35B(4) and (5) of the Building Act 1984.,CE,Y,Y,,01-Oct-23,N,N,3
 NS23020,Fail to register a foreign activity arrangement,Contrary to sections 65(5) and 80(1) of the National Security Act 2023.,CE,Y,Y,,01-Jul-25,N,N,3
-NS23021,Maker of unregistered foreign activity requirement carry out relevant activity,Contrary to sections 67(2) and 80(1) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23022,Carry out relevant activity under unregistered foreign activity arrangement,Contrary to sections 67(3) and 80(1) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23023,Specified person carry out unregistered relevant activity,Contrary to sections 68(1) and (9) and 80(1) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23024,Employee etc of specified person carry out unregistered relevant activity,Contrary to sections 68(2) and (9) and 80(1) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23025,Misrepresentation by employee etc of specified foreign power relating to unregistered relevant activity,Contrary to sections 68(3) and (10) and 80(1) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23026,Fail to register a foreign influence arrangement,Contrary to sections 69(5) and 80(3) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23027,Carry out activities under an unregistered foreign influence arrangement,Contrary to sections 71(2) and 80(3) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23028,Person other than maker carry out activities under unregistered foreign influence arrangement,Contrary to sections 71(3) and 80(3) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23029,Misrepresentation by employee etc of foreign power relating to unregistered political influence activity,Contrary to sections 72(6) and 80(3) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23030,Fail to notify Secretary of State of material change to information on a registered activity or arrangement,Contrary to sections 74(5) and (8) and 80(1) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23031,Fail to comply with information notice - foreign activity,Contrary to section 75(8) and 80(1) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23032,Provide false information re foreign activity arrangement,Contrary to sections 77(1) and 80(3) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23033,Provide false information re registerable relevant activity,Contrary to sections 77(2) and 80(3) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23034,Knowingly provide false information re foreign influence arrangement,Contrary to sections 77(3) and 80(3) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23035,Knowingly provide false information re political influence activity,Contrary to sections 77(4) and 80(3) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23042,Fail to notify Secretary of State of material change to information on an influence activity or arrangement,Contrary to sections 74(5) and (8) and 80(3) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
-NS23043,Fail to comply with information notice - foreign influence,Contrary to sections 75(8) and 80(3) of the National Security Act 2023.,CE,Y,Y,,02-Jul-25,N,N,3
+NS23021,Maker of unregistered foreign activity requirement carry out relevant activity,Contrary to sections 67(2) and 80(1) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23022,Carry out relevant activity under unregistered foreign activity arrangement,Contrary to sections 67(3) and 80(1) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23023,Specified person carry out unregistered relevant activity,Contrary to sections 68(1) and (9) and 80(1) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23024,Employee etc of specified person carry out unregistered relevant activity,Contrary to sections 68(2) and (9) and 80(1) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23025,Misrepresentation by employee etc of specified foreign power relating to unregistered relevant activity,Contrary to sections 68(3) and (10) and 80(1) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23026,Fail to register a foreign influence arrangement,Contrary to sections 69(5) and 80(3) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23027,Carry out activities under an unregistered foreign influence arrangement,Contrary to sections 71(2) and 80(3) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23028,Person other than maker carry out activities under unregistered foreign influence arrangement,Contrary to sections 71(3) and 80(3) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23029,Misrepresentation by employee etc of foreign power relating to unregistered political influence activity,Contrary to sections 72(6) and 80(3) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23030,Fail to notify Secretary of State of material change to information on a registered activity or arrangement,Contrary to sections 74(5) and (8) and 80(1) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23031,Fail to comply with information notice - foreign activity,Contrary to section 75(8) and 80(1) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23032,Provide false information re foreign activity arrangement,Contrary to sections 77(1) and 80(3) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23033,Provide false information re registerable relevant activity,Contrary to sections 77(2) and 80(3) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23034,Knowingly provide false information re foreign influence arrangement,Contrary to sections 77(3) and 80(3) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23035,Knowingly provide false information re political influence activity,Contrary to sections 77(4) and 80(3) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23042,Fail to notify Secretary of State of material change to information on an influence activity or arrangement,Contrary to sections 74(5) and (8) and 80(3) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
+NS23043,Fail to comply with information notice - foreign influence,Contrary to sections 75(8) and 80(3) of the National Security Act 2023.,CE,Y,Y,,03-Jul-25,N,N,3
 MA83003,Wilfully / falsely took / used title implying physician / doctor etc,Contrary to section 49(1) of the Medical Act 1983.,CM,N,N,,03-Dec-07,N,N,S
 TS07074,Fail to comply with notice served under the Transfrontier Shipment of Waste Regulations 2007,Contrary to regulations 52 and 58 of the Transfrontier Shipment of Waste Regulations 2007.,CE,Y,Y,,12-Jul-07,N,N,3
 HS22001,Carry out virginity test,Contrary to sections 136 and 139 of the Health and Care Act 2022.,CE,Y,Y,,30-Jun-22,N,N,3
@@ -7761,7 +7760,7 @@ PR52032C,Conspire to bring / throw / convey List ' C ' prohibited article into a
 MR14009,Fail to hand over ticket for inspection and verification of validity when asked to do so by an authorised person,Contrary to byelaws 18.2 and 24.1 of the Merseyrail Railway Byelaws 2014.,CS,N,N,,18-Jan-14,N,N,S
 SX03551,Application to renew a Sexual Risk Order,In accordance with section 122D of the Sexual Offences Act 2003.,VP,N,N,,09-Mar-05,N,N,3
 PS22507,Proceedings re disposal order: dog owned by third party taken into possession after hare coursing disqualification order,"In accordance with section 67(4) of the Police, Crime, Sentencing and Courts Act 2022.",CR,N,N,,02-Aug-22,N,N,S
-CI10001,Contravene a CIL stop notice that has been served / displayed,Contrary to regulation 93(1) and (6) of the Community Infrastructure Levy Regulation 2010.,CE,N,N,,13-Mar-15,N,N,3
+CI10001,Contravene a CIL stop notice that has been served / displayed,Contrary to regulation 93(1) and (6) of the Community Infrastructure Levy Regulation 2010.,CE,N,N,,14-Mar-15,N,N,3
 PE77001C,Conspire to deprive/displace residential occupier from premises,Contrary to section 1(1) of the Criminal Law Act 1977 and section 1(2) and (4) of the Protection from Eviction Act 1977.,CI,Y,Y,,01-Jan-77,N,N,3
 PE77004C,Conspire to harass occupier to give up occupation of premise,Contrary to section 1(1) of the Criminal Law Act 1977 and section 1(3) and (4) of the Protection from Eviction Act 1977.,CI,Y,Y,,01-Jan-77,N,N,3
 PE77005C,Conspire to withdraw services with intent to cause occupier to leave premise,Contrary to section 1(1) of the Criminal Law Act 1977 and section 1(3) and (4) of the Protection from Eviction Act 1977.,CI,Y,Y,,01-Jan-77,N,N,3
@@ -7774,14 +7773,14 @@ BL22015,Drive motor vehicle with no current Department of Transport test certifi
 ND95003,Fail to surrender driving licence after notice of revocation,Contrary to section 3A(2) of the Road Traffic (New Drivers) Act 1995.,CM,N,N,,01-Dec-22,N,N,S
 ND95004,Fail to surrender test certificate after notice of revocation,Contrary to paragraph 5A(2) of Schedule 1 to the Road Traffic (New Drivers) Act 1995.,CM,N,N,,01-Dec-22,N,N,S
 ND95005,Fail to surrender driving licence/certificate after notice of revocation,Contrary to paragraph 8A(2) of Schedule 1 to the Road Traffic (New Drivers) Act 1995.,CM,N,N,,01-Dec-22,N,N,S
-SE20012,Breach sexual harm prevention order,Contrary to section 354(1) and (4) of the Sentencing Act 2020.,CE,Y,Y,,02-Dec-22,N,N,3
+SE20012,Breach sexual harm prevention order,Contrary to section 354(1) and (4) of the Sentencing Act 2020.,CE,Y,Y,,03-Dec-22,N,N,3
 SX03244,Breach SHPO / interim SHPO,Contrary to section 103I(A1) and (3) of the Sexual Offences Act 2003.,CE,Y,Y,,02-Dec-22,N,N,3
 SX03244A,Attempt to breach SHPO / interim SHPO,Contrary to sections 103I(A1)(a) and (3) of the Sexual Offences Act 2003 and section 1(1) of the Criminal Attempts Act 1981.,CE,Y,Y,,02-Dec-22,N,N,3
 SX03245,Breach a sexual risk order / interim sexual risk order,Contrary to section 122H(A1) and (3) of the Sexual Offences Act 2003.,CE,Y,Y,,02-Dec-22,N,N,3
 SX03246,Breach a risk of sexual harm order etc,Contrary to section 122H(1) and (3) of the Sexual Offences Act 2003.,CE,Y,Y,,01-Dec-22,N,N,3
 SX03247,Breach SOPO / interim SOPO / foreign travel order,Contrary to section 103I(1) and (3) of the Sexual Offences Act 2003.,CE,Y,Y,,02-Dec-22,N,N,3
 SX03247A,Attempt to Breach SOPO / interim SOPO / foreign travel order,Contrary to section 103I(1) and (3) of the Sexual Offences Act 2003 and section 1(1) of the Criminal Attempts Act 1981.,CE,Y,Y,,01-Dec-22,N,N,3
-SE20012A,Attempted breach of sexual harm prevention order,Contrary to section 354(1)(a) and (4) of the Sentencing Act 2020 and section 1(1) of the Criminal Attempts Act 1981.,CE,Y,Y,,02-Dec-22,N,N,3
+SE20012A,Attempted breach of sexual harm prevention order,Contrary to section 354(1)(a) and (4) of the Sentencing Act 2020 and section 1(1) of the Criminal Attempts Act 1981.,CE,Y,Y,,03-Dec-22,N,N,3
 SG15002,Keeper of animals fail to keep up to date register of required information (Wales),"Contrary to article 23(1) of the Sheep and Goats (Records, Identification and Movement) (Wales) Order 2015 and sections 73 and 75 Animal Health Act 1981.",CS,Y,Y,,04-Jan-16,N,N,S
 FI68321C,Conspiracy to Possess an imitation firearm with intent to cause fear of violence,Contrary to Section 1(1) of the Criminal Law Act 1977 and section 16A and Schedule 6 to the Firearms Act 1968.,CI,Y,Y,,21-Apr-94,N,N,3
 HY80128,Disturb surface of Footpath/Highway/other highway to render it inconvenient for the exercise of the public right of way,Contrary to section 131A of the Highways Act 1980.,CS,N,N,,14-Aug-90,N,N,S
@@ -8147,8 +8146,8 @@ COML017A,Attempted False Imprisonment,Contrary to section 1(1) of the Criminal A
 SC15006A,Attempt to Intentionally suffocate,Contrary to section 1(1) of the Criminal Attempts Act 1981 and sections 75A(1)(b) and (5) of the Serious Crime Act 2015.,CE,Y,Y,,06-Jun-22,N,N,3
 SX03123A,Attempt to administer substance with intent to stupefy / overpower to allow sexual activity,Contrary to section 61 of the Sexual Offences Act 2003 and section 1(1) of the Criminal Attempts Act 1981.,CE,Y,Y,,14-Mar-15,N,N,2
 SX03033C,Offender 18 or over conspire to cause a child under 13 to watch / look at an image of sexual activity - SOA 2003,"Contrary section12(1)(a), (b), (c)(ii) and (2) of the Sexual Offences Act 2003 and section1(1) of the Criminal Law Act 1977.",CI,N,Y,,03-May-04,N,N,2
-NS23501,Application for a warrant for further detention,In accordance with paragraph 37 of Schedule 6 to the National Security Act 2023.,CR,N,N,,20-Dec-23,N,N,S
-NS23502,Application for an extension of warrant for further detention,In accordance with paragraph 44 of Schedule 6 to the National Security Act 2023.,CR,N,N,,20-Dec-23,N,N,S
+NS23501,National Security - Application for a warrant for further detention,In accordance with paragraph 37 of Schedule 6 to the National Security Act 2023.,CR,N,N,,20-Dec-23,N,N,S
+NS23502,National Security - Application for an extension of warrant for further detention,In accordance with paragraph 44 of Schedule 6 to the National Security Act 2023.,CR,N,N,,20-Dec-23,N,N,S
 RE12001,Distributor make EEE available - Hazardous Substances,"Contrary to Regulations 29(2), 37(3)(a) and 39(1)(c) of the Restriction of the Use of Certain Hazardous Substances in Electrical and Electronic Equipment Regulations 2012.",CE,N,N,,02-Jan-13,N,N,S
 BL21021,Cause or permit vessel to proceed at a speed greater than 6 knots - Port of Tyne Byelaws 1987,Contrary to byelaws 12 and 97 of the Port of Tyne General Byelaws 1987.,CS,N,N,,02-Jan-87,N,N,S
 PS22501,Application for a recovery order on conviction for certain offences involving dogs - hare coursing,"In accordance with section 65(2) of the Police, Crime, Sentencing and Courts Act 2022.",CR,N,N,,02-Aug-22,N,N,S
@@ -8286,6 +8285,7 @@ WA06015,"Fail to comply with points 1.8, 1.9 or 1.11 of Chapter III of Annex I t
 NE14002,Fail to hand over ticket for inspection on the Nottingham Express Tramway System,Contrary to byelaws 20(2) and 29(1) of the Nottingham Express Transit Byelaws 2014,CS,N,N,,23-Feb-14,N,N,S
 SX03229A,Attempt to cause / incite the sexual exploitation of a child under 13 - SOA 2003,"Contrary to section 48(1)(a), (b)(ii) and (2) of the Sexual Offences Act 2003 and section 1(1) of the Criminal Attempts Act 1981.",CE,Y,Y,,05-May-15,N,N,2
 SX03191A,Adult abuse of position of trust - Attempt sexual activity with a girl 13-17 cared for in s.21 premises - SOA 2003,"Contrary to section 16(1)(a)-(d), (e)(i), (2) and (5) of the Sexual Offences Act 2003 and section 1(1) of the Criminal Attempts Act 1981.",CE,Y,Y,,16-Mar-15,N,N,2
+CJ03533,Harassment of a person in his home,Contrary to section 42A of the Criminal Justice and Police Act 2001.,CS,Y,Y,,01-Nov-09,N,N,3
 BL24001,Recreational permit holder used pot without a tag affixed to fish for specified shellfish - NIFCA,Contrary to Paragraph 25 of Byelaw 4 of the Northumberland Inshore Fisheries and Conservation Authority Byelaws (NIFCA) 2022 and Section 163 of the Marine and Coastal Access Act 2009.,CS,N,N,,01-Mar-22,N,N,S
 HG39001,Enter / remain within Range Area closed to the public during practice - Holbeach Air Gunnery and Bombing Range,"Contrary to byelaws 3, 8 of, and paragraph 1 of the Schedule to, the Holbeach (in the County of Lincoln) Air Gunnery and Bombing Range Byelaws 1939.",CS,N,N,,13-Dec-39,N,N,S
 PK78001C,Conspire to take an indecent photograph / pseudo-photograph of a child,Contrary to Section 1(1) of the Criminal Law Act 1977 and sections 1(1)(a) and 6 of the Protection of Children Act 1978.,CI,Y,Y,,01-Jan-78,N,N,2
@@ -8407,7 +8407,7 @@ WA15132,Business operator failing to ensure compliance with operational rules fo
 WA19001,Used a wild animal to perform or be exhibited in a travelling circus in England,Contrary to section 1(1) and (3) of the Wild Animals in Circuses Act 2019.,CS,N,N,,21-Jan-20,N,N,S
 WA19002,Failed to provide assistance to inspector on the premises - travelling circus,Contrary to paragraph 10(1)(a) and (2) of the Schedule to the Wild Animals in Circuses Act 2019.,CS,N,N,,21-Jan-20,N,N,S
 WA19003,Intentionally obstruct person assisting inspector in exercise of their powers,Contrary to paragraph 10(1)(b) and (2) of the Schedule to the Wild Animals in Circuses Act 2019.,CS,N,N,,21-Jan-20,N,N,S
-WB09001,Portable battery producer failed to comply with requirements for financing waste collection,"Contrary to regulations 7, 8, 89(1)(a)(i) and 90(2) of the Waste Batteries and Accumulators Regulations 2009.",CE,N,Y,,07-May-09,N,N,3
+WB09001,Portable battery producer failed to comply with requirements for financing waste collection,"Contrary to regulations 7, 8, 89(1)(a)(i) and 90(2) of the Waste Batteries and Accumulators Regulations 2009.",CE,N,Y,,08-May-09,N,N,3
 WB09002,Producer of portable batteries fail to register with a battery compliance scheme,"Contrary to regulations 9, 89(1)(a)(ii) and 90(2) of the Waste Batteries and Accumulators Regulations 2009.",CE,N,N,,07-May-09,N,N,3
 WC81001,Killing a Schedule 1 wild bird,Contrary to section 1(1)(a) and 21(1) of the Wildlife and Countryside Act 1981.,CS,Y,Y,,02-Jan-81,N,N,S
 WC81002,Injure a Schedule 1 wild bird,Contrary to sections 1(1)(a) and 21(1) of the Wildlife and Countryside Act 1981.,CS,Y,Y,,13-Mar-15,N,N,S
@@ -8612,9 +8612,9 @@ RT18037,Operate internation bus service without authorisation,Contrary to regula
 RT18038,Operate temporary or parallel interbus service without authorisation,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,02-Apr-25,N,N,S
 RT18039,Operate an additional vehicle under the RSR Protocol otherwise than under an authorisation,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,02-Apr-25,N,N,S
 RT18040,Fail to keep required documents in additional vehicle operating under the RSR Protocol,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,02-Apr-25,N,N,S
-RT18041,Fail to present required documents to authorised officer for additional vehicle operating under the RSR Protocol,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,03-Apr-25,N,N,S
+RT18041,Fail to present required documents to authorised officer for additional vehicle operating under the RSR Protocol,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,04-Apr-25,N,N,S
 RT18042,Fail to comply with conditions of authorisation for service operated under the RSR Protocol,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,02-Apr-25,N,N,S
-RT18043,Operator of a service under the RSR Protocol fail to provide information to passengers,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,03-Apr-25,N,N,S
+RT18043,Operator of a service under the RSR Protocol fail to provide information to passengers,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,04-Apr-25,N,N,S
 RT18044,Fail to keep authorisations and operators licence for international regular bus service in the vehicle,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,02-Apr-25,N,N,S
 RT18045,Fail to present authorisations and operators licence for international regular bus operations when required to do so,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,02-Apr-25,N,N,S
 RT18046,Fail to keep control documents and operators licence for international special regular bus service in the vehicle,Contrary to regulations 16(1)(b) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,03-Apr-25,N,N,S
@@ -8626,7 +8626,7 @@ RT18051,Operate a parallel or temporary international passenger transport servic
 RT18052,Fail to carry authorisation and operators licence on vehicle used for international passenger transport service,Contrary to regulations 16(1)(c) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,02-Apr-25,N,N,S
 RT18053,Failed to present authorisation and operators licence for international passenger transport service when required,Contrary to regulations 16(1)(c) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,02-Apr-25,N,N,S
 RT18054,Fail to keep control documents for a special regular passenger transport service in the vehicle,Contrary to regulations 16(1)(c) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,02-Apr-25,N,N,S
-RT18055,Fail to present control documents for a special regular international passenger service when required,Contrary to regulations 16(1)(c) and 18 of the  Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,03-Apr-25,N,N,S
+RT18055,Fail to present control documents for a special regular international passenger service when required,Contrary to regulations 16(1)(c) and 18 of the  Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,04-Apr-25,N,N,S
 RT18056,Fail to carry completed journey form on occasional international passenger transport service,Contrary to regulations 16(1)(c) and 18 of the Road Transport (International Passenger Services) Regulations 2018.,CS,N,N,,02-Apr-25,N,N,S
 PO07007,Contravene requirement of regulation 23(2) of the Producer Responsibility Obligations (Packaging Waste) Regulations 2007,Contrary to regulation 23(2) and 40(4) and (9) of the Producer Responsibility Obligations (Packaging Waste) Regulations 2007.,CE,N,N,,17-Mar-07,N,N,3
 TS07075,Transfer waste without complying with prior written notification and consent procedure - Transfrontier Regulations,Contrary to regulations 23A(3) and 58 of the Transfrontier Shipment of Waste Regulations 2007.,CE,Y,N,,06-Feb-08,N,N,3
@@ -8875,14 +8875,14 @@ AN16467,Controlled flight did not maintain continuous air to ground voice commun
 BL25002,Fish for / take / attempt to fish for / take salmon with rod & line by means of any bait from any river/tributary -Wales,Contrary to byelaw 7(1)(a)(1) of the Wales Rod and Line (Salmon and Sea Trout) Byelaws 2017 and section 211(3) of the Water Resources Act 1991.,CS,N,N,,01-Jan-20,N,N,S
 BL25003,Used bait or lure furnished with more than one hook with weight attached below lure or bait,Contrary to byelaw 8(a)(2) of the Wales Rod and Line (Salmon and Sea Trout) Byelaws 2017 and section 211(3) of the Water Resources Act 1991.,CS,N,N,,01-Jan-20,N,N,S
 PS16002A,Attempt to supply a psychoactive substance,Contrary to section 1(1) of the Criminal Attempts Act 1981 and sections 5(1) and 10(1) of the Psychoactive Substances Act 2016.,CE,Y,Y,,26-May-16,N,N,3
-FI68458,Possess component parts of ammunition with intent to manufacture,Contrary to section 3A of the Firearms Act 1968.,CE,Y,Y,,02-May-25,N,N,3
-EN95009,Fail to comply with a section 108 requirement from the Agency / NRBW operation of water / sewerage undertaker / licensee,"Contrary to section 110(2)(a), 110(3D) and 110(3E) of the Environment Act 1995.",CE,Y,Y,,26-Apr-25,N,N,3
-EN95010,Fail / refuse to provide facilities / assistance / information / permit inspection authorised by the Agency / NRBW,"Contrary to section 110(2)(b), 110(3D) and 110(3E) of the Environment Act 1995.",CE,Y,Y,,26-Apr-25,N,N,3
-EN95011,Prevent other appearing before / answering question of an authorised person defined in s.110(3D) pursuant to s. 108(4),"Contrary to section 110(2)(c), 110(3D) and 110(3E) of the Environment Act 1995.",CE,Y,Y,,26-Apr-25,N,N,3
+FI68458,Possess component parts of ammunition with intent to manufacture,Contrary to section 3A of the Firearms Act 1968.,CE,Y,Y,,03-May-25,N,N,3
+EN95009,Fail to comply with a section 108 requirement from the Agency / NRBW operation of water / sewerage undertaker / licensee,"Contrary to section 110(2)(a), 110(3D) and 110(3E) of the Environment Act 1995.",CE,Y,Y,,27-Apr-25,N,N,3
+EN95010,Fail / refuse to provide facilities / assistance / information / permit inspection authorised by the Agency / NRBW,"Contrary to section 110(2)(b), 110(3D) and 110(3E) of the Environment Act 1995.",CE,Y,Y,,27-Apr-25,N,N,3
+EN95011,Prevent other appearing before / answering question of an authorised person defined in s.110(3D) pursuant to s. 108(4),"Contrary to section 110(2)(c), 110(3D) and 110(3E) of the Environment Act 1995.",CE,Y,Y,,27-Apr-25,N,N,3
 BW74002,Develop / produce / stockpile / acquire / retain biological weapons,Contrary to section 1(1)(b) and (3) of the Biological Weapons Act 1974.,CI,Y,Y,,08-Feb-74,N,N,3
-BW74003,Transfer biological agent or toxin to another person or agree to do so,Contrary to section 1(1A)(a) and (3) of the Biological Weapons Act 1974.,CI,Y,Y,,15-Dec-01,N,N,3
+BW74003,Transfer biological agent or toxin to another person or agree to do so,Contrary to section 1(1A)(a) and (3) of the Biological Weapons Act 1974.,CI,Y,Y,,16-Dec-01,N,N,3
 BW74004,Make arrangements for the transfer of biological agent or toxin to another person,Contrary to section 1(1A)(b) and (3) of the Biological Weapons Act 1974.,CI,Y,Y,,14-Dec-01,N,N,3
-EN95012,Obstruct an authorised person under 110(3D) in the execution of powers,"Contrary to section 110(1), 110(3D) and 110(3E) of the Environment Act 1995.",CE,Y,Y,,26-Apr-25,N,N,3
+EN95012,Obstruct an authorised person under 110(3D) in the execution of powers,"Contrary to section 110(1), 110(3D) and 110(3E) of the Environment Act 1995.",CE,Y,Y,,27-Apr-25,N,N,3
 WI91110,Water undertaker fail to assist / give information to assessor appointed to enforce water quality,Contrary to section 86(3) and (6) of the Water Industry Act 1991.,CE,Y,Y,,24-Apr-25,N,N,3
 LB22012,Smoke where smoking prohibited by sign - Leeds Bradford Airport,Contrary to byelaws 2.1.2 and 3.9.1 of the Leeds Bradford Airport Byelaws 2022.,CS,N,N,,21-Aug-22,N,N,S
 LB22072,Smoke other than where smoking area is designated by sign - Leeds Bradford Airport,Contrary to byelaws 2.1.3 and 3.9.2 of the Leeds Bradford Airport Byelaws 2022.,CS,N,N,,21-Aug-22,N,N,S
@@ -8899,8 +8899,8 @@ LB22103,Assist / procure another to consume alcohol / possess open alcohol conta
 BL25006,Moor / permit boat to be moored on land designated in Schedule 2 of the Byelaws relating to Mooring,Contrary to byelaws 6 and 10 of the London Borough of Richmond Upon Thames Byelaws.,CS,N,N,,12-Mar-15,N,N,S
 LR23002,Interested person fail to give information re premises in designated high street / town centre,Contrary to section 210(7)(a) and (8) of the Levelling-up and Regeneration Act 2023.,CS,N,N,,02-Dec-24,N,N,S
 LR23003,Interested person give false information re premises in designated high street or town centre,Contrary to section 210(7)(b) and (8) of the Levelling-up and Regeneration Act 2023.,CS,N,N,,02-Dec-24,N,N,S
-LR23004,Obstruct person entering designated high street or town centre property,Contrary to section 212(1) and (2) of the Levelling-up and Regeneration Act 2023.,CS,N,N,,02-Dec-24,N,N,S
-LR23005,Disclose confidential information obtained in exercise of power to enter and search designated high street / town centre,Contrary to section 212(3) and (4) of the Levelling-up and Regeneration Act 2023.,CS,Y,Y,,02-Dec-24,N,N,S
+LR23004,Obstruct person entering designated high street or town centre property,Contrary to section 212(1) and (2) of the Levelling-up and Regeneration Act 2023.,CS,N,N,,03-Dec-24,N,N,S
+LR23005,Disclose confidential information obtained in exercise of power to enter and search designated high street / town centre,Contrary to section 212(3) and (4) of the Levelling-up and Regeneration Act 2023.,CS,Y,Y,,03-Dec-24,N,N,S
 CS06270,Fail to comply with a duty under s.790G to notify company on becoming a PSC,"Contrary to section 790G of, and paragraph 14 of Schedule 1B to, the Companies Act 2006.",CE,Y,Y,,08-Apr-16,N,N,3
 CS06271,Fail to comply with duty under s.790H to notify changes in PSC information,"Contrary to section 790H of, and paragraph 14 of Schedule 1B to, the Companies Act 2006.",CE,Y,Y,,06-Apr-16,N,N,3
 LR23008,Landlord carry out repairs to premises while final letting notice in force,Contrary to section 200(1) and (5) of the Levelling Up and Regeneration Act 2023.,CS,N,N,,02-Dec-24,N,N,S
@@ -8919,16 +8919,16 @@ AR11078,Bring an animal / animal product into England other than through a borde
 MD71621,Possess a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 5(2) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,14-Apr-22,N,N,3
 MD71621A,Attempt to possess a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 5(2) of, and Schedule 4 to, the Misuse of Drugs Act 1971 and section 1(1) of the Criminal Attempts Act 1981.",CE,Y,Y,,14-Apr-22,N,N,3
 MD71622,Production of a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(2)(a) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,14-Apr-22,N,N,3
-MD71630,Supply a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(3)(a) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,14-Apr-22,N,N,3
-MD71623,Concerned in production of a Class B drug - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(2)(b), of and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,14-Apr-22,N,N,3
+MD71630,Supply a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(3)(a) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,15-Apr-22,N,N,3
+MD71623,Concerned in production of a Class B drug - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(2)(b), of and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,15-Apr-22,N,N,3
 MD71630A,Attempt to supply a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(3)(a) of, and Schedule 4 to, the Misuse of Drugs Act 1971 and section 1(1) of the Criminal Attempts Act 1981.",CE,Y,Y,,14-Apr-22,N,N,3
-MD71624,Offer to supply a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(3)(a) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,14-Apr-22,N,N,3
+MD71624,Offer to supply a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(3)(a) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,15-Apr-22,N,N,3
 MD71629A,Attempt to possess with intent to supply a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 5(3) of, and Schedule 4 to, the Misuse of Drugs Act 1971 and section 1(1) of the Criminal Attempts Act 1981.",CE,Y,Y,,14-Apr-22,N,N,3
 MD71625,Concerned in supply of a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(3)(c) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,14-Apr-22,N,N,3
-MD71629,Possess with intent to supply a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 5(3) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,14-Apr-22,N,N,3
-MD71628,Permit use of premises for supply of a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 8(b) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,14-Apr-22,N,N,3
-MD71626,Concerned in offer to supply a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(3)(c) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,14-Apr-22,N,N,3
-MD71627,Permit production on premises of a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 8(a) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,14-Apr-22,N,N,3
+MD71629,Possess with intent to supply a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 5(3) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,15-Apr-22,N,N,3
+MD71628,Permit use of premises for supply of a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 8(b) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,15-Apr-22,N,N,3
+MD71626,Concerned in offer to supply a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 4(3)(c) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,15-Apr-22,N,N,3
+MD71627,Permit production on premises of a controlled drug of Class B - 4-Hydroxy-n-butyric acid (GHB),"Contrary to section 8(a) of, and Schedule 4 to, the Misuse of Drugs Act 1971.",CE,Y,Y,,15-Apr-22,N,N,3
 SP22001,Provide / arrange a relevant service for a student in relation to a relevant assignment,Contrary to section 27(1) and (2) of the Skills and Post-16 Education Act 2022.,CS,N,N,,29-Jun-22,N,N,S
 SP22002,Advertise a relevant service to students,Contrary to section 28(1) and (4) of the Skills and Post-16 Education Act 2022.,CS,N,N,,29-Jun-22,N,N,S
 LA04002,Obstruction of authorised officer - London Local Authorities Act 2004,Contrary to section 29 of the London Local Authorities Act 2004.,CS,N,N,,13-Jul-04,N,N,S
@@ -8945,13 +8945,13 @@ SG15007,Keeper of animals moved off holding fail to complete/provide movement do
 RS19014,Made luxury goods available to a person connected with Russia,Regulations 46B(2)(b) and (4) and 80(2) of the Russia (Sanctions) (EU Exit) Regulations 2019.,CE,Y,N,,14-Apr-22,N,N,3
 CR13002,Supplied construction product without declaration of performance and UK Marking affixed to it,Contrary to regulation 4(1) and (6) of the Construction Products Regulations 2013.,CS,Y,Y,,02-Jul-13,N,N,S
 AP00503,Application within civil proceedings,Refer to nature of application.,VP,N,N,,02-Jan-26,N,N,3
-IM71504,Endanger other during sea crossing arriving in UK without valid entry clearance,"Contrary to section 24(E1A), (D1) and (F1) of the Immigration Act 1971.",CE,Y,Y,,08-Jan-26,N,N,3
+IM71504,Endanger other during sea crossing arriving in UK without valid entry clearance,"Contrary to section 24(E1A), (D1) and (F1) of the Immigration Act 1971.",CE,Y,Y,,09-Jan-26,N,N,3
 BL26001,Master permit vessel to exceed 4 knots through the water within Weymouth inner harbour,Contrary to General Direction 5(1)(a) of the Weymouth Harbour General Directions 2024 and Regulation 25 of the Weymouth Harbour Revision Order 2021,CS,N,N,,25-Mar-24,N,N,S
 MD71185C,Conspired together with others to be concerned in supply of a class B drug,Contrary to Section 1(1) of the Criminal Law Act 1977 and Section 4(3)(b) of and Schedule 4 to the Misuse of Drugs Act 1971.,CI,Y,Y,,01-Dec-77,N,N,3
 FO91007,Enter / attempt to enter premises for purpose of attending football match without valid ticket,Contrary to sections 1A and 5 of the Football (Offences) Act 1991.,CS,N,N,,23-Mar-26,N,N,S
 CM90007C,Conspire to make/adapt/supply article intended for use/to assist in commission of section 1 or 3 Computer Misuse offence,Contrary to Section 1(1) of the Criminal Law Act 1977 Section 3A(1) and (5) of the Computer Misuse Act 1990.,CI,Y,Y,,12-Mar-15,N,N,3
 EP16501,Application to extend / further extend remediation order,In accordance with regulation 44(3) of the Environmental Permitting (England and Wales) Regulations 2016.,VP,N,N,,01-Jan-17,N,N,S
-PV26002,London pedicab vehicle licence holder fail to maintain policy of insurance to carry passengers for hire or reward,Contrary to regulation 5 of the Pedicab Vehicles (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+PV26002,London pedicab vehicle licence holder fail to maintain policy of insurance to carry passengers for hire or reward,Contrary to regulation 5 of the Pedicab Vehicles (London) Regulations 2026.,CS,N,N,,10-Mar-26,N,N,S
 PV26004,Fail to comply with condition attached to London pedicab vehicle licence,Contrary to regulation 7(6) of the Pedicab Vehicles (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
 VE03001,Fail to comply with requirement to stop a vehicle engine - Wales,Contrary to regulation 12 of the Road Traffic (Vehicle Emissions) (FixedPenalty) (Wales) Regulations 2003.,CM,N,N,,01-May-03,N,N,S
 RS19016,Make luxury goods available for use in Russia,Contrary to regulations 46B(2)(c) and 80(2) of the Russia (Sanctions) (EU Exit) Regulations 2019.,CE,Y,Y,,14-Apr-22,N,N,3
@@ -9063,8 +9063,8 @@ EC23001,Fail to prevent fraud by associate,Contrary to section 199(1) and (12) o
 EC23002,Fail to prevent fraud by employee,Contrary to section 199(2) and (12) of the Economic Crime and Corporate Transparency Act 2023.,CE,N,N,,01-Sep-25,N,N,3
 HM12052,Conspire to sell / supply / offer to sell / supply medicinal product to general sale elsewhere than at from reg pharmacy,Contrary to regulations 221 and 255(6)(a) and (7) of the Human Medicines Regulations 2012 and section 1(1) of the Criminal Law Act 1977.,CI,N,N,,01-Oct-25,N,N,3
 HM12053,Sell / supply / offer to sell / supply medicinal product subject to general sale elsewhere than at registered pharmacy,Contrary to regulations 221 and 255(6)(a) and (7) of the Human Medicines Regulations 2012.,CS,N,N,,01-Oct-25,N,N,S
-AN16606,Act as pilot of Part-21 aircraft registered in UK without appropriate licence,Contrary to articles 136(1) and 265(7) of the Air Navigation Order 2016.,CE,Y,Y,,02-Oct-25,N,N,3
-AN16607,Holder of Part-FCL / SFCL / BFCL licence exercise privileges of licence without valid medical certificate,Contrary to articles 162 and 265(7) of the Air Navigation Order 2016.,CE,Y,Y,,02-Oct-25,N,N,3
+AN16606,Act as pilot of Part-21 aircraft registered in UK without appropriate licence,Contrary to articles 136(1) and 265(7) of the Air Navigation Order 2016.,CE,Y,Y,,03-Oct-25,N,N,3
+AN16607,Holder of Part-FCL / SFCL / BFCL licence exercise privileges of licence without valid medical certificate,Contrary to articles 162 and 265(7) of the Air Navigation Order 2016.,CE,Y,Y,,03-Oct-25,N,N,3
 SG15009,Keeper of animals fail to supply information to competent authority (Wales),"Contrary to article 23(1) of the Sheep and Goats (Records, Identification and Movement) (Wales) Order 2015 and sections 73 and 75 Animal Health Act 1981.",CS,Y,Y,,02-Jan-16,N,N,S
 SG15008,Keeper of animals fail to keep register in line with EC requirements (Wales),"Contrary to article 23(1) of the Sheep and Goats (Records, Identification and Movement) (Wales) Order 2015 and sections 73 and 75 Animal Health Act 1981.",CS,Y,Y,,01-Jan-16,N,N,S
 IM71148,Fail to observe conditions to enter / remain in United Kingdom,Contrary to section 24(1)(b) of the Immigration Act 1971.,CS,Y,Y,,28-Jun-22,N,N,S
@@ -9289,10 +9289,10 @@ MA24148,Sell intoxicating substance at Manchester Airport,Contrary to byelaws 2.
 MA24149,Remain on Manchester Airport having been requested to leave,Contrary to byelaws 2.2 and 3.37 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
 MA24150,Leave uncovered refuse containers on part of Manchester Airport,Contrary to byelaws 2.2 and 3.31.1(a) of the  Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
 MA24151,"Drop, leave, throw or deposit item on part of Manchester Airport leading to damage",Contrary to byelaws 2.2 and 3.31.1(b) of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-BS25006,Create / cause creation of online material promoting unlawful immigration,"Contrary to section 17(1) and (4) of the Border Security, Asylum and Immigration Act 2025.",CE,Y,Y,,02-Feb-26,N,N,3
-BS25007,Publish / cause to be published material on internet service promoting unlawful immigration service,"Contrary to section 17(2) and (4) of the Border Security, Asylum and Immigration Act 2025.",CE,Y,Y,,02-Feb-26,N,N,3
+BS25006,Create / cause creation of online material promoting unlawful immigration,"Contrary to section 17(1) and (4) of the Border Security, Asylum and Immigration Act 2025.",CE,Y,Y,,03-Feb-26,N,N,3
+BS25007,Publish / cause to be published material on internet service promoting unlawful immigration service,"Contrary to section 17(2) and (4) of the Border Security, Asylum and Immigration Act 2025.",CE,Y,Y,,03-Feb-26,N,N,3
 CJ08015,Cause without reasonable excuse on NHS premises a nuisance / disturbance - Wales,Contrary to section 119 of the Criminal Justice and Immigration Act 2008.,CS,N,N,,16-Jan-26,N,N,S
-SX03253,Create purported intimate image of adult,Contrary to section 66E of the Sexual Offences Act 2003.,CS,Y,Y,,06-Feb-26,N,N,S
+SX03253,Create purported intimate image of adult,Contrary to section 66E of the Sexual Offences Act 2003.,CS,Y,Y,,07-Feb-26,N,N,S
 SX03254,Request creation of purported intimate image of adult,Contrary to section 66F(1) and (8) of the Sexual Offences Act 2003.,CS,Y,Y,,07-Feb-26,N,N,S
 SX03255,Request the inclusion / exclusion of a thing into a purported intimate image of adult,Contrary to section 66F(2) and (8) of the Sexual Offences Act 2003.,CS,Y,Y,,06-Feb-26,N,N,S
 CE79401,Import goods other than a controlled drug to which a prohibition / restriction applies for the time being,Contrary to section 50(3) and (4) of the Customs and Excise Management Act 1979.,CE,Y,Y,,22-Feb-24,N,N,3
@@ -9302,6 +9302,18 @@ DS14098,Keeper of pig vaccinated against classical swine fever slaughtered other
 DS14099,Keeper of pig vaccinated against classical or African swine fever slaughtered other than at designated slaughterhouse,Contrary to regulations 30(3) and 39(1A)(p) and (2) of the Diseases of Swine Regulations 2014.,CE,Y,Y,,29-Apr-26,N,N,3
 DS14100,Move pig from outside emergency vaccination zone following confirmation of swine vesicular disease (Wales),Contrary to regulations 31(9)(b) and 39(1)(l) and (2) of the Diseases of Swine Regulations 2014.,CE,Y,Y,,29-Apr-26,N,N,3
 DS14101,Move pig from outside emergency vaccination zone following confirmation of swine vesicular disease (England),Contrary to regulations 31(9)(b) and 39(1A)(q) and (2) of the Diseases of Swine Regulations 2014.,CE,Y,Y,,29-Apr-26,N,N,3
+RS19018,"Supply or deliver by ship, 2709 oil and oil products from Russia to a third country",Contrary to regulations 46Z9B(1)(a) and 80(2) of the Russia (Sanctions) (EU Exit) Regulations 2019.,CE,Y,Y,,05-Dec-22,N,N,3
+SX03270,Make / adapt / supply / offer to supply a thing for use as a generator of purported intimate images,Contrary to section 66I of the Sexual Offences Act 2003.,CI,Y,Y,,30-Jun-26,N,N,3
+PT00082,Wear/display item of clothing/article on relevant premises supporting proscribed organisation,Contrary to sections 13(1)(ZA) and (3) of the Terrorism Act 2000.,CS,Y,Y,,29-Jun-26,N,N,S
+CP26021,Wear / otherwise use item to conceal identity at a protest,Contrary to section 157 of the Crime and Policing Act 2026. <br /><br /> <br /><br /> <br /><br />,CS,Y,N,,30-Jun-26,N,N,S
+CP26022,Possess pyrotechnic article at a protest,Contrary to section 160 of the Crime and Policing Act 2026.,CS,N,N,,30-Jun-26,N,N,S
+CP26001,Trespass with intent to commit criminal offence,Contrary to section 11 of the Crime and Policing Act 2026.,CS,Y,Y,,29-Jun-26,N,N,S
+CP26023,Climb on specified memorial,Contrary to section 161 of the Crime and Policing Act 2026.,CS,Y,Y,,30-Jun-26,N,N,S
+CP26024,Protest outside of public office-holder's home,Contrary to section 162 of the Crime and Policing Act 2026. <br /><br /> <br /><br /> <br /><br /> <br /><br /> <br /><br /> <br /><br /> <br /><br /> <br /><br />,CS,Y,Y,,30-Jun-26,N,N,S
+FI68459,Make a false statement to procure police permit under section 7 of the Firearms Act 1968,Contrary to section 7(2) of and Schedule 6 to the Firearms Act 1968.,CS,Y,Y,,29-Jun-26,N,N,S
+FI68460,Possess a relevant accessory to a firearm without a certificate,"Contrary to section 2A of, and Schedule 6 to, the Firearms Act 1968.",CS,N,N,,29-Jun-26,N,N,S
+CP26002,Arrange / facilitate begging for gain,Contrary to section 12 of the Crime and Policing Act 2026.,CS,Y,Y,,29-Jun-26,N,N,S
+FI68371C,Conspiracy - Possess for sale etc shotgun - not registered dealer,Contrary to section 1(1) of the Criminal Law Act 1977 and Section 3(1)(b) of and Schedule 6 to the Firearms Act 1968.,CI,Y,Y,,12-Mar-15,N,N,3
 TR11046,Fail to carry an animal on a moving escalator on the Transport for London regional railway network,Contrary to byelaw 16(6) and 23 of the Transport for London Railway Byelaws made under paragraph 26 of Schedule 11 to the Greater London Authority Act 1999 and confirmed under section 67 of the Transport Act 1962.,CS,N,N,,05-Oct-11,N,N,S
 TR11047,Enter a compulsory ticket area on the Transport for London regional railway network without a valid ticket,Contrary to byelaw 17(1) and 23 of the Transport for London Railway Byelaws made under paragraph 26 of Schedule 11 to the Greater London Authority Act 1999 and confirmed under section 67 of the Transport Act 1962.,CS,N,N,,05-Oct-11,N,N,S
 TR11048,Fail to hand over ticket in a compulsory ticket area on the Transport for London regional railway network,Contrary to byelaw 17(2) and 23 of the Transport for London Railway Byelaws made under paragraph 26 of Schedule 11 to the Greater London Authority Act 1999 and confirmed under section 67 of the Transport Act 1962.,CS,N,N,,05-Oct-11,N,N,S
@@ -9561,14 +9573,14 @@ MA24086,"Post / distribute / display advert, display, sign or circular at Manche
 MA24087,Beg / solicit funds / contributions at Manchester Airport,Contrary to byelaws 2.2 and 4.20 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,14-Jun-24,N,N,S
 MA24088,Bookmaking / gaming / betting / wagering at Manchester Airport,Contrary to byelaws 2.2 and 4.21 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,14-Jun-24,N,N,S
 MA24089,Pay / receive / settle bets at Manchester Airport,Contrary to byelaws 2.2 and 4.21 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,14-Jun-24,N,N,S
-MA24090,Operate small unmanned vehicle at Manchester Airport,Contrary to byelaws 2.2 and 4.22 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
-MA24091,Conduct market research or interview passengers or staff at Manchester Airport,Contrary to byelaws 2.2 and 4.23 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24090,Operate small unmanned vehicle at Manchester Airport,Contrary to byelaws 2.2 and 4.22 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,14-Jun-24,N,N,S
+MA24091,Conduct market research or interview passengers or staff at Manchester Airport,Contrary to byelaws 2.2 and 4.23 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,14-Jun-24,N,N,S
 CE79398,Export / attempt to export nuclear material with intent to evade a prohibition / restriction,Contrary to section68(2) and (3) of the Customs and Excise Management Act 1979.,CE,Y,Y,,22-Feb-24,N,N,3
 CE79399,Export counterfeit currency with intent to evade prohibition,Contrary to section68(2) and (3) of the Customs and Excise Management Act 1979.,CE,Y,Y,,22-Feb-24,N,N,3
-MA24092,Create graffiti upon wall / structure / floor pavement or surface at Manchester Airport,Contrary to byelaws 2.2 and 4.24 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24092,Create graffiti upon wall / structure / floor pavement or surface at Manchester Airport,Contrary to byelaws 2.2 and 4.24 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,14-Jun-24,N,N,S
 MA24093,"Photograph, film or record at Manchester Airport",Contrary to byelaws 2.2 and 4.25 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24094,Drive dangerously on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.1.1 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24095,Drive without due care and attention on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.1.2 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
+MA24094,Drive dangerously on part of Manchester Airport,Contrary to byelaws 2.2 and 5.1.1 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24095,Drive without due care and attention on part of Manchester Airport,Contrary to byelaws 2.2 and 5.1.2 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
 PC02530,Application for compliance order (hearing),In accordance with section 13A of the Proceeds of Crime Act 2002 and rule 33.14 of the Criminal Procedure Rules.,CR,N,N,,01-Jun-15,N,N,S
 PC02531,Application for reconsideration (hearing),In accordance with section 21 of the Proceeds of Crime Act 2002 and rule 33.15 of the Criminal Procedure Rules.,CR,N,N,,24-Mar-03,N,N,S
 PC02532,Application for new calculation of available amount (hearing),In accordance with section 22 of the Proceeds of Crime Act 2002 and rule 33.16 of the Criminal Procedure Rules.,CR,N,N,,24-Mar-03,N,N,S
@@ -9732,31 +9744,25 @@ MD71618,Permit use of premises for supply of nitrous oxide for wrongful inhalati
 BS22001,Obstruction of an authorised officer exercising a relevant building function,Contrary to section 23(1) and (4) of the Building Safety Act 2022.,CS,N,N,,06-Apr-23,N,N,S
 BS22002,Impersonate an authorised building function officer,Contrary to section 23(2) and (5) of the Building Safety Act 2022.,CS,N,N,,06-Apr-23,N,N,S
 BS22003,Provide false or misleading information to the building safety regulator,Contrary to section 24 of the Building Safety Act 2022.,CS,N,Y,,06-Apr-23,N,N,S
-NS23001,Unlawfully obtain or disclose protected information,Contrary to section 1 of the National Security Act 2023.,CI,Y,Y,,21-Dec-23,N,N,3
-NS23002,Unlawfully obtain or disclose trade secrets,Contrary to section 2 of the National Security Act 2023.,CI,Y,Y,,21-Dec-23,N,N,3
 NS23003,Engage in conduct intended to assist a foreign intelligence service,Contrary to sections 3(1) and (9) of the National Security Act 2023.,CI,N,Y,,21-Dec-23,N,N,3
 NS23004,Engage in conduct likely to assist a foreign intelligence service,Contrary to section 3(2) and (9) of the National Security Act 2023.,CI,Y,Y,,21-Dec-23,N,N,3
 NS23005,Enter etc a prohibited place for a purpose prejudicial to the UK,"Contrary to section 4(1)(a)(i), (b) and (5) of the National Security Act 2023.",CI,Y,N,,21-Dec-23,N,N,3
 NS23006,Cause unmanned vehicle to enter etc a prohibited place for a purpose prejudicial to the UK,"Contrary to section 4(1)(a)(ii), (b) and (5) of the National Security Act 2023.",CI,Y,Y,,21-Dec-23,N,N,3
 NS23008,Cause unauthorised entry etc to a prohibited place by unmanned vehicle,"Contrary to section 5(1)(a)(ii), (b), (c) and (5) of the National Security Act 2023.",CS,Y,Y,,21-Dec-23,N,N,S
 NS23010,Fail to comply with police orders in relation to a cordoned area,Contrary to section 11(4) and (7) of the National Security Act 2023.,CS,Y,Y,,21-Dec-23,N,N,S
-NS23011,Sabotage,Contrary to section 12 of the National Security Act 2023.,CI,Y,Y,,21-Dec-23,N,N,3
-NS23012,Engage in prohibited conduct intending to have an interference effect,Contrary to section 13(1) and (7) of the National Security Act 2023.,CI,Y,Y,,22-Dec-23,N,N,3
-NS23013,Engage in prohibited conduct recklessly having an interference effect,Contrary to section 13(2) and (7) of the National Security Act 2023.,CI,Y,Y,,22-Dec-23,N,N,3
-NS23015,Engage with others in prohibited conduct intending an interference effect,Contrary to section 13(3) and (7) of the National Security Act 2023.,CI,Y,Y,,21-Dec-23,N,N,3
 NS23016,Obtain a material benefit from a foreign intelligence service,Contrary to section 17(1) and (10) of the National Security Act 2023.,CI,Y,Y,,21-Dec-23,N,N,3
 NS23014,Agree to accept a material benefit from a foreign intelligence service,Contrary to section 17(2) and (11) of the National Security Act 2023.,CI,Y,Y,,21-Dec-23,N,N,3
 NS23017,Engage in conduct preparatory to the commission of an offence under the National Security Act 2023,Contrary to section 18 of the National Security Act 2023.,CI,Y,Y,,21-Dec-23,N,N,3
 NS23018,Contravene Part 2 Notice - general provisions,Contrary to section 56(1) and (4) of the National Security Act 2023.,CE,Y,Y,,21-Dec-23,N,N,3
 NS23019,Contravene Part 2 Notice - travel measure,"Contrary to section 56(1), (2), (4) and (5) of the National Security Act 2023.<br />",CE,Y,Y,,21-Dec-23,N,N,3
-NS23007,Unauthorised entry etc to a prohibited place,"Contrary to section 5(1)(a)(i), (b), (c) and (5) of the National Security Act 2023.",CS,Y,Y,,21-Dec-23,N,N,S
-NS23009,Fail to comply with police order in relation to a prohibited place,Contrary to section 6(4) and (5) of the National Security Act 2023.,CS,Y,Y,,21-Dec-23,N,N,S
+NS23007,Unauthorised entry etc to a prohibited place,"Contrary to section 5(1)(a)(i), (b), (c) and (5) of the National Security Act 2023.",CS,Y,Y,,22-Dec-23,N,N,S
+NS23009,Fail to comply with police order in relation to a prohibited place,Contrary to section 6(4) and (5) of the National Security Act 2023.,CS,Y,Y,,22-Dec-23,N,N,S
 BL24002,Fail to navigate with care and caution and in an appropriate manner in Chichester Harbour,Contrary to Byelaws 4 and 29 of the Chichester Harbour Byelaws 1973.,CS,N,N,,01-Jan-73,N,N,S
-MA24096,Drive whilst drunk or under influence of drugs on part of Manchester Airport,Contrary to byelaws 2.2 and 5.1.3 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24097,Drive whilst operating mobile telephone or other handheld device on part of Manchester Airport,Contrary to byelaws 2.2 and 5.1.4 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24098,Drive at excess speed on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.1.5 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24099,Drive vehicle in such a way as to cause danger or nuisance on part of Manchester Airport,Contrary to byelaws 2.2 and 5.2 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24100,Fail to set vehicle handbrake on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.3 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
+MA24096,Drive whilst drunk or under influence of drugs on part of Manchester Airport,Contrary to byelaws 2.2 and 5.1.3 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24097,Drive whilst operating mobile telephone or other handheld device on part of Manchester Airport,Contrary to byelaws 2.2 and 5.1.4 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24098,Drive at excess speed on part of Manchester Airport,Contrary to byelaws 2.2 and 5.1.5 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24099,Drive vehicle in such a way as to cause danger or nuisance on part of Manchester Airport,Contrary to byelaws 2.2 and 5.2 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24100,Fail to set vehicle handbrake / restraining device when on part of Manchester Airport,Contrary to byelaws 2.2 and 5.3 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
 EI99001,Contravene requirement of enforcement notice to discontinue work - regulation 20,Contrary to regulation 22(1) of the Environmental Impact Assessment (Forestry) (England and Wales) Regulations 1999,CE,N,N,,06-Sep-99,N,N,3
 EI99002,Fail within period specified in enforcement notice to carry out measure other than discontinuance of relevant project,Contrary to regulation 22(2) of the Environmental Impact Assessment (Forestry) (England and Wales) Regulations 1999.,CS,N,N,,06-Sep-99,N,N,S
 EP90507,Complaint by persons aggrieved by litter - s.91 Environmental Protection Act 1990 ,In accordance with section 91 of the Environmental Protection Act 1990.,VP,N,N,,01-Apr-91,N,N,S
@@ -9931,27 +9937,27 @@ WI91104,"Negligently interfered with the pipe, structure, installation or appara
 WI91105,Attach pipe or apparatus without consent of water supply licensee,Contrary to section 174(3A)(a) of the Water Industry Act 1991.,CS,N,N,,01-Apr-16,N,N,S
 FR67004,Fell a growing tree without a section 9(1) felling licence - England,Contrary to section 17(1) of the Forestry Act 1967.,CS,N,N,,01-Jan-23,N,N,S
 SC15005A,Attempt to Intentionally strangle,Contrary to section 1(1) of the Criminal Attempts Act 1981 and sections 75A(1)(a) and (5) of the Serious Crime Act 2015.,CE,Y,Y,,07-Jun-22,N,N,3
-MA24101,"Use vehicle on part of Manchester Airport in contravention of steering, braking etc requirements",Contrary to byelaws 2.2 and 5.4 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
+MA24101,"Use vehicle on part of Manchester Airport in contravention of steering, braking etc requirements",Contrary to byelaws 2.2 and 5.4 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
 CE79400,Evade a prohibition / restriction on the export of goods - other than controlled drug,Contrary to section 68(2) and (3) of the Customs and Excise Management Act 1979.,CE,Y,Y,,22-Feb-24,N,N,3
-MA24102,Use vehicle on part of Manchester Airport when safety locking devices not in good working order,Contrary to byelaws 2.2 and 5.4 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24103,Use vehicle on part of Manchester Airport when fuel or exhaust system were in a condition to cause danger / nuisance etc,Contrary to byelaws 2.2 and 5.5 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24104,"Use vehicle on part of Manchester Airport with dangerous parts, load or accessories causing danger to person / property",Contrary to byelaws 2.2 and 5.6.1 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24105,Use vehicle on part of Manchester Airport to which road traffic enactments do not apply with excess passengers,Contrary to byelaws 2.2 and 5.6.2 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24106,Use vehicle on part of Manchester Airport when seatbelts not worn by all passengers,Contrary to byelaws 2.2 and 5.6.3 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24107,Use vehicle when load not secured on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.6.4 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24108,Permit entry onto part of Manchester Airport licensed for surface movement of aircraft,Contrary to byelaws 2.2 and 5.7 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24109,Use vehicle on Manchester Airport apron in breach of regulations regarding colour / identification / lights etc,Contrary to byelaws 2.2 and 5.8 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24110,Improper use of charging point on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.9 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24111,Drive or place vehicle on part of Manchester Airport elsewhere than place provided for passage or accomodation,Contrary to byelaws 2.2 and 5.10 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24112,Fail to comply with lighting regulations on vehicle on part of Manchester Airport,Contrary to byelaws 2.2 and 5.11 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24113,Leave vehicle unattended with engine running on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.12 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24114,Fail to stop vehicle when required on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.13 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24115,Driver fail to comply with direction on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.14 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24116,Fail to remove vehicle from parking place on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.15 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24117,Cause obstruction or danger with vehicle on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.16 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24119,Offer vehicle for hire on public area of Manchester Airport,Contrary to byelaws 2.2 and 6.1 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24120,Cause or permit private hire vehicle to enter Manchester Airport when not pre-booked or in designated car park,Contrary to byelaws 2.2 and 6.2 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
-MA24121,Cause or permit private hire vehicle to load passengers at Manchester Airport other than in car park or designated space,Contrary to byelaws 2.2 and 6.3 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
+MA24102,Use vehicle on part of Manchester Airport when safety locking devices not in good working order,Contrary to byelaws 2.2 and 5.4 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24103,Use vehicle on part of Manchester Airport when fuel or exhaust system were in a condition to cause danger / nuisance etc,Contrary to byelaws 2.2 and 5.5 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24104,"Use vehicle on part of Manchester Airport with dangerous parts, load or accessories causing danger to person / property",Contrary to byelaws 2.2 and 5.6.1 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24105,Use vehicle on part of Manchester Airport with excess passengers,Contrary to byelaws 2.2 and 5.6.2 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24106,Use vehicle on part of Manchester Airport when seatbelts not worn by all passengers,Contrary to byelaws 2.2 and 5.6.3 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24107,Use vehicle when load not secured on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.6.4 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24108,Permit entry onto part of Manchester Airport licensed for surface movement of aircraft,Contrary to byelaws 2.2 and 5.7 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24109,Use vehicle on Manchester Airport apron in breach of regulations regarding colour / identification / lights etc,Contrary to byelaws 2.2 and 5.8 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24110,Improper use of charging point on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.9 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24111,Drive or place vehicle on part of Manchester Airport elsewhere than place provided for passage or accomodation,Contrary to byelaws 2.2 and 5.10 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24112,Fail to comply with lighting regulations on vehicle on part of Manchester Airport,Contrary to byelaws 2.2 and 5.11 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24113,Leave vehicle unattended with engine running on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.12 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24114,Fail to stop vehicle when required on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.13 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24115,Driver fail to comply with direction on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.14 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24116,Fail to remove vehicle from parking place on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.15 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24117,Cause obstruction or danger with vehicle on part of Manchester Airport to which road traffic enactments do not apply,Contrary to byelaws 2.2 and 5.16 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24119,Offer vehicle for hire on public area of Manchester Airport,Contrary to byelaws 2.2 and 6.1 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24120,Cause or permit private hire vehicle to enter Manchester Airport when not pre-booked or in designated car park,Contrary to byelaws 2.2 and 6.2 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
+MA24121,Cause or permit private hire vehicle to load passengers at Manchester Airport other than in car park or designated space,Contrary to byelaws 2.2 and 6.3 of the Manchester Airport Byelaws 2024.,CS,N,N,,13-Jun-24,N,N,S
 MA24122,Cause or permit private hire vehicle to ply for hire at Manchester Airport,Contrary to byelaws 2.2 and 6.4 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
 MA24123,Cause or permit taxi to ply for hire or load passengers at Manchester Airport other than when authorised,Contrary to byelaws 2.2 and 6.4 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
 MA24124,Stand or park taxi for hire on Manchester Airport other than at authorised standing,Contrary to byelaws 2.2 and 6.5 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
@@ -9975,7 +9981,7 @@ MA24142,Aircraft commander or tug driver fail stop and give details of aircraft 
 MA24143,Driver of vehicle involved in aircraft accident at Manchester Airport fail to stop and give details,Contrary to byelaws 2.2 and 7.1.2 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
 MA24144,Driver of vehicle involved in accident at Manchester Airport failed to stop and give details,Contrary to byelaws 2.2 and 7.2 of the Manchester Airport PLC Byelaws 2024.,CS,N,N,,12-Jun-24,N,N,S
 MD71442C,Conspiracy to possess controlled drug with intent to supply - Class C - Other,"Contrary to section 5(3) of, and Schedule 4 to, the Misuse of Drugs Act 1971 and section 1(1) of the Criminal Law Act 1977.",CI,Y,Y,,28-Feb-10,N,N,3
-RA88046B,Aid / Abet the causing of death by dangerous driving,Contrary to section 1 of the Road Traffic Act 1988 and Schedule 2 to the Road Traffic Offenders Act 1988 and section 8 of the Accessories and Abettors Act 1861.,CI,Y,Y,,29-Jun-22,N,N,3
+RA88046B,*****Aid / abet causing death by dangerous driving,"Contrary to section 1 of the Road Traffic Act 1988, Schedule 2 to the Road Traffic Offenders Act 1988 and and section 8 of the Accessories and Abettors Act 1861.",CI,Y,Y,DD80,30-Jun-22,N,N,3
 BL25009,Master of vessel failed to navigate vessel to avert collision - Windermere Navigation Byelaws 2008,Contrary to Byelaws 6.7 and 27 of the Windermere Navigation Byelaws 2008.,CS,N,N,,21-Sep-12,N,N,S
 RT06026,"Possessing salmon which have been illegally taken, killed or landed",Contrary to article 43(1) and (2) of the Scotland Act 1998 (River Tweed) Order 2006.,CE,Y,Y,,15-Nov-06,N,N,3
 BL25010,Master of a vessel on lake Windermere failed to maintain a proper lookout by sight and hearing at all times,Contrary to Byelaws 6.1 and 27 of the Windermere Navigation Byelaws 2008.,CS,N,N,,21-Sep-12,N,N,S
@@ -10001,7 +10007,7 @@ CS06294,Fail to comply with duty to notify registrar of change in directors,Cont
 CS06295,Fail to comply with duty to notify registrar of change of information about a director,Contrary to sections 167H and 167L of the Companies Act 2006.,CS,N,N,,18-Nov-25,N,N,S
 CS06296,Fail to notify registrar of change in director / information occurring before incorporation,Contrary to sections 167I and 167L of the Companies Act 2006.,CS,N,N,,18-Nov-25,N,N,S
 CS06281,Fail to comply with duty to notify registrar of change of information regarding company secretary,Contrary to sections 279H and 279M of the Companies Act 2006.,CS,N,N,,18-Nov-25,N,N,S
-CS06282,Fail to comply with duty to notify registrar of change in company secretary,Contrary to sections 279G and 279M of the Companies Act 2006.,CS,N,N,,18-Nov-25,N,N,S
+CS06282,Fail to comply with duty to notify registrar of change in company secretary,Contrary to sections 279G and 279M of the Companies Act 2006.,CS,N,N,,19-Nov-25,N,N,S
 CS06283,Fail to comply with duty to notify registrar of change in company secretary before / upon incorporation,Contrary to sections 279I and 279M of the Companies Act 2006.,CS,N,Y,,18-Nov-25,N,N,S
 CS06284,Fail to comply with duty to find out about persons with significant control in a company,Contrary to sections 790CB and 790F of the Companies Act 2006.,CE,Y,Y,,18-Nov-25,N,N,3
 CS06285,Fail to comply with duty to give notices to persons with significant control in a company,Contrary to sections 790D and 790F of the Companies Act 2006.,CE,Y,Y,,18-Nov-25,N,N,3
@@ -10015,24 +10021,24 @@ CS06292,Fail to notify registrar of someone not becoming a person with significa
 CS06293,Fail to comply with duty to notify registrar when company ceases to have persons with significant control,Contrary to section 790LH and 790LJ of the Companies Act 2006.,CS,N,N,,18-Nov-25,N,N,S
 CS06272,Fail to comply with duty under s.790HA notifying company on ceasing to be PSC,"Contrary to section 790HA of, and paragraph 14 of Schedule 1B to, the Companies Act 2006.",CE,Y,Y,,18-Nov-25,N,N,3
 CS06273,"Make a misleading, false or deceptive statement in purported compliance with a notice or duty under Part 21A",Contrary to paragraph 14A of Schedule 1B to the Companies Act 2006.,CS,N,N,,18-Nov-25,N,N,S
-CS06274,Knowingly make a misleading / false / deceptive statement in purported compliance with a notice or duty under Part 21A,Contrary to paragraph14B of Schedule 1B to the Companies Act 2006.,CE,Y,Y,,18-Nov-25,N,N,3
-CS06275,Fail to comply with notice given under section 790D to person with significant control,"Contrary to section 790D of, and paragraph 13(1)(a) of Schedule 1B to, the Companies Act 2006.",CE,Y,Y,,07-Apr-16,N,N,3
-CS06276,Fail to comply with notice given under section 790DA to third party re PSC,"Contrary to section 790DA of, and paragraph 13 of  Schedule 1B to, the  Companies Act 2006.",CE,Y,Y,,19-Nov-25,N,N,3
-CS06277,Fail to comply with notice given under section 790E to PSC where details changed,Contrary to section 790E of and paragraph 13 to Schedule 1B to the Companies Act 2006.,CE,Y,Y,,19-Nov-25,N,N,3
-CS06278,Fail to comply with notice given under section 790EA to person ceasing to PSC,Contrary to section 790EA of and paragraph 13 of Schedule 1B to the Companies Act 2006.,CE,Y,Y,,20-Nov-25,N,N,3
-CS06279,Fail to comply with a duty under s.790G to notify company on becoming a PSC,"Contrary to section 790G of, and paragraph 14 of Schedule 1B to, the Companies Act 2006.",CE,Y,Y,,19-Nov-25,N,N,3
-CS06280,Fail to comply with duty under s.790H to notify changes in PSC information,"Contrary to section 790H of, and paragraph 14 of Schedule 1B to, the Companies Act 2006.",CE,Y,Y,,20-Nov-25,N,N,3
+CS06274,Knowingly make a misleading / false / deceptive statement in purported compliance with a notice or duty under Part 21A,Contrary to paragraph 14B of Schedule 1B to the Companies Act 2006.,CE,Y,Y,,19-Nov-25,N,N,3
+CS06275,Fail to comply with notice given under section 790D to person with significant control,"Contrary to section 790D of, and paragraph 13(1)(a) of Schedule 1B to, the Companies Act 2006.",CE,Y,Y,,08-Apr-16,N,N,3
+CS06276,Fail to comply with notice given under section 790DA to third party re PSC,"Contrary to section 790DA of, and paragraph 13 of Schedule 1B to, the Companies Act 2006.",CE,Y,Y,,20-Nov-25,N,N,3
+CS06277,Fail to comply with notice given under section 790E to PSC where details changed,Contrary to section 790E of and paragraph 13 to Schedule 1B to the Companies Act 2006.,CE,Y,Y,,20-Nov-25,N,N,3
+CS06278,Fail to comply with notice given under section 790EA to person ceasing to PSC,Contrary to section 790EA of and paragraph 13 of Schedule 1B to the Companies Act 2006.,CE,Y,Y,,21-Nov-25,N,N,3
+CS06279,Fail to comply with a duty under s.790G to notify company on becoming a PSC,"Contrary to section 790G of, and paragraph 14 of Schedule 1B to, the Companies Act 2006.",CE,Y,Y,,20-Nov-25,N,N,3
+CS06280,Fail to comply with duty under s.790H to notify changes in PSC information,"Contrary to section 790H of, and paragraph 14 of Schedule 1B to, the Companies Act 2006.",CE,Y,Y,,21-Nov-25,N,N,3
 CS06299,Fail to comply with duty to notify registrar of changes in required particulars,Contrary to section 790LD and 790LJ of the Companies Act 2006.,CS,N,N,,18-Nov-25,N,N,S
 NS23044,Provide false / inaccurate / misleading information in respect of relevant activity under foreign activity arrangement,Contrary to sections 78(1) and 80(1) of the National Security Act 2023.,CE,Y,Y,,01-Jul-25,N,N,3
 NS23045,Provide false / inaccurate / misleading information in respect of political activity under foreign influence arrangement,Contrary to sections 78(2) and 80(3) of the National Security Act 2023.,CE,Y,Y,,01-Jul-25,N,N,3
-CS06287,Fail to comply with duty to find out about changes in PSC information,Contrary to section 790E and 790F of the Companies Act 2006.,CE,Y,Y,,19-Nov-25,N,N,3
+CS06287,Fail to comply with duty to find out about changes in PSC information,Contrary to section 790E and 790F of the Companies Act 2006.,CE,Y,Y,,20-Nov-25,N,N,3
 WC81338,Damage / disturb site of special scientific interest - section 28P(6A),Contrary to section 28P(6A) of the Wildlife and Countryside Act 1981.,CS,N,N,,01-Oct-06,N,N,S
-BS25005,Receive / arrange to receive / remove / dispose etc. article for use in immigration crime,"Contrary to section 14(1), 2) and (8) of the Border Security, Asylum and Immigration Act 2025.",CI,Y,Y,,05-Dec-25,N,N,3
+BS25005,Receive / arrange to receive / remove / dispose etc. article for use in immigration crime,"Contrary to section 14(1), 2) and (8) of the Border Security, Asylum and Immigration Act 2025.",CI,Y,Y,,06-Dec-25,N,N,3
 RR84239,Motor vehicle fail to comply with traffic sign on road / structure of road - s67 RTA - extraordinary circumstance,"Contrary to section 67(1) and (2) of the Road Traffic Regulation Act 1984, section 36(1) of the Road Traffic Act 1988 and Schedule 2 to the Road Traffic Offenders Act 1988.",CM,N,N,,22-Apr-16,N,N,S
-BS25003,Supply / offer to supply relevant article for use in immigration crime,"Contrary to section 13(1) and (6) of the Border Security, Asylum and Immigration Act 2025.",CI,Y,Y,,07-Jan-26,N,N,3
-BS25004,Concerned in / offer to supply relevant article for use in immigration crime,"Contrary to section 13(2) and (6) of the Border Security, Asylum and Immigration Act 2025.",CI,Y,Y,,06-Jan-26,N,N,3
-IM71502,Endanger another during sea crossing entering UK in breach of deportation order,"Contrary to section 24(A1), (E1A) and (F1) of the Immigration Act 1971.",CE,Y,Y,,06-Jan-26,N,N,3
-BS25008,Concerned in receipt / arrange to receive / removal / disposal of article for use in immigration crime,"Contrary to section 14(3), (4) and (8) of the Border Security, Asylum and Immigration Act 2025.",CI,Y,Y,,06-Jan-26,N,N,3
+BS25003,Supply / offer to supply relevant article for use in immigration crime,"Contrary to section 13(1) and (6) of the Border Security, Asylum and Immigration Act 2025.",CI,Y,Y,,08-Jan-26,N,N,3
+BS25004,Concerned in / offer to supply relevant article for use in immigration crime,"Contrary to section 13(2) and (6) of the Border Security, Asylum and Immigration Act 2025.",CI,Y,Y,,07-Jan-26,N,N,3
+IM71502,Endanger another during sea crossing entering UK in breach of deportation order,"Contrary to section 24(A1), (E1A) and (F1) of the Immigration Act 1971.",CE,Y,Y,,07-Jan-26,N,N,3
+BS25008,Concerned in receipt / arrange to receive / removal / disposal of article for use in immigration crime,"Contrary to section 14(3), (4) and (8) of the Border Security, Asylum and Immigration Act 2025.",CI,Y,Y,,07-Jan-26,N,N,3
 COML062A,Attempt act of outraging public decency,Contrary to Common Law and section 1(1) of the Criminal Attempts Act 1981.,CE,Y,Y,,21-Jan-04,N,N,3
 EN95502,Application to extend / further extend restriction order - Court Hearing section 109F of the Environment Act 1995,In accordance with section 109F of the Environment Act 1995.,VP,N,N,,29-Mar-18,N,N,S
 BL23006,Drove motor vehicle without tax - HM Naval Base Portsmouth Byelaws 1981,Contrary to byelaws 3(7) of the HM Naval Base Portsmouth Byelaws 1981 and section 17(2) of the Military Lands Act 1892.,CM,N,N,,25-Jan-82,N,N,S
@@ -10259,20 +10265,20 @@ MD71615,Concerned in supply of nitrous oxide for wrongful inhalation - class C d
 MD71616,Concerned in offer to supply of nitrous oxide for wrongful inhalation - class C drug,Contrary to section 4(3)(c) of and Schedule 4 to the Misuse of Drugs Act 1971.,CE,Y,Y,,10-Nov-23,N,N,3
 SX03004B,Aid / abet / counsel / procure the rape of a man 16 or over,Contrary to section 1 of the Sexual Offences Act 2003 and section 8 of the Accessories and Abettors Act 1861.,CI,Y,Y,,01-May-04,N,N,3
 RL05062,Smoke electronic cigarette or other like device on the railway - railway bye-law,Contrary to byelaws 3(2) and 24 of the Railway Byelaws.,CS,N,N,,26-Dec-25,N,N,S
-RL05063,Possess intoxicants on a train service - railway bye-law,Contrary to byelaws 4(2) and 24 of the Railway Byelaws.,CS,N,N,,26-Dec-25,N,N,S
-BS25009,Collect information for use in immigration crime,"Contrary to section 16(1), (2) and (10) of the Border Security, Asylum and Immigration Act 2025.",CI,Y,Y,,06-Jan-26,N,N,3
-IM71503,Endanger other during sea crossing entering UK without leave,"Contrary to section 24(B1), (E1A) and (F1) of the Immigration Act 1971.",CE,Y,Y,,07-Jan-26,N,N,3
+RL05063,Possess intoxicants on a train service - railway bye-law,Contrary to byelaws 4(2) and 24 of the Railway Byelaws.,CS,N,N,,27-Dec-25,N,N,S
+BS25009,Collect information for use in immigration crime,"Contrary to section 16(1), (2) and (10) of the Border Security, Asylum and Immigration Act 2025.",CI,Y,Y,,07-Jan-26,N,N,3
+IM71503,Endanger other during sea crossing entering UK without leave,"Contrary to section 24(B1), (E1A) and (F1) of the Immigration Act 1971.",CE,Y,Y,,08-Jan-26,N,N,3
 RL05064,Use motor vehicle / bicycle / other conveyance on railway - railway bye-law,Contrary to byelaw 14A(2) and 24 of the Railway Byelaws.,CS,N,N,,26-Dec-25,N,N,S
-RL05065,Left motor vehicle / bicycle / other conveyance on railway - railway bye-law,Contrary to byelaws 14A(3) and 24 of the Railway Byelaws.,CS,N,N,,26-Dec-25,N,N,S
+RL05065,Left motor vehicle / bicycle / other conveyance on railway - railway bye-law,Contrary to byelaws 14A(3) and 24 of the Railway Byelaws.,CS,N,N,,27-Dec-25,N,N,S
 AT01534,Application to vary or set aside account freezing order (ATCSA),"In accordance with paragraph 10T of Schedule 1 to the Anti-Terrorism, Crime and Security Act 2001.",VP,N,N,,31-Jan-18,N,N,S
 GN04001,Contravene / fail to comply with specified EU provision Genetically Modified Food (Wales) Regulations 2004,Contrary to Regulation 5(2) of the Genetically Modified Food (Wales) Regulations 2004,CS,Y,Y,,22-Apr-11,N,N,S
-LD91002,Fail to comply with a notice under s.53(1) of the Land Drainage Act 1991,Contrary to section 53(2)(a) and (3) of the Land Drainage Act 1991.,CS,N,N,,01-Dec-91,N,N,S
-WA06016,Fail to comply with Article 3 of Council Regulation (EC) No 1/2005,Contrary to Article 5(1)(a) of the Welfare of Animals (Transport) (England) Order 2006 and sections 73 and 75 of the Animal Health Act 1981.,CS,Y,Y,,05-Jan-07,N,N,S
+LD91002,Fail to comply with a notice under section 53(1) of the Land Drainage Act 1991,Contrary to section 53(2)(a) and (3) of the Land Drainage Act 1991.,CS,N,N,,02-Dec-91,N,N,S
+WA06016,Transport animals in England in way that causes injury/suffering,Contrary to Article 5(1)(a) of the Welfare of Animals (Transport) (England) Order 2006 and sections 73 and 75 of the Animal Health Act 1981.,CS,Y,Y,,06-Jan-07,N,N,S
 MD71179C,Conspire to supply a class A controlled drug - other,"Contrary to section 4(3)(b) of, and Schedule 4 to, the Misuse of Drugs Act 1971 and section 1(1) of the Criminal Law Act 1977.",CE,Y,Y,,02-Dec-77,N,N,3
 AW06063,Obstruct person exercising power of search conferred by s.23(1) of the Animal Welfare Act 2006,Contrary to paragraph 16(a) of schedule 2 to and section 32(4) of the Animal Welfare Act 2006.,CS,Y,Y,,27-Mar-07,N,N,S
 SX03123C,Conspiracy to administer substance with intent to stupefy / overpower to allow sexual activity,Contrary to section 61 of the Sexual Offences Act 2003 and section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,14-Mar-15,N,N,3
-AW06053B,Aid and abet cause / attempted to cause an animal fight to take place,Contrary to sections 8(1)(a) and 32(1) of the Animal Welfare Act 2006 and section 44 of the Magistrates Court Act 1980.,CE,Y,Y,,30-Jun-21,N,N,3
-AW06054B,Aid and abet to keep / train an animal for use in connection with an animal fight,Contrary to sections 8(1)(h) and 32(1) of the Animal Welfare Act 2006 and section 44 of the Magistrates Court Act 1980.,CE,Y,Y,,30-Jun-21,N,N,3
+AW06053B,Aid and abet the causing of / an attempt to cause an animal fight to take place,Contrary to sections 8(1)(a) and 32(1) of the Animal Welfare Act 2006 and section 44(2) of the Magistrates' Courts Act 1980.,CE,Y,Y,,01-Jul-21,N,N,3
+AW06054B,Aid and abet the keeping of / training of an animal for use in connection with an animal fight,Contrary to sections 8(1)(h) and 32(1) of the Animal Welfare Act 2006 and section 44(2) of the Magistrates' Courts Act 1980.,CE,Y,Y,,01-Jul-21,N,N,3
 PV26501,Appeal against a decision made by TfL - London pedicab vehicles,In accordance with regulation 15(3) of The Pedicab Vehicles (London) Regulations 2026 and section 4 of the Pedicabs (London) Act 2024,VP,N,N,,09-Mar-26,N,N,S
 CJ88144C,Conspiracy - Possess knife blade / sharp pointed article in a public place - Criminal Justice Act 1988,Contrary to section 1(1) of the Criminal Law Act 1977 and section 139(1) and (6) of the Criminal Justice Act 1988.,CI,Y,Y,,16-Mar-15,N,N,3
 PU86159,On account of persons sex use threatening / abusive / insulting words / behaviour to cause harassment / alarm / distress,Contrary to section 4B(1) and (4) of the Public Order Act 1986.,CE,Y,Y,,02-Apr-26,N,N,3
@@ -10281,21 +10287,21 @@ LH75001,Driver of a hackney carriage plying for hire fail to proceed with reason
 LH75002,Driver of a hackney carriage when plying for hire and not actually hired failed to proceed from a fully occupied stand,"Contrary to Byelaws 7(b) and 21 of the Leeds City Council Hackney Carriages Byelaws made under s.68 of the Town Police Clauses Act 1847, and s.171 of the Public Health Act 1875.",CS,N,N,,01-Apr-75,N,N,S
 LH75003,Driver of a hackney carriage stationed at a stand not in accordance of the Leeds City Council Hackney Carriages Byelaws,"Contrary to Byelaws 7(c) and 21 of the Leeds City Council Hackney Carriages Byelaws made under s.68 of the Town Police Clauses Act 1847, and s.171 of the Public Health Act 1875.",CS,N,N,,01-Apr-75,N,N,S
 NI21001,Drunk or under the influence of drugs or other intoxicating substances within Newcastle Airport,Contrary to byelaws 3.1 and 4.14 of the Newcastle International Airport Byelaws 2021.,CS,N,N,,28-Mar-21,N,N,S
-DP53003,Owner of a dog attacking/worrying livestock,Contrary to section 1(1) and (6) of the Dogs (Protection of Livestock) Act 1953.,CS,N,N,,18-Mar-26,N,N,S
-DP53004,Person in charge of a dog attacking/worrying livestock,Contrary to section 1(1) and (6) of the Dogs (Protection of Livestock) Act 1953.,CS,N,N,,18-Mar-26,N,N,S
-SS92051,Dishonestly produce / furnish a false statement / representation to obtain social security benefit / advantage / payment,Contrary to section 111A(1)(b) and (3) of the Social Security Administration Act 1992.,CE,Y,Y,,01-Apr-26,N,N,3
-SS92050,Dishonestly make a false statement / representation to obtain a benefit / advantage / payment,Contrary to section 111A(1)(a) and (3) of the Social Security Administration Act 1992.,CE,Y,Y,,01-Apr-26,N,N,3
-SS92052,Dishonestly cause production of false document / information to obtain social security benefit / advantage / payment,Contrary to section 111A(1)(a) and (3) of the Social Security Administration Act 1992.,CE,Y,Y,,01-Apr-26,N,N,3
+DP53003,Owner of a dog attacking/worrying livestock,Contrary to section 1(1) and (6) of the Dogs (Protection of Livestock) Act 1953.,CS,N,N,,19-Mar-26,N,N,S
+DP53004,Person in charge of a dog attacking/worrying livestock,Contrary to section 1(1) and (6) of the Dogs (Protection of Livestock) Act 1953.,CS,N,N,,19-Mar-26,N,N,S
+SS92051,Dishonestly produce / furnish a false statement / representation to obtain social security benefit / advantage / payment,Contrary to section 111A(1)(b) and (3) of the Social Security Administration Act 1992.,CE,Y,Y,,02-Apr-26,N,N,3
+SS92050,Dishonestly make a false statement / representation to obtain a benefit / advantage / payment,Contrary to section 111A(1)(a) and (3) of the Social Security Administration Act 1992.,CE,Y,Y,,02-Apr-26,N,N,3
+SS92052,Dishonestly cause production of false document / information to obtain social security benefit / advantage / payment,Contrary to section 111A(1)(b) of the Social Security Administration Act 1992.,CE,Y,Y,,02-Apr-26,N,N,3
 SS92053,Make a false statement to obtain a non-benefit payment,Contrary to section 112(1ZA)(a) and (2) of the Social Security Administration Act 1992.,CS,Y,Y,,01-Apr-26,N,N,S
-SS92054,Produce / furnish document / information false in material particular to obtain non-benefit payment,Contrary to section 112(1ZA)(b) and (2) of the Social Security Administration Act 1992.,CS,Y,Y,,01-Apr-26,N,N,S
-SS92055,Knowingly cause / allow production of document / information false in material particular to obtain non-benefit payment,Contrary to section 112(1ZA)(b) and (2) of the Social Security Administration Act 1992.,CS,Y,Y,,01-Apr-26,N,N,S
+SS92054,Produce / furnish document / information false in material particular to obtain non-benefit payment,Contrary to section 112(1ZA)(b) and (2) of the Social Security Administration Act 1992.,CS,Y,Y,,02-Apr-26,N,N,S
+SS92055,Knowingly cause / allow production of document / information false in material particular to obtain non-benefit payment,Contrary to section 112(1ZA)(b) and (2) of the Social Security Administration Act 1992.,CS,Y,Y,,02-Apr-26,N,N,S
 SX03251A,Attempt - Share photograph or film of person in intimate state for the purpose of sexual gratification,Contrary to section 1(1) of the Criminal Attempts Act 1981 and section 66B(3) and (10) of the Sexual Offences Act 2003.,CE,Y,Y,,02-Feb-24,N,N,3
 FA06005A,Attempt to make / supply article for use in fraud - Fraud Act 2006,Contrary to section 1(1) of the Criminal Attempts Act 1981 and section 7 of the Fraud Act 2006.,CE,Y,Y,,13-Mar-15,N,N,3
 SX03250C,Conspire to share photograph or film of person in intimate state intending to cause alarm distress or humiliation,Contrary to section 1(1) of the Criminal Law Act 1977 and section 66B(2) and (10) of the Sexual Offences Act 2003.,CI,Y,Y,,31-Jan-24,N,N,3
 CQ86002C,Conspire to contravene a disqualification order / undertaking made under Company Directors Disqualification Act 1986,Contrary to section 13 of the Company Directors Disqualification Act 1986 and section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,14-Mar-15,N,N,3
-MH04052,Sponsor fail to ensure the reporting of suspected unexpected serious adverse reactions in a clinical trial,"Contrary to regulations 33(1), 49(1)(h) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.",CE,Y,Y,,28-Apr-24,N,N,3
+MH04052,Sponsor fail to ensure the reporting of suspected unexpected serious adverse reactions in a clinical trial,"Contrary to regulations 33(1), 49(1)(h) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.",CE,Y,Y,,29-Apr-24,N,N,3
 MH04053,Holder of manufacturing authorisation permit unqualified person to act as qualified,"Contrary to regulations 43(6)(a), 49(1)(m) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.",CE,Y,Y,,28-Apr-26,N,N,3
-MH04054,Sponsor fail to report on the safety of the participants of clinical trials of investigational medicinal products,"Contrary to regulations 35(1), 49(1)(j) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.",CE,Y,Y,,28-Apr-26,N,N,3
+MH04054,Sponsor fail to report on the safety of the participants of clinical trials of investigational medicinal products,"Contrary to regulations 35(1), 49(1)(j) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.",CE,Y,Y,,29-Apr-26,N,N,3
 CJ15001C,Care worker conspire to ill-treat / wilfully neglect an individual,Contrary to Section 1(1) of the Criminal Law Act 1977.,CI,Y,Y,,14-Apr-15,N,N,3
 FS23001,Knowingly falsify / conceal / destroy documents relevant to a Bank of England investigation,Contrary to paragraph 132(4)(a) and (7) of Schedule 11 to the Financial Services and Markets Act 2023.,CS,Y,Y,,02-Jan-24,N,N,S
 FS23002,Cause or permit another to falsify / conceal / destroy documents relevant to a Bank of England investigation,Contrary to paragraph 132(4)(b) and (7) of Schedule 11 to the Financial Services and Markets Act 2023.,CS,Y,Y,,02-Jan-24,N,N,S
@@ -10487,10 +10493,10 @@ AN16452,Operator or remote pilot cause restraining device longer than 25m on tet
 AN16453,UAS operator cause flight of tethered small unmanned aircraft when pilot not competent,Contrary to articles 265E(6) and (7) and 265F(5)(b)(vi) of the Air Navigation Order 2016.,CS,N,N,,31-Dec-20,N,N,S
 BA10001C,Conspire to offer / promise / give financial / other advantage to induce improper performance of a relevant function,"Contrary to section 1(1) of the Criminal Law Act 1977 and sections 1(2)(a), 1(2)(b)(i) and 11 of the Bribery Act 2010.",CI,Y,Y,,01-Jul-11,N,N,3
 BA10002C,Conspire to offer / promise / give a financial / other advantage as reward for improper performance of relevant function,"Contrary to section 1(1) of the Criminal Law Act 1977 and sections 1(2)(a), 1(2)(b)(ii) and 11 of the Bribery Act 2010.",CI,Y,Y,,01-Jul-11,N,N,3
-MA83002,Non-licence holder - held out as having / engaged in conduct calculated to suggest that person held licence to practise,Contrary to section 49A(1) of the Medical Act 1983.,CS,N,N,,18-Nov-09,N,N,S
+MA83002,Non-licence holder - held out as having / engaged in conduct calculated to suggest that person held licence to practise,Contrary to section 49A(1) of the Medical Act 1983.,CS,N,N,,19-Nov-09,N,N,S
 PH97011B,Aid and abet stalking involving serious alarm / distress,Contrary to section 4A(1)(a)(b)(ii) and (5) of the Protection from Harassment Act 1997 and Section 8 Accessories and Abettors Act 1861.,CE,Y,Y,,03-Apr-17,N,N,3
-MH04055,Provide false / misleading material to licensing authority / ethics committee in modification of important detail,Contrary to regulations 50(1)(d) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.,CE,Y,Y,,28-Apr-26,N,N,3
-MH04056,Provide false / misleading material to licensing authority / ethics committee in making a modification request,Contrary to regulations 50(1)(e) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.,CE,Y,Y,,28-Apr-26,N,N,3
+MH04055,Provide false / misleading material to licensing authority / ethics committee in modification of important detail,Contrary to regulations 50(1)(d) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.,CE,Y,Y,,29-Apr-26,N,N,3
+MH04056,Provide false / misleading material to licensing authority / ethics committee in making a modification request,Contrary to regulations 50(1)(e) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.,CE,Y,Y,,29-Apr-26,N,N,3
 MH04057,Fail to ensure the investigational medicinal products / devices used were made available free of charge,"Contrary to regulations 28(3), 49(1)(d) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.",CE,Y,Y,,28-Apr-26,N,N,3
 MH04058,Advertise for recruits for a clinical trial without authority,"Contrary to regulations 12(2)(b), 49(1)(aa) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.",CE,Y,Y,,28-Apr-26,N,N,3
 MH04059,Recruit an individual for a clinical trial without authority,"Contrary to regulations 12(2)(a), 49(1)(aa) and 52 of the Medicines for Human Use (Clinical Trials) Regulations 2004.",CE,Y,Y,,28-Apr-26,N,N,3
@@ -10510,6 +10516,13 @@ RS19017,Designated person dealt with funds or economic resources in contraventio
 SX03008B,"Aid, abet, sexual assault on a male",Contrary to section 3 of the Sexual Offences Act 2003 and section 8 of the Accessories and Abettors Act 1861.,CE,Y,Y,,01-May-04,N,N,3
 MR14024,Enter part of the railway other than on foot Merseyrail Railway Byelaws 2014,Contrary to byelaws 15.1 and 24.1 of the Merseyrail Railway Byelaws 2014.,CS,N,N,,18-Jan-14,N,N,S
 HO16003,Fail to comply with providing information to local housing authority - Banning Order S.19 Housing and Planning Act,"Contrary to section 19(1), (2) and (4) of the Housing and Planning Act 2016.",CS,N,N,,06-Apr-18,N,N,S
+MD71105A,Attempt to Produce a class B drug - other,Contrary to section 1(1) of the Criminal Attempts Act 1981 and section 4(2)(a) of and Schedule 4 to the Misuse of Drugs Act 1971.,CE,Y,Y,,01-May-98,N,N,3
+CS06163C,Conspiracy - Carry on business of company with intent to defraud creditors / for other fraudulent purpose,Contrary to section 1(1) of the Criminal Law Act 1977 and section 993 of the Companies Act 2006.,CI,Y,Y,,18-Mar-15,N,N,3
+LD91003,Knowingly / recklessly provide false statement in response to a notice under section 53(1) of the Land Drainage Act 1991,Contrary to section 53(2)(b) and (3) of the Land Drainage Act 1991.<br />,CS,N,N,,01-Dec-91,N,N,S
+PD26002,Fail to return expired / revoked / suspended pedicab driver's licence or other identification to TfL,"Contrary to regulation 5(2), (3) and (5) of the Pedicab Drivers (London) Regulations 2026.",CS,N,N,,09-Mar-26,N,N,S
+PD26003,London pedicab driver's licence holder fail to maintain policy of insurance against public liability risks,Contrary to regulation 5(6) and (7) of the Pedicab Drivers (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+PD26004,London pedicab driver's licence holder fail to possess and produce public liability risk policy for inspection,Contrary to regulation 5(8) and (9) of the Pedicab Drivers (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+PD26005,Fail to comply with condition attached to London pedicab drivers licence,Contrary to regulation 7 of the Pedicab Drivers (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
 WA07173,Fail to provide calves with appropriate bedding ,"Contrary to regulations 5(1)(c) and 7 and para 8(1) of Schedule 6 to, the Welfare of Farmed Animals (Wales) Regulations 2007.",CS,Y,Y,,21-Oct-07,N,N,S
 TC90502,Appeal against a section 215 notice in England - Town and Country Planning Act 1990,In accordance with section 217 of the Town and Country Planning Act 1990.,VP,N,N,,06-Sep-15,N,N,S
 SX03041,Offender under 18 cause / incite a girl 13 to 15 to engage in sexual activity - penetration - SOA 2003,"Contrary to sections 10(1)(a), (b), (c)(i) and 13 of the Sexual Offences Act 2003.",CE,Y,Y,,16-Mar-15,N,N,2
@@ -10686,6 +10699,33 @@ SX03233A,Attempt to operate equipment beneath clothing of another without consen
 AF16501,Application for a feed business emergency prohibition order in Wales,"In accordance with regulation 29 of the Animal Feed (Hygiene, Sampling etc. and Enforcement) (Wales) Regulations 2016.",VP,N,N,,12-May-16,N,N,S
 SX03131A,Voyeurism - Attempt to record a private act - SOA 2003,Contrary to section 1(1) of the Criminal Attempts Act 1981 and sections 67(3) and (5) of the Sexual Offences Act 2003.,CE,Y,Y,,15-Mar-15,N,N,2
 SX03171A,Offender under 18 attempt cause / incite a boy 13 to 15 to engage in sexual activity - no penetration - SOA 2003,"Contrary to sections 10(1)(a), (b), (c)(i) and 13 of the Sexual Offences Act 2003 and section 1(1) of the Criminal Attempts Act 1981.",CE,Y,Y,,14-Mar-15,N,N,2
+PD26006,Fail to return London pedicab drivers licence when disqualified by reason of immigration status,"Contrary to regulation 10(5), (6) and (7) of the Pedicab Drivers (London) Regulations 2026.",CS,N,N,,09-Mar-26,N,N,S
+PD26007,Obstruct constable / authorised officer acting in exercise of relevant power - Pedicab Drivers (London) Regulations 2026,Contrary to regulation 18(1) of the Pedicab Drivers (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+PD26008,Fail to comply with requirement of constable / authorised officer- Pedicab Drivers (London) Regulations 2026,Contrary to regulation 18(2)(a) of the Pedicab Drivers (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+PD26009,Fail to provide constable / authorised officer assistance or information required - Pedicab Drivers,Contrary to regulation 18(2)(b) of the Pedicab Drivers (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+PD26010,Make false statement to constable / authorised officer - Pedicab Drivers (London) Regulations 2026,Contrary to regulation 18(3) of the Pedicab Drivers (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+PD26011,Fail to wear TfL identification in specified manner when driving pedicab / plying for hire,Contrary to regulation 6(2) and (4) of the Pedicab Drivers (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+PD26012,Fail to return TfL identification when requested to do so,Contrary to regulation 6(3) and (4) of the Pedicab Drivers (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+NS23047,Unlawfully obtain or disclose trade secrets,Contrary to section 2 of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23048,Sabotage,Contrary to section 12 of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23049,Engage in prohibited conduct intending to have an interference effect,Contrary to section 13(1) and (7) of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23050,Engage in prohibited conduct recklessly having an interference effect,Contrary to section 13(2) and (7) of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23051,Engage with others in prohibited conduct intending an interference effect,Contrary to section 13(3) and (7) of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23052,Invite support for a designated body for prohibited purpose,Contrary to section 17A(1) and (8) of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23053,Address meeting to support / further activities of designated body for prohibited purpose,Contrary to section 17A(3) and (8) of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23054,Arrange / manage meeting to support / further activities of designated body for prohibited purpose,"Contrary to section 17A(2)(a)(i), (ii) and (8) of the National Security Act 2023.",CI,Y,Y,,08-Jul-26,N,N,3
+NS23055,Arrange / manage meeting to be addressed by person belonging to designated body for prohibited purpose,Contrary to section 17A(2)(a)(iii) and (8) of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23056,Engage in conduct intending to materially assist a designated body to carry out UK related activities,Contrary to section 17B(1) and (9) of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23057,Engage in conduct likely to materially assist a designated body to carry out UK related activities,Contrary to section 17B(2) and (9) of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23058,Obtain / accept / retain material benefit from designated body,Contrary to section 17C(1) and (12) of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+NS23059,Agree to accept material benefit from a designated body / providion of such benefit to another,Contrary to section 17C(2) and (13) of the National Security Act 2023.,CI,Y,Y,,08-Jul-26,N,N,3
+RT88978,Cause / permit person under age of 14 to drive electrically assisted pedal cycle - RTA 1988,Contrary to section 32(2)(b) of the Road Traffic Act 1988 and Schedule 2 to the Road Traffic Offenders Act 1988.,CS,N,N,,15-May-89,N,N,S
+NS23046,Unlawfully obtain or disclose protected information,Contrary to section 1 of the National Security Act 2023.,CI,Y,Y,,09-Jul-26,N,N,3
+IC01013,Conduct ancillary to genocide etc. committed outside jurisdiction,Contrary to section 52 and 53 of the International Criminal Court Act 2001.,CI,Y,Y,,01-Sep-01,N,N,1
+SE20001A,Attempt - Breach criminal behaviour order,Contrary to section 1(1) of the Criminal Attempts Act 1981 and section 339(1) and (2) of the Sentencing Act 2020.,CE,Y,Y,,05-Dec-20,N,N,3
+PV26003,Fail to return London pedicab vehicle licence to TfL on expiry / surrender / request,Contrary to regulation 6(3) and (6) of the Pedicab Vehicles (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+PV26005,Alter / deface / obscure / remove identification on a pedicab vehicle relating to London pedicab vehicle licence,Contrary to regulation 6(4) and (6) of the Pedicab Vehicles (London) Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
+PV26006,Fail to notify TfL of stolen / lost / damage to pedicab vehicle identification,Contrary to regulation 6(5) and (6) of the Pedicab Vehicles (London)Regulations 2026.,CS,N,N,,09-Mar-26,N,N,S
 MD71170C,Conspired together with others to be concerned in supply of cocaine,Contrary to section 1(1) of the Criminal Law Act 1977 and section 4(3)(b) of and Schedule 4 to the Misuse of Drugs Act 1971.,CI,Y,Y,,01-Dec-77,N,N,3
 MD71533C,Conspire together with others to be concerned in the supply of a controlled drug of Class B - cannabis,Contrary to section 1(1) of the Criminal Law Act 1977 and section 4(3)(b) of and Schedule 4 to the Misuse of Drugs Act 1971.,CI,Y,Y,,01-Dec-77,N,N,3
 HV19015,Drive HCV during traffic restriction period otherwise than in the nearside lane of M2/M20 motorway,Contrary to article 4(1) of the Heavy Commercial Vehicles in Kent (No.2) Order 2019 and section 20(5) of the Road Traffic Regulation Act 1984.,CM,N,N,,01-Nov-21,N,N,S
@@ -11034,18 +11074,10 @@ VE97008,Fraudulently alter voucher - wheel clamping,"Contrary to regulation 16(2
 VE97009,Fraudulently use voucher - wheel clamping,"Contrary to regulation 16(2) and (3) of the Vehicle Excise Duty (Immobilisation, Removal and Disposal of Vehicles) Regulations 1997.",CE,Y,Y,,13-Mar-15,N,N,3
 VE97010,Fraudulently lend voucher - wheel clamping,"Contrary to regulation 16(2) and (3) of the Vehicle Excise Duty (Immobilisation, Removal and Disposal of Vehicles) Regulations 1997.",CE,Y,Y,,13-Mar-15,N,N,3
 VE97011,Fraudulently allow another to use voucher - wheel clamping,"Contrary to regulation 16(2) and (3) of the Vehicle Excise Duty (Immobilisation, Removal and Disposal of Vehicles) Regulations 1997.",CE,Y,Y,,13-Mar-15,N,N,3
-VG24003,Begging and wandering abroad,Contrary to section 3 of the Vagrancy Act 1824 and section 70 of the Criminal Justice Act 1982.,CS,N,Y,,05-Jan-24,N,N,S
-VG24005,Begging in a public place,Contrary to section 3 of the Vagrancy Act 1824 and section 70 of the Criminal Justice Act 1982.,CS,N,Y,,02-Jan-24,N,N,S
 VG24006,Procuring child to beg,,CS,N,Y,,01-Jan-24,N,N,S
 VG24008,Person other than prostitute being idle and disorderly (second or subsequent conviction),,CS,N,Y,,01-Jan-24,N,N,S
 VG24009,Causing child to beg,,CS,N,Y,,01-Jan-24,N,N,S
-VG24013,Begging in a public place - second or subsequent occasion,Contrary to section 3 of the Vagrancy Act 1824 and section 70 of the Criminal Justice Act 1982.,CS,N,Y,,29-Dec-74,N,N,S
-VG24015,Begging and wandering abroad - second / subsequent occasion,Contrary to section 3 of the Vagrancy Act 1824 and section 70 of the Criminal Justice Act 1982.,CS,N,Y,,02-Jan-75,N,N,S
-VG24017,Lodging in a barn / outhouse / unoccupied building / open air - Vagrancy Act 1824,"Contrary to section 4 of the Vagrancy Act 1824, section 70 of the Criminal Justice Act 1982 and section 26(5) of the Criminal Justice Act 1991.",CS,N,N,,20-Aug-12,N,N,S
-VG24018,Vagrant - being found in or upon enclosed premises,Contrary to section 4 of the Vagrancy Act 1824.,CS,Y,Y,,03-Jan-24,N,N,S
-VG24021,Gather / collect alms / charitable donations by false pretence / fraud,Contrary to section 4 of the Vagrancy Act 1824.,CS,Y,Y,,03-Jan-24,N,N,S
 VG24025,Wandering abroad and exposing wound or deformity to obtain alms,,CS,N,Y,,01-Jan-24,N,N,S
-VG24047,Persistently beg in a public place (second or subsequent offence) - Vagrancy Act 1824,Contrary to section 3 of the Vagrancy Act 1824 and section 70 of the Criminal Justice Act 1982.,CS,N,Y,,08-May-06,N,N,S
 XC08001,"Concerned in an activity prohibited by Part 2, 3 or 4 of the Order with intent to evade the relevant prohibition",Contrary to Article 34 of the Export Control Order 2008.,CE,Y,Y,,13-Mar-15,N,N,3
 YJ99001,Report an alleged offence involving a person under 18 years of age in breach of s. 44(2),Contrary to section 49(2) and (5) of the Youth Justice and Criminal Evidence Act 1999.,CS,N,N,,12-Mar-15,N,N,S
 YJ99002,Report proceedings involving a person under 18 years of age in breach of a s.45(3) direction,Contrary to Section 49(2) and (5) of the Youth Justice and Criminal Evidence Act 1999.,CS,N,N,,12-Mar-15,N,N,S
@@ -11174,14 +11206,14 @@ TR00020,Obstruct person exercising power to enter premises to enforce workplace 
 TR00022,Interfere with equipment with intent to avoid payment / fail pay charge imposed by charging scheme,Contrary to section 173(5)(a) and (8) of the Transport Act 2000.,CS,Y,Y,,25-Aug-05,N,N,S
 TR00023,Cause / permit registration plate to be obscured with intent to avoid payment / fail pay charge imposed by scheme,Contrary to section 173(5)(b) and (8) of the Transport Act 2000.,CS,Y,Y,,25-Aug-05,N,N,S
 TR06007,Engage in conduct in preparation for terrorist acts - Terrorism,Contrary to section 5 of the Terrorism Act 2006.,CI,Y,Y,,20-Jul-07,N,N,2
-TR06008,Provide instruction / training for terrorism - Terrorism Act 2006,Contrary to section 6(1) and (5) of the Terrorism Act 2006.,CE,Y,Y,,15-Apr-06,N,N,2
-TR06009,Receive instruction / training for terrorism - Terrorism Act 2006,Contrary to section 6(2) and (5) of the Terrorism Act 2006.,CE,Y,Y,,13-Mar-15,N,N,2
-TR06011,Make radioactive device with intent to use in commission / preparation of terrorism - Terrorism Act 2006,Contrary to section 9(1)(a) and (3) of the Terrorism Act 2006.,CI,Y,Y,,13-Apr-06,N,N,2
-TR06012,Possess radioactive device / material with intent to use in commission / preparation of terrorism - Terrorism Act 2006,Contrary to section 9(1) and (3) of the Terrorism Act 2006.,CI,Y,Y,,14-Apr-06,N,N,2
-TR06013,Use radioactive device / material for purposes of terrorism - Terrorism Act 2006,Contrary to section 10(1) and (3) of the Terrorism Act 2006.,CI,Y,Y,,13-Apr-06,N,N,2
-TR06014,Use / damage a nuclear facility for purposes of terrorism - Terrorism Act 2006,Contrary to section 10(2) and (3) of the Terrorism Act 2006.,CI,Y,Y,,15-Apr-06,N,N,2
-TR06015,Make demand relating to radioactive device / material / nuclear facility - Terrorism Act 2006,Contrary to section 11(1) and (4) of the Terrorism Act 2006.,CI,Y,Y,,14-Apr-06,N,N,2
-TR06016,Make threat to use of radioactive material / device / nuclear facility - Terrorism Act 2006,Contrary to section 11(2) and (4) of the Terrorism Act 2006.,CI,Y,Y,,14-Apr-06,N,N,2
+TR06008,Provide instruction / training for terrorism - Terrorism Act 2006,Contrary to section 6(1) and (5) of the Terrorism Act 2006.,CE,Y,Y,,16-Apr-06,N,N,2
+TR06009,Receive instruction / training for terrorism - Terrorism Act 2006,Contrary to section 6(2) and (5) of the Terrorism Act 2006.,CE,Y,Y,,14-Mar-15,N,N,2
+TR06011,Make radioactive device with intent to use in commission / preparation of terrorism - Terrorism Act 2006,Contrary to section 9(1)(a) and (3) of the Terrorism Act 2006.,CI,Y,Y,,14-Apr-06,N,N,2
+TR06012,Possess radioactive device / material with intent to use in commission / preparation of terrorism - Terrorism Act 2006,Contrary to section 9(1) and (3) of the Terrorism Act 2006.,CI,Y,Y,,15-Apr-06,N,N,2
+TR06013,Use radioactive device / material for purposes of terrorism - Terrorism Act 2006,Contrary to section 10(1) and (3) of the Terrorism Act 2006.,CI,Y,Y,,14-Apr-06,N,N,2
+TR06014,Use / damage a nuclear facility for purposes of terrorism - Terrorism Act 2006,Contrary to section 10(2) and (3) of the Terrorism Act 2006.,CI,Y,Y,,16-Apr-06,N,N,2
+TR06015,Make demand relating to radioactive device / material / nuclear facility - Terrorism Act 2006,Contrary to section 11(1) and (4) of the Terrorism Act 2006.,CI,Y,Y,,15-Apr-06,N,N,2
+TR06016,Make threat to use of radioactive material / device / nuclear facility - Terrorism Act 2006,Contrary to section 11(2) and (4) of the Terrorism Act 2006.,CI,Y,Y,,15-Apr-06,N,N,2
 TR06028,Publish / cause another to publish statement intending / reckless as to encouragement of terrorism - Terrorism Act 2006,Contrary to Section 1 of the Terrorism Act 2006.,CE,Y,Y,,14-Apr-19,N,N,3
 TR06029,Distribute / circulate a terrorist publication - Terrorism Act 2006,"Contrary to Section 2(1), (2)(a) and (11) of the Terrorism Act 2006.",CE,Y,Y,,14-Apr-19,N,N,3
 TR06030,Give / sell / lend / offer for sale / loan a terrorist publication - Terrorism Act 2006,Contrary to Section 2(1) and (11) of the Terrorism Act 2006.,CE,Y,Y,,14-Apr-19,N,N,3
@@ -12022,7 +12054,6 @@ PL02042,Fail to consent to being searched for tobacco / cigarette papers by CSO 
 PL02043,Fail to give name / address to CSO / CSV re controlled drugs,Contrary to paragraph 5(3) and (5) of Schedule 3C to the Police Reform Act 2002.,CS,N,N,,17-Dec-17,N,N,S
 PL02044,Fail to give name / address to CSO / CSV re psychoactive substances,Contrary to paragraph 6(3) and (6) of Schedule 3C to the Police Reform Act 2002.,CS,N,N,,18-Dec-17,N,N,S
 PL02045,Make off while detained by CSO / CSV having failed to give / given false / inaccurate name / address,Contrary to paragraph 7(1) and (7)(a) of Schedule 3C to the Police Reform Act 2002.,CS,N,N,,18-Dec-17,N,N,S
-PL02047,Make off while required to wait for arrival of constable with CSO / CSV re vagrancy offences,Contrary to paragraph 7(3) and (7)(a) of Schedule 3C to the Police Reform Act 2002.,CS,N,N,,16-Dec-17,N,N,S
 PL02048,Make off while accompanying CSO / CSV to police station,Contrary to paragraph 7(4) and (7)(b) of Schedule 3C to the Police Reform Act 2002.,CS,N,N,,17-Dec-17,N,N,S
 PL02049,Assault designated / accredited person / inspector,Contrary to section 46(1) of the Police Reform Act 2002.,CS,Y,Y,,18-Dec-17,N,N,S
 PL02050,Assault person assisting designated / accredited person / inspector,Contrary to section 46(1) of the Police Reform Act 2002.,CS,Y,Y,,19-Dec-17,N,N,S
@@ -12910,10 +12941,10 @@ PS11007,"Provide a service in contravention of a restriction contained in Sch 8,
 PS11008,Fail to provide information in accordance with a Sch 8 para 1 or 3 requirement,Contrary to paragraph 13(1) and (2) of Schedule 8 to the Postal Services Act 2011.,CE,N,N,,01-Oct-11,N,N,3
 PS11009,Provide false information in response to a Sch 8 para 1 or 3 requirement,Contrary to paragraph 13(4) and (5) of Schedule 8 to the Postal Services Act 2011.,CE,Y,Y,,01-Oct-11,N,N,3
 PS13001,Sub-let / part with possession of a dwelling-house let under a secure tenancy in breach of a term of the tenancy,Contrary to section 1(1) and (5) of the Prevention of Social Housing Fraud Act 2013.,CS,N,N,,12-Mar-15,N,N,S
-PS13002,Dishonestly sub-let / part with possession of dwelling-house let under secure tenancy in breach of a term of the tenancy,Contrary to section 1(2) and (6) of the Prevention of Social Housing Fraud Act 2013.,CE,Y,Y,,12-Mar-15,N,N,3
+PS13002,Dishonestly sub-let / part with possession of dwelling-house let under secure tenancy in breach of a term of the tenancy,Contrary to section 1(2) and (6) of the Prevention of Social Housing Fraud Act 2013.,CE,Y,Y,,13-Mar-15,N,N,3
 PS13002B,Aid and abet unlawful sub-let / part with possession of dwelling-house,Contrary to section 1(2) and (6) of the Prevention of Social Housing Fraud Act 2013 and section 8 of the Accessories and Abettors Act 1861.,CE,Y,Y,,12-Mar-15,N,N,3
 PS13003,Sub-let / part with possession of a dwelling-house let under an assured tenancy in breach of a term of the tenancy,Contrary to section 2(1) and (6) of the Prevention of Social Housing Fraud Act 2013.,CS,N,N,,12-Mar-15,N,N,S
-PS13004,Dishonestly sub-let / part with possession of a dwelling-house let under assured tenancy in breach of a term of tenancy,Contrary to section 2(2) and (7) of the Prevention of Social Housing Fraud Act 2013.,CE,Y,Y,,12-Mar-15,N,N,3
+PS13004,Dishonestly sub-let / part with possession of a dwelling-house let under assured tenancy in breach of a term of tenancy,Contrary to section 2(2) and (7) of the Prevention of Social Housing Fraud Act 2013.,CE,Y,Y,,13-Mar-15,N,N,3
 PS13004A,Attempt sub-let / part with possession of a dwelling-house let under assured tenancy in breach of a term of tenancy,Contrary to section 2(2) and (7) of the Prevention of Social Housing Fraud Act 2013 and section 1(1) of the Criminal Attempts Act 1981.,CE,Y,Y,,13-Mar-15,N,N,3
 PS16001,Produce a psychoactive substance,Contrary to sections 4 and 10(1) of the Psychoactive Substances Act 2016.,CE,Y,Y,,28-May-16,N,N,3
 PS16001A,Attempt to produce a psychoactive substance,Contrary to section 1(1) of the Criminal Attempts Act 1981 and sections 4 and 10(1) of the Psychoactive Substances Act 2016.,CE,Y,Y,,27-May-16,N,N,3
@@ -13198,20 +13229,20 @@ PT00022,Use money / property for purposes of terrorism,Contrary to section 16(1)
 PT00023,Possession of money / property for purposes of terrorism,Contrary to section 16(2) and 22 of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
 PT00024,Arrange availability of property for purposes of terrorism,Contrary to section 17 and 22 of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
 PT00025,Facilitate retention / control of terrorist property,Contrary to section 18(1) and 22 of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
-PT00027,Wear item of clothing in a public place supporting proscribed organisation - terrorism,Contrary to sections 13(1)and (3) of the Terrorism Act 2000.,CS,Y,Y,,14-Mar-15,N,N,S
-PT00028,Wore / carried etc an article supporting proscribed organisation - terrorism,Contrary to section 13(1) and (3) of the Terrorism Act 2000.,CS,Y,Y,,13-Mar-15,N,N,S
+PT00027,Wear item of clothing in a public place supporting proscribed organisation - terrorism,Contrary to section 13(1) and (3) of the Terrorism Act 2000.,CS,Y,Y,,15-Mar-15,N,N,S
+PT00028,Wore / carried etc an article supporting proscribed organisation - terrorism,Contrary to section 13(1)(b) and (3) of the Terrorism Act 2000.,CS,Y,Y,,14-Mar-15,N,N,S
 PT00029,Wilfully obstructing a constable in the execution of his duty in a cordoned area,,CS,N,N,,24-Aug-05,N,N,S
 PT00031,Direct a terrorist organisation - terrorism,Contrary to section 56(1) and (2) of the Terrorism Act 2000.,CI,Y,Y,,22-Feb-01,N,N,3
-PT00032,Outside UK - incite another to commit an act of terrorism,Contrary to section 59(1) and (3) of the Terrorism Act 2000.,CI,Y,Y,,23-Feb-01,N,N,3
+PT00032,Outside UK - incite another to commit an act of terrorism,Contrary to section 59(1) and (3) of the Terrorism Act 2000.,CI,Y,Y,,24-Feb-01,N,N,3
 PT00034,Disclose information - ongoing / proposed investigation - terrorism,Contrary to section 39(2) and (7) of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
 PT00035,Interfere with material - ongoing / proposed investigation - terrorism,Contrary to section 39(2) and (7) of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
 PT00036,Make a disclosure prejudicial to an investigation - terrorism,Contrary to section 39(4) and (7) of the Terrorism Act 2000.,CE,Y,Y,,14-Mar-15,N,N,3
 PT00037,Interfere with material following disclosure - terrorism,Contrary to section 39(4) and (7) of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
 PT00038,Failure to disclose belief / suspicion of financing terrorism,Contrary to section 19(2) and (8) of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
 PT00039,Possess article for purposes of terrorism - Terrorism Act 2000,Contrary to section 57(1) and (4) of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
-PT00043,Provide weapons instruction / training - Terrorism Act 2000,Contrary to section 54(1) and (6) of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
-PT00044,Receive weapon instruction / training - Terrorism Act 2000,Contrary to section 54(2) and (6) of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
-PT00045,Invite another to receive weapon instruction / training - Terrorism Act 2000,Contrary to section 54(3) and (6) of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
+PT00043,Provide weapons instruction / training - Terrorism Act 2000,Contrary to section 54(1) and (6) of the Terrorism Act 2000.,CE,Y,Y,,14-Mar-15,N,N,3
+PT00044,Receive weapon instruction / training - Terrorism Act 2000,Contrary to section 54(2) and (6) of the Terrorism Act 2000.,CE,Y,Y,,14-Mar-15,N,N,3
+PT00045,Invite another to receive weapon instruction / training - Terrorism Act 2000,Contrary to section 54(3) and (6) of the Terrorism Act 2000.,CE,Y,Y,,14-Mar-15,N,N,3
 PT00046,Outside United Kingdom - commit an act of terrorism,Contrary to section 62(1) and (2) of the Terrorism Act 2000.,CI,Y,Y,,22-Feb-01,N,N,3
 PT00047,Outside United Kingdom commit an act for the purpose of terrorism,Contrary to section 62(1) and (2) of the Terrorism Act 2000.,CI,Y,Y,,22-Feb-01,N,N,3
 PT00048,Outside United Kingdom do an act financing terrorism,Contrary to section 63(1) and 22 of the Terrorism Act 2000.,CE,Y,Y,,13-Mar-15,N,N,3
@@ -13233,7 +13264,7 @@ PT00066,Possess a document containing information useful to terrorism,Contrary t
 PT00067,Views / accesses a document / record on the internet containing information useful to terrorism,Contrary to section 58(1)(c) and (4) of the Terrorism Act 2000.,CE,Y,Y,,13-Apr-19,N,N,3
 PT00068,Elicit info re HM forces / intelligence service / police to assist in commission terrorism,Contrary to section 58A(1)(a) and (3) of the Terrorism Act 2000.,CE,Y,Y,,14-Apr-19,N,N,3
 PT00069,Publish info re HM forces / intelligence service / PC to assist in commission of terrorism,Contrary to section 58A(1)(a) and (3) of the Terrorism Act 2000.,CE,Y,Y,,14-Apr-19,N,N,3
-PT00071,Publish an image of an item of clothing or other article - terrorism,Contrary to section 13(1A) and (3) of the Terrorism Act 2000.,CS,Y,Y,,13-Apr-19,N,N,S
+PT00071,Publish an image of an item of clothing or other article - terrorism,Contrary to section 13(1A) and (3) of the Terrorism Act 2000.,CS,Y,Y,,14-Apr-19,N,N,S
 PT00072,Enters / remains in a designated area overseas - terrorism,Contrary to section 58B(1) and (9) of the Terrorism Act 2000.,CI,Y,Y,,13-Apr-19,N,N,3
 PT00073,Belong / profess to belong to a proscribed organisation - terrorism,Contrary to Section 11(1) and (3) of the Terrorism Act 2000.,CE,Y,Y,,30-Jun-21,N,N,3
 PT00074,Invite support for a proscribed organisation - terrorism,Contrary to section 12(1) and (6) of the Terrorism Act 2000.,CE,Y,Y,,29-Jun-21,N,N,3
@@ -13811,9 +13842,9 @@ SE18025,Fail to comply with the TSE requirements in Schedule 1 - Article 16 and 
 SE18026,Fail to comply with the TSE requirements in Schedule 1 - Articles 17 and 18 and Annex 4 of the EU TSE Regulation,Contrary to regulations 5(4) and 18(1)(a) of the Transmissible Spongiform Encephalopathies (England) Regulations 2018.,CS,N,N,,19-Jul-18,N,N,S
 SE18027,Fail to comply with the TSE requirements in Schedule 1 - Article 19 and Annex 10 of the EU TSE Regulation,Contrary to regulations 5(4) and 18(1)(a) of the Transmissible Spongiform Encephalopathies (England) Regulations 2018.,CS,N,N,,19-Jul-18,N,N,S
 SE18028,Fail to comply with the TSE requirements in Schedule 1 - Article 20 and Annex 10 of the EU TSE Regulation,Contrary to regulations 5(4) and 18(1)(a) of the Transmissible Spongiform Encephalopathies (England) Regulations 2018.,CS,N,N,,19-Jul-18,N,N,S
-SE20001,Breach criminal behaviour order,Contrary to section 339(1) and (2) of the Sentencing Act 2020.,CE,Y,Y,,04-Dec-20,N,N,3
-SE20002,Harassment - breach of a restraining order on conviction,Contrary to section 363(1) and (2) of the Sentencing Act 2020.,CE,Y,Y,,05-Dec-20,N,N,3
-SE20002A,Attempt to breach a restraining order after conviction,Contrary to section 1(1) of the Criminal Attempts Act 1981 and section 363(1) and (2) of the Sentencing Act 2020.,CE,Y,Y,,05-Dec-20,N,N,3
+SE20001,Breach criminal behaviour order,Contrary to section 339(1) and (2) of the Sentencing Act 2020.,CE,Y,Y,,05-Dec-20,N,N,3
+SE20002,Harassment - breach of a restraining order on conviction,Contrary to section 363(1) and (2) of the Sentencing Act 2020.,CE,Y,Y,,06-Dec-20,N,N,3
+SE20002A,Attempt to breach a restraining order after conviction,Contrary to section 1(1) of the Criminal Attempts Act 1981 and section 363(1) and (2) of the Sentencing Act 2020.,CE,Y,Y,,06-Dec-20,N,N,3
 SE20004,Breach of a parenting order - Sentencing Act 2020,Contrary to section 375(1) and (2) of the Sentencing Act 2020.,CS,N,N,,04-Dec-20,N,N,S
 SE20007,Fail to comply with financial circumstances order,Contrary to section 36(1) and (2) of the Sentencing Act 2020.,CS,N,N,,02-Dec-20,N,N,S
 SE20008,Make false statement re financial circumstances order,Contrary to section 36(3)(a) and (4) of the Sentencing Act 2020.,CS,N,N,,02-Dec-20,N,N,S
@@ -14119,10 +14150,10 @@ SF75034,Possessing electrical device with intent to take fish,,CE,N,Y,,01-Jan-75
 SF75035,Possessing electrical device with intent to destroy fish,,CE,N,Y,,01-Jan-75,N,N,3
 SF75045,Fish / take fish without a licence with a rod and line,Contrary to section 27(1)(a) of and Schedule 4 to the Salmon and Freshwater Fisheries Act 1975.,CS,N,N,,06-Jan-75,N,N,S
 SF75045B,Aid abet fishing / take fish without a licence with a rod and line,Contrary to section 27(1)(a) of and Schedule 4 to the Salmon and Freshwater Fisheries Act 1975 and section 44 of the Magistrates' Courts Act 1980.,CS,N,N,,02-Aug-75,N,N,S
-SF75048,Fish / take fish without a licence with an instrument other than a rod and line,Contrary to section 27(1)(a) of and Schedule 4 to the Salmon and Freshwater Fisheries Act 1975.,CE,Y,Y,,12-Mar-15,N,N,3
+SF75048,Fish / take fish without a licence with an instrument other than a rod and line,Contrary to section 27(1)(a) of and Schedule 4 to the Salmon and Freshwater Fisheries Act 1975.,CE,Y,Y,,13-Mar-15,N,N,3
 SF75048A,Attempt to fish / take fish without a licence with an instrument other than a rod and line,Contrary to section 1(1) of the Criminal Attempts Act 1981.,CE,Y,Y,,12-Mar-15,N,N,3
 SF75049,Possess an unlicensed rod and line with intent to use it for fishing,"Contrary to section 27(1)(b) of, and Schedule 4 to the Salmon and Freshwater Fisheries Act 1975",CS,N,N,,03-Jan-75,N,N,S
-SF75052,Possess an unlicensed instrument other than a rod and line with intent to use it for fishing,"Contrary to section 27(1)(b) of, and Schedule 4 to the Salmon and Freshwater Fisheries Act 1975",CE,Y,Y,,03-Jan-75,N,N,3
+SF75052,Possess an unlicensed instrument other than a rod and line with intent to use it for fishing,"Contrary to section 27(1)(b) of, and Schedule 4 to, the Salmon and Freshwater Fisheries Act 1975.",CE,Y,Y,,04-Jan-75,N,N,3
 SF75054,Fail to state name and address or produce fishing licence to water bailiff / police / authorised officer,Contrary to section 35(1) and (3) of and Schedule 4 to the Salmon and Freshwater Fisheries Act 1975.,CS,N,N,,24-Nov-97,N,N,S
 SF75056,Salmon fishing in annual/weekly close season/time,Contrary to Section 19(2) of and Schedule 4 to the Salmon and Freshwater Fisheries Act 1975.,CS,N,N,,01-Jan-75,N,N,S
 SF75057,Take salmon in annual/weekly close season/time,Contrary to Section 19(2) of and Schedule 4 to the Salmon and Freshwater Fisheries Act 1975.,CS,N,N,,01-Jan-75,N,N,S
@@ -14411,10 +14442,10 @@ SF75118,Occupier fail to maintain destroyed / altered fish dam,Contrary to secti
 SF75119,Obstruct a water bailiff / appointed person,Contrary to section 31(2) and Schedule 4 to the Salmon and Freshwater Fisheries Act 1975.,CS,N,N,,25-Aug-05,N,N,S
 SF75120,Introduce fish / spawn of fish into inland water without Agency consent,,CS,N,N,,10-Aug-06,N,N,S
 SF75121,Possess fish / spawn of fish with intent to introduce it into inland water without Agency consent,,CS,N,N,,10-Aug-06,N,N,S
-SF75122,Fish / take fish by other than licensable means in circumstances where fish / taking may be authorised,Contrary to section 27B(1)(a) of the Salmon and Freshwater Fisheries Act 1975.,CE,N,N,,14-Mar-15,N,N,3
-SF75123,Fish / take fish by other than licensable means in circumstances where not authorised to fish / take fish,Contrary to section 27B(1)(b) of the Salmon and Freshwater Fisheries Act 1975.,CS,N,N,,14-Mar-15,N,N,3
-SF75124,Possess unlicenced instrument with intent to fish / take fish with a s.27A authority,Contrary to section 27B(2)(a) of the Salmon and Freshwater Fisheries Act 1975.,CE,N,N,,14-Mar-15,N,N,3
-SF75125,Possess unlicenced instrument with intent to fish / take fish without a s.27A authority,Contrary to section 27B(1)(b) of the Salmon and Freshwater Fisheries Act 1975.,CE,N,N,,15-Mar-15,N,N,3
+SF75122,Fish / take fish by other than licensable means in circumstances where fish / taking may be authorised,Contrary to section 27B(1)(a) of the Salmon and Freshwater Fisheries Act 1975.,CE,N,N,,15-Mar-15,N,N,3
+SF75123,Fish / take fish by other than licensable means in circumstances where not authorised to fish / take fish,Contrary to section 27B(1)(b) of the Salmon and Freshwater Fisheries Act 1975.,CS,N,N,,15-Mar-15,N,N,3
+SF75124,Possess unlicenced instrument with intent to fish / take fish with a s.27A authority,Contrary to section 27B(2)(a) of the Salmon and Freshwater Fisheries Act 1975.,CE,N,N,,15-Mar-15,N,N,3
+SF75125,Possess unlicenced instrument with intent to fish / take fish without a s.27A authority,Contrary to section 27B(1)(b) of the Salmon and Freshwater Fisheries Act 1975.,CE,N,N,,16-Mar-15,N,N,3
 SF86001,Handling fish in suspicious circumstances,Contrary to Section 32 of the Salmon Act 1986,CE,N,N,,02-Jan-86,N,N,3
 SG09001,Keeper of animals fail to comply with the requirements re: holding register,"Contrary to Article 21(1) of the Sheep and Goats (Records, Identification and Movement)(England) Order 2009 and sections 73 and 75 Animal Health Act 1981.",CS,Y,Y,,31-Dec-09,N,N,S
 SG09002,Keeper onto whose holding animal has been moved - fail to keep copy of the movement document provided by transporter,"Contrary to Article 22(10) of the Sheep and Goats (Records, Identification and Movement)(England) Order 2009 and sections 73 and 75 Animal Health Act 1981.",CS,Y,Y,,31-Dec-09,N,N,S
@@ -15351,5 +15382,3 @@ RT18025,Operate a liberalised occasional service not under cover of a control do
 RT18026,Transport operator fail to duly and correctly complete passenger waybill,"Contrary to regulations16(1)(a) and 18 of, and Schedule2 to, the Road Transport (International Passenger Services) Regulations 2018and Article 12(3) of the InterbusAgreement.",CM,N,N,,03-Feb-19,N,N,S
 RT18027,Transport operator fail to complete passenger waybill in duplicate prior to start of journey,"Contrary to regulations16(1)(a) and 18 of, and Schedule2 to, the Road Transport (International Passenger Services) Regulations 2018and Article 13 of the InterbusAgreement.",CM,N,N,,03-Feb-19,N,N,S
 RT18029,Fail to present a certified copy of a licence for international occasional services to an authorised inspecting officer,"Contrary to regulations16(1)(a) and 18 of, and Schedule2 to, the Road Transport (International Passenger Services) Regulations 2018and Article 20 of the InterbusAgreement.",CM,N,N,,03-Feb-19,N,N,S
-,,,,,,,,,,
-" status=""Success""",,,,,,,,,,

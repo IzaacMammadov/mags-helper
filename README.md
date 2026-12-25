@@ -28,14 +28,16 @@ by itself.
 ## Hosting it
 
 `npm run build` in `frontend/` gives plain files in `frontend/dist/`, which any web host
-can serve; nothing runs behind them. To keep the guidelines up to date,
-`backend/build_data.py` has to be run on a schedule, and `data/` published again.
+can serve; nothing runs behind them. To keep the offences and
+guidelines up to date, `backend/build_data.py` has to be run on a schedule, and `data/`
+published again. `run.sh` does the first of these each time it is started, where it has not
+been done for 12 hours.
 
 ## Layout
 
 ```
 mags_helper/
-├── CJS_Codes.csv          # source data (Windows-1252 encoded)
+├── CJS_Codes.csv          # the CJS Offence Index (Windows-1252 encoded)
 ├── run.sh                 # start it
 ├── shell.nix              # Node.js + Python packages for this project (NixOS)
 ├── backend/
@@ -109,7 +111,8 @@ server, which answers as the page does; the page does not use it.
 
 ## Notes
 
-- `CJS_Codes.csv` gives each offence's legislation, class, custodial indicator and so on.
+- `CJS_Codes.csv` is replaced by `build_data.py` when a new edition of the index is published;
+  `backend/offence_index.json` says which is held. It gives each offence's legislation, class, custodial indicator and so on.
   It gives no sentences: those are from the guidelines.
 
 ## Licence

@@ -2,8 +2,8 @@
 # Start MagsHelper. Ctrl+C stops it.
 #
 # The page looks everything up in files kept with it, so there is no server for it to ask.
-# The guidelines among them are read again from the Sentencing Council's website, in the
-# background, where they were last read more than 12 hours ago.
+# The offences and guidelines among them are brought up to date from gov.uk and the Sentencing
+# Council's website, in the background, where that was last done more than 12 hours ago.
 set -euo pipefail
 
 # On NixOS, Node.js and the Python packages come from shell.nix: start again inside it.
