@@ -1,6 +1,7 @@
 const COUNCIL = 'https://sentencingcouncil.org.uk/'
 const GPL = 'https://www.gnu.org/licenses/gpl-3.0.html'
 const CODE = 'https://github.com/IzaacMammadov/mags-helper'
+const OFFENCES = 'https://www.gov.uk/guidance/criminal-justice-system-data-standards-forum-guidance'
 const LICENCE = 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'
 
 function Out({ href, children }: { href: string; children: React.ReactNode }) {
@@ -49,6 +50,10 @@ export function CopyrightInFull() {
           <li>
             <strong>Legislation:</strong> reproduced from <Out href="https://www.legislation.gov.uk/">legislation.gov.uk</Out>. ©
             Crown copyright. Contains public sector information licensed under the <Licence />.
+          </li>
+          <li>
+            <strong>Offence codes:</strong> reproduced from the Ministry of Justice’s <Out href={OFFENCES}>CJS Offence Index</Out>.
+            © Crown copyright. Contains public sector information licensed under the <Licence />.
           </li>
           <li>
             <strong>Postcodes, health bodies and social services areas:</strong> Source: Office for National Statistics licensed

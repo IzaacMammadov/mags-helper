@@ -134,6 +134,10 @@ own licences.
   builder. © Crown copyright. Contains public sector information licensed under the
   [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 - Legislation: legislation.gov.uk.
+- Offence codes: reproduced from the Ministry of Justice's
+  [CJS Offence Index](https://www.gov.uk/guidance/criminal-justice-system-data-standards-forum-guidance).
+  © Crown copyright. Contains public sector information licensed under the Open Government
+  Licence v3.0.
 - Postcodes, health bodies and social services areas: Office for National Statistics,
   licensed under the Open Government Licence v3.0. Contains OS data © Crown copyright and
   database right 2026. Contains Royal Mail data © Royal Mail copyright and database right
