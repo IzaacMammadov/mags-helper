@@ -548,10 +548,8 @@ export function custodyTitle(text: string): string {
 /** A term of custody as a phrase: "26 Weeks’ Custody" where it stands as a
  * heading, "26 weeks’ custody" in the middle of a sentence. */
 function custodyWords(term: Term, heading: boolean): string {
-  const length = `${formatTerm(term)}${term.value === 1 ? '’s' : '’'}`
-  return heading
-    ? `${length.replace(/\b[a-z]/g, (c) => c.toUpperCase())} Custody`
-    : `${length} custody`
+  const length = formatTerm(term)
+  return heading ? custodyTitle(length) : `${length}${term.value === 1 ? '’s' : '’'} custody`
 }
 
 /** A pick as it falls in the middle of a sentence spoken in court: "a high level

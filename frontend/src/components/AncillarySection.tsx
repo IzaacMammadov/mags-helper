@@ -110,9 +110,9 @@ export default function AncillarySection({
           <>
             <h3 className="mh-conds__group">Raised by these offences</h3>
             {list(raised)}
+            <h3 className="mh-conds__group">Other orders</h3>
           </>
         )}
-        <h3 className="mh-conds__group">{raised.length > 0 ? 'Other orders' : 'Orders'}</h3>
         {list(rest)}
       </div>
     </Section>

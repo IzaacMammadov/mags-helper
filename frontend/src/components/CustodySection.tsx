@@ -12,7 +12,7 @@ import {
   totalOf,
 } from '../caseSentence'
 import { listed } from '../committal'
-import { IMPOSITION, IMPOSITION_CUSTODY, IMPOSITION_SUSPENDED, TOTALITY } from '../guidance'
+import { IMPOSITION, IMPOSITION_CUSTODY } from '../guidance'
 import { formatMonths } from '../sentence'
 import { LAW, MIN_SUSPENDED_DAYS, SSO_PERIOD_MONTHS } from '../sentencingLaw'
 
@@ -34,8 +34,7 @@ const YOUTH_ORDERS = 'a youth rehabilitation order, a referral order or a detent
 
 /** What each is waiting for. */
 export const EXEMPTION_TODO: Record<AskedExemption, string> = {
-  a: 'say whether the Defendant is in custody for anything else.',
-  c: 'say whether the Defendant is detained in hospital.',
+  a: 'say whether the Defendant is in custody or detained in hospital for anything else.',
   f: 'say whether an offence was committed during one of the orders for young people.',
   g: 'say whether a court order was breached.',
   h: 'say whether suspending the sentence would put an individual at risk.',
@@ -88,12 +87,10 @@ export default function CustodySection({
   const source = exemption === 'd' ? presumed : exemptions
   const { several: more, orders, breach } = offences
   const wasCommitted = `${more ? 'at least one of the offences was' : 'the offence was'} committed while the Defendant was subject to`
-  const questions: Record<AskedExemption, { label: string; hint?: string }> = {
+  const questions: Record<AskedExemption, { label: string }> = {
     a: {
-      label: `Is the Defendant in custody for anything other than ${more ? 'these offences' : 'this offence'}?`,
-      hint: 'Serving a sentence, remanded for another offence, or committed to custody by a court. Service custody counts.',
+      label: `Is the Defendant in custody or detained in hospital for anything other than ${more ? 'these offences' : 'this offence'}?`,
     },
-    c: { label: 'Is the Defendant detained in hospital under a hospital order or direction?' },
     f: {
       label: `${more ? 'Were any of the offences' : 'Was the offence'} committed while the Defendant was subject to ${YOUTH_ORDERS}?`,
     },
@@ -109,9 +106,7 @@ export default function CustodySection({
   const because = (): string => {
     switch (exemption) {
       case 'a':
-        return `the Defendant is in custody for something other than ${more ? 'these offences' : 'this offence'}`
-      case 'c':
-        return 'the Defendant is detained in hospital under a hospital order or direction'
+        return `the Defendant is in custody or detained in hospital for something other than ${more ? 'these offences' : 'this offence'}`
       case 'd':
         return several ? 'the sentences come to more than 12 months' : 'the sentence is more than 12 months'
       case 'e':
@@ -150,13 +145,6 @@ export default function CustodySection({
       title="Custody"
       guideline={{ label: 'View overarching guideline', href: IMPOSITION }}
     >
-      {!several && assessment.has.custody && (
-        <p className="mh-hint">
-          Under the <Guide href={TOTALITY}>Totality guideline</Guide>, whatever else is imposed,
-          the total must be just and proportionate to the offending as a whole.
-        </p>
-      )}
-
       {/* What this court can impose, where the terms as set go past it. */}
       {assessment.beyond.length > 0 && (
         <div className="mh-notice mh-cd__stop" role="alert">
@@ -283,7 +271,6 @@ export default function CustodySection({
                       ? 'Is the sentence suspended, or do exceptional circumstances justify immediate custody?'
                       : 'Is the sentence suspended?'
                   }
-                  hint="A suspended sentence is a custodial sentence, and must not be imposed as a more severe form of community order."
                   options={
                     presumption === 'applies'
                       ? [
@@ -306,11 +293,9 @@ export default function CustodySection({
                 label="For how long is the sentence suspended?"
                 hint={
                   <>
-                    Under <Law href={LAW.s288.href}>{LAW.s288.text}</Law> and{' '}
-                    <Guide href={IMPOSITION_SUSPENDED}>Section 9 of the Imposition guideline</Guide>,
-                    the operational period must be at least 6 months and not more than 2 years,
-                    tailored to the length of the term, the requirements and the risk of
-                    reoffending.
+                    Under <Law href={LAW.s288.href}>{LAW.s288.text}</Law>, the operational period must be at
+                    least 6 months and not more than 2 years. It should be tailored to the length of the term,
+                    the requirements and the risk of reoffending.
                   </>
                 }
               >

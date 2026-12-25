@@ -2140,6 +2140,11 @@ a.mh-law:focus-visible {
   font-size: 16px;
   font-weight: 700;
 }
+/* What stands apart from what is above it, and there is nothing above the first in a section. */
+.mh-step__body > .mh-conds:first-child,
+.mh-step__body > .mh-conds:first-child > :first-child {
+  margin-top: 0;
+}
 .mh-conds__options {
   display: flex;
   flex-direction: column;

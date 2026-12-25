@@ -404,9 +404,9 @@ export function ssoGap(p: PriorAnswers, several: boolean): SsoGap | null {
 }
 
 /** What takes a sentence out of the presumption to suspend, each by its limb of s.277A(3) and s.264A(3). Service
- * custody, limb (b), is asked about with the rest of custody. Sentences which come to more than 12 months, limb
+ * custody, limb (b), and detention in hospital, limb (c), are asked about with the rest of custody. Sentences which come to more than 12 months, limb
  * (d), are worked out, and so is being re-sentenced for what a community order was made for, limb (e). */
-export type Exemption = 'a' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h'
+export type Exemption = 'a' | 'd' | 'e' | 'f' | 'g' | 'h'
 
 /** Those there is a question for. */
 export type AskedExemption = Exclude<Exemption, 'd' | 'e'>
@@ -430,8 +430,6 @@ export const NOTHING_KNOWN: KnownExemptions = { duringSso: false, duringCo: fals
 export function presumptionOf(
   known: KnownExemptions,
   answers: Partial<Record<AskedExemption, boolean>>,
-  /** The Defendant appears to have a mental disorder. Without one they are not detained in hospital for it. */
-  disorder: boolean,
   /** Under 21, and so may still have been under an order made for a child or young person. */
   under21: boolean,
   /** The sentences come to no more than the presumption reaches. */
@@ -450,7 +448,7 @@ export function presumptionOf(
             : null
   if (found) return { presumption: 'exempt', exemption: found, asked: [] }
   const asked: AskedExemption[] = []
-  for (const key of ['a', ...(disorder ? ['c'] : []), ...(under21 ? ['f'] : []), 'g', 'h'] as AskedExemption[]) {
+  for (const key of ['a', ...(under21 ? ['f'] : []), 'g', 'h'] as AskedExemption[]) {
     asked.push(key)
     if (answers[key] === undefined) return { presumption: 'open', exemption: null, asked }
     if (answers[key]) return { presumption: 'exempt', exemption: key, asked }
@@ -980,7 +978,6 @@ export function assessCase(input: {
       ? presumptionOf(
           input.known,
           custody.exempt ?? {},
-          defendant.mental === true,
           defendant.adult21 === false,
           newDays <= monthsToDays(PRESUMPTION.months) + 0.5,
         )

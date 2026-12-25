@@ -13,7 +13,6 @@ export const IMPOSITION_COMMUNITY = `${IMPOSITION}#header_6`
 export const IMPOSITION_LEVELS = `${IMPOSITION}#header_7`
 export const IMPOSITION_REQUIREMENTS = `${IMPOSITION}#header_8`
 export const IMPOSITION_CUSTODY = `${IMPOSITION}#header_9`
-export const IMPOSITION_SUSPENDED = `${IMPOSITION}#header_10`
 
 /** Reduction in sentence for a guilty plea. */
 export const GUILTY_PLEA = `${COUNCIL}/guidelines/reduction-in-sentence-for-a-guilty-plea-first-hearing-on-or-after-1-june-2017/`

@@ -671,15 +671,14 @@ function notSuspended(script: Script, exemption: Exemption | null, several: bool
     switch (exemption) {
       case 'a':
         return (
-          script.choice('exempt-custody', 'The Defendant is in custody —', [
+          script.choice('exempt-custody', 'The Defendant is —', [
             { value: 'you are serving a custodial sentence', label: 'serving a custodial sentence' },
             { value: 'you have been remanded in custody', label: 'remanded in custody for another offence' },
             { value: 'you have been committed to custody by an order of a court', label: 'committed to custody by an order of a court' },
             { value: 'you are in service custody', label: 'in service custody' },
+            { value: 'you are subject to a hospital order', label: 'detained in hospital under a hospital order or direction' },
           ]) ?? ''
         )
-      case 'c':
-        return 'you are subject to a hospital order'
       case 'e':
         return 'you were subject to a relevant court order, and the court is re-sentencing you'
       case 'f':
