@@ -1,4 +1,5 @@
 import { CopyrightInFull } from '../components/Copyright'
+import { CODE } from '../site'
 
 const EMAIL = 'izaac.mammadov.jp@ejudiciary.net'
 
@@ -26,7 +27,12 @@ export default function AboutTab({ onSentencing }: { onSentencing: () => void })
         </p>
         <p>
           This website was created by Izaac Mammadov JP. All feedback (positive and negative) is very welcome by emailing{' '}
-          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. The more tech-savvy are welcome to create Issues or Pull Requests on
+          GitHub{' '}
+          <a href={CODE} target="_blank" rel="noopener noreferrer">
+            here
+          </a>
+          .
         </p>
       </div>
       <CopyrightInFull />

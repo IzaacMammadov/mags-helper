@@ -1,6 +1,7 @@
+import { CODE } from '../site'
+
 const COUNCIL = 'https://sentencingcouncil.org.uk/'
 const GPL = 'https://www.gnu.org/licenses/gpl-3.0.html'
-const CODE = 'https://github.com/IzaacMammadov/mags-helper'
 const OFFENCES = 'https://www.gov.uk/guidance/criminal-justice-system-data-standards-forum-guidance'
 const LICENCE = 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'
 
