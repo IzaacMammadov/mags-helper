@@ -114,7 +114,10 @@ server, which answers as the page does; the page does not use it.
 
 ## Sources
 
-- Sentencing guidelines, and the wording of pronouncements: the Sentencing Council.
+- Sentencing guidelines, and the wording of pronouncements: reproduced from the
+  [Sentencing Council](https://sentencingcouncil.org.uk/)'s guidelines and pronouncement
+  builder. © Crown copyright. Contains public sector information licensed under the
+  [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 - Legislation: legislation.gov.uk.
 - Postcodes, health bodies and social services areas: Office for National Statistics,
   licensed under the Open Government Licence v3.0. Contains OS data © Crown copyright and
