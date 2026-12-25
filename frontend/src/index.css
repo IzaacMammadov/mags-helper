@@ -4464,8 +4464,22 @@ a.mh-law:focus-visible {
 .mh-sec .mh-form:first-child {
   margin-top: 0;
 }
-.mh-form__said {
-  margin: 0;
+/* Under a sum of money and level with its box, which stands after the pound sign. */
+.mh-form__for {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mh-form__for::before {
+  content: '£';
+  visibility: hidden;
+  font-size: var(--type);
+  font-weight: 650;
+}
+.mh-form__for > .mh-textline {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
 }
 .mh-form__with {
   display: flex;
@@ -4507,9 +4521,14 @@ a.mh-law:focus-visible {
 .mh-sec--tight > .mh-gridwrap {
   margin-top: 18px;
 }
-/* The reasons picked in the box which asks for them. */
-.mh-form .mh-notice .mh-ticks,
+/* The reasons, in the box which asks for them, as wide as its words can be. */
+.mh-form .mh-notice {
+  display: flex;
+  flex-direction: column;
+}
 .mh-form .mh-notice .mh-textline {
+  align-self: stretch;
+  width: auto;
   margin-top: 10px;
 }
 /* What it all comes to: each sum in its own tile, and the total in the colour of the part. */

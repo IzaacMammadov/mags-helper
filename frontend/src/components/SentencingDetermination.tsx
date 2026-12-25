@@ -1362,12 +1362,14 @@ export default function SentencingDetermination({
       }
       if (withDuty && money.duty == null) need('duty', 'Financial orders', 'say what unpaid duty is ordered, or that there is none.', TARGET.money, undefined, 'money-duty')
       if (money.costs === null) need('costs', 'Financial orders', 'say what prosecution costs are ordered, or that there are none.', TARGET.money, undefined, 'money-costs')
-      else if (assessment.full.total > 0 && paid.every(({ key }) => compensationSettled(money, key)) && !(withDuty && money.duty == null) && !(assessment.has.fine && money.income === null)) {
-        const cuttable = reducible(assessment.full)
+      // Asked from the start, though what can be reduced, and to what, is not known until everything else is.
+      const all = money.costs !== null && paid.every(({ key }) => compensationSettled(money, key)) && !(withDuty && money.duty == null) && !(assessment.has.fine && money.income === null)
+      if (!all || assessment.full.total > 0) {
+        const cuttable = !all || reducible(assessment.full)
         if ((money.limited ?? null) === null) need('limited', 'Financial orders', 'say whether the total amount is reduced due to limited means.', TARGET.money, undefined, 'money-limited')
         else if (cuttable && money.limited && money.able == null) need('able', 'Financial orders', 'enter the total amount the Defendant is able to pay.', TARGET.money, undefined, 'money-able')
-        else if (cuttable && money.limited && money.able! >= assessment.full.total) need('able', 'Financial orders', `enter an amount which is less than the total of ${pounds(assessment.full.total)}.`, TARGET.money, undefined, 'money-able')
-        else if (assessment.due.total > 0 && assessment.payment === null) need('payment', 'Financial orders', 'say whether a deduction from benefits order or an attachment of earnings order is made.', TARGET.money, undefined, 'money-payment')
+        else if (all && cuttable && money.limited && money.able! >= assessment.full.total) need('able', 'Financial orders', `enter an amount which is less than the total of ${pounds(assessment.full.total)}.`, TARGET.money, undefined, 'money-able')
+        if (assessment.payment === null && !(all && assessment.due.total === 0)) need('payment', 'Financial orders', 'say whether a deduction from benefits order or an attachment of earnings order is made.', TARGET.money, undefined, 'money-payment')
       }
       for (const gap of ancillaryGaps(context, ancillary)) need(gap.key, gap.name, gap.todo, TARGET.ancillary, undefined, gap.key)
     }
@@ -1637,20 +1639,17 @@ export default function SentencingDetermination({
     return own && alike.length > 1 ? `${title}, ${ordinal(alike.indexOf(own))} offence` : title
   }
 
-  /** A sum, and what it is reduced to where the Defendant's means are limited. */
+  /** A sum as it is to be paid, and what it was before limited means took anything off it. */
   function sum(now: number, was: number): string {
-    return now < was ? `${pounds(was)} reduced to ${pounds(now)}` : pounds(was)
+    return now < was ? `${pounds(now)} (reduced from ${pounds(was)} due to means)` : pounds(was)
   }
-  /** A sentence as it was first set, and each thing which then reduced it: "£120 reduced to £80 due to guilty plea, then
-   * to £52 due to limited means". */
+  /** A sentence as it ends up, and what reduced it: "£102 (reduced from £180 to £120 due to guilty plea, then due to
+   * means)". */
   function reductions(first: string, ...steps: [to: string, why: string][]): string {
-    let last = first
-    const said: string[] = []
-    for (const [to, why] of steps) {
-      if (to !== last) said.push(`${said.length === 0 ? ' reduced' : ', then'} to ${to} due to ${why}`)
-      last = to
-    }
-    return first + said.join('')
+    const cuts = steps.filter(([to], i) => to !== (i === 0 ? first : steps[i - 1][0]))
+    if (cuts.length === 0) return first
+    const why = cuts.map(([to, why], i) => `${i < cuts.length - 1 ? `to ${to} ` : ''}due to ${why}`)
+    return `${cuts[cuts.length - 1][0]} (reduced from ${first} ${why.join(', then ')})`
   }
   /** What else the offence carries, in the same line as its sentence. */
   function withCompensation(key: string): string {
@@ -1658,11 +1657,7 @@ export default function SentencingDetermination({
     if (!was) return ''
     const now = assessment.due.compensation[key] ?? 0
     const to = (money.compensationFor[key] ?? '').trim().replace(/[.;,]+$/, '')
-    return `, with compensation of ${sumWhy(now, was)}${to && `${now < was ? ',' : ''} to ${to}`}`
-  }
-  /** The same where it stands by itself, with why. */
-  function sumWhy(now: number, was: number): string {
-    return sum(now, was) + (now < was ? ' due to limited means' : '')
+    return `, with compensation of ${sum(now, was)}${to && ` to ${to}`}`
   }
 
   /** The total, where there is anything to pay, as a heading ends. */
@@ -1688,7 +1683,7 @@ export default function SentencingDetermination({
             : doneAboutSso === 'reduced'
               ? `activate with a lesser term of ${prior.ssoReducedTerm ? formatTerm(prior.ssoReducedTerm) : ''}`
               : doneAboutSso === 'fine'
-                ? `do not activate; fine ${sumWhy(assessment.breachFine, prior.ssoFine ?? 0)}`
+                ? `do not activate; fine ${sum(assessment.breachFine, prior.ssoFine ?? 0)}`
                 : `do not activate; ${listed([...ssoExtensions(prior), ...(imposedMore.length > 0 ? [`impose the following ${imposedMore.length === 1 ? 'requirement' : 'requirements'}`] : [])])}`
         add('sso', <><strong>{SSO_LABEL}</strong> ({ssoTitle}) — {what}, under <Law href={LAW.sch16para13.href}>{LAW.sch16para13.text}</Law>{imposedMore.length > 0 ? <>:<RequirementList made={imposedMore} /></> : '.'}</>)
       }
@@ -1708,7 +1703,7 @@ export default function SentencingDetermination({
           ...(withDuty ? [`unpaid duty ${pounds(full.duty)}`] : []),
           `costs ${sum(due.costs, full.costs)}`,
         ]
-        add('money', <>Total to pay {sumWhy(due.total, full.total)} — {parts.join(', ')}.</>)
+        add('money', <>Total to pay {sum(due.total, full.total)} — {parts.join(', ')}.</>)
       }
       if (due.total > 0 && payment && payment !== 'none') {
         const law = sumOf(due.compensation) > 0 ? LAW.ca7A : LAW.caPart3
@@ -1891,11 +1886,12 @@ export default function SentencingDetermination({
           const set = r.custody
             ? `custody of ${reductions(r.custody.before, [r.custody.text, 'guilty plea'])}`
             : r.fine
-              ? `${assessment.excise.includes(r.matter.key) ? `${r.matter.kind === 'charge' ? '' : 'an '}excise penalty` : `${r.matter.kind === 'charge' ? '' : 'a '}fine`} of ${reductions(pounds(r.fine.beforePlea), [pounds(r.fine.afterPlea), 'guilty plea'], [pounds(assessment.due.fines[r.matter.key] ?? 0), 'limited means'])}`
+              ? `${assessment.excise.includes(r.matter.key) ? `${r.matter.kind === 'charge' ? '' : 'an '}excise penalty` : `${r.matter.kind === 'charge' ? '' : 'a '}fine`} of ${reductions(pounds(r.fine.beforePlea), [pounds(r.fine.afterPlea), 'guilty plea'], [pounds(assessment.due.fines[r.matter.key] ?? 0), 'means'])}`
               : r.pick
-                ? sayPick(r.pick) + (r.withOrder?.fine ? ` and a fine of ${reductions(pounds(r.withOrder.fine.beforePlea), [pounds(r.withOrder.fine.afterPlea), 'guilty plea'], [pounds(assessment.due.fines[r.matter.key] ?? 0), 'limited means'])}` : '')
+                ? sayPick(r.pick) + (r.withOrder?.fine ? ` and a fine of ${reductions(pounds(r.withOrder.fine.beforePlea), [pounds(r.withOrder.fine.afterPlea), 'guilty plea'], [pounds(assessment.due.fines[r.matter.key] ?? 0), 'means'])}` : '')
                 : ''
-          const what = r.sentence.plea?.byType ? `${set} (guilty plea taken into account by changing type of sentence)` : set
+          const byType = 'guilty plea taken into account by changing type of sentence'
+          const what = !r.sentence.plea?.byType ? set : set.endsWith(')') ? set.replace(/\)$/, `; ${byType})`) : `${set} (${byType})`
           const law = r.matter.kind === 'co' ? LAW.sch10para23 : LAW.sch2para5
           add(r.matter.key, <><strong>{r.matter.label}</strong> ({titleOf(r.matter.key, r.matter.offence.title)}) — {r.matter.kind === 'charge' ? what : <>{r.matter.key === revokedBy && 'revoke the order and '}re-sentence to {what}, under <Law href={law.href}>{law.text}</Law></>}{withCompensation(r.matter.key)}.</>)
         }

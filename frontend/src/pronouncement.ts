@@ -80,8 +80,8 @@ import { dateInWords, hoursInWords, hoursPronounced } from './hours'
 import { lastDay, lastOfDays } from './periods'
 import { fieldsAsked, imposed, type RequirementDef, type RequirementId, type RequirementState } from './requirements'
 import { ownFactors, formatMonths, reductionOf, reductionWords, severity, type MatterSentence } from './sentence'
-import { WHY_NOT } from './compensation'
-import { asCause, cameTo, capital, categorisedAs, type Found, itemised, listed, ONLY, ownFactor, reducedBy, saySentence, shortFactor } from './offenceSaid'
+import { whyNone } from './compensation'
+import { asCause, cameTo, capital, categorisedAs, type Found, itemised, listed, ONLY, ownFactor, reducedBy, saySentence, shortFactor, toYou } from './offenceSaid'
 import { formatTerm, type Length } from './sso'
 import { UNJUST } from './ssoBreach'
 
@@ -602,6 +602,9 @@ function reached(script: Script, input: PronouncementInput, r: MatterResult): st
     .join(' ')
 }
 
+/** Why it is reduced: 1/3 is for a plea at the first opportunity, and what is less for one after it. */
+const forGuilt = (s: MatterSentence): string => `because of your ${reductionOf(s) > 0.33 ? 'early ' : ''}guilty plea`
+
 /** What a guilty plea took off a sentence which is not a sum of money, or that it is in the type of sentence already. */
 function forPlea({ sentence: s, pick, custody }: MatterResult): string[] {
   if (s.plea?.byType) return ['We have taken your guilty plea into account by changing the type of sentence.']
@@ -610,8 +613,8 @@ function forPlea({ sentence: s, pick, custody }: MatterResult): string[] {
   const by = `We have reduced this by ${reductionWords(s)}`
   return [
     custody
-      ? `${by} to ${custody.text} because you pleaded guilty.`
-      : `${by} because you pleaded guilty. If you had not, it would have been a more onerous order.`,
+      ? `${by} to ${custody.text} ${forGuilt(s)}.`
+      : `${by} ${forGuilt(s)}. Without that, it would have been a more onerous order.`,
   ]
 }
 
@@ -977,7 +980,42 @@ const onerousText = (def: RequirementDef, state: RequirementState, today: Date):
     ? `You must carry out ${Number(state.values.more) === 1 ? 'one additional hour' : `an additional ${state.values.more} hours`} of unpaid work in the community as instructed by your responsible officer. ${Number(state.values.more) === 1 ? 'This hour' : 'These hours'} must be completed as soon as possible and before the end of the order.`
     : requirementText(def, state, true, today)
 
-function priorParts(input: PronouncementInput): Part[] {
+/** "2 counts of Theft from a shop and 1 count of Common assault". */
+const countsOf = (titles: string[]): string =>
+  itemised(
+    [...new Set(titles)].map((title) => {
+      const n = titles.filter((t) => t === title).length
+      return `${n} ${n === 1 ? 'count' : 'counts'} of ${title}`
+    }),
+  )
+
+/** What the Defendant is being sentenced for, which opens the pronouncement: every charge dealt with today, those taking no
+ * separate penalty among them, and each earlier order that is. */
+function openingPart(input: PronouncementInput): Part[] {
+  const { assessment, nsp, prior, sso, co, cdsResentenced: cds } = input
+  const entered = (key: string) => Number(/^charge-(\d+)$/.exec(key)?.[1] ?? 0)
+  const charges = [
+    ...assessment.results.filter((r) => r.matter.kind === 'charge').map((r) => ({ key: r.matter.key, title: r.matter.offence.title })),
+    ...nsp.filter(isNew).map(({ key, title }) => ({ key, title })),
+  ].sort((a, b) => entered(a.key) - entered(b.key))
+  const suspended = sso && ssoAction(prior, sso) ? sso.runs.flat() : []
+  const dealing = [
+    ...(charges.length > 0 ? [`sentencing you for ${countsOf(charges.map((c) => c.title))}`] : []),
+    ...(cds.length > 0
+      ? [`re-sentencing your ${cds.length > 1 ? `${cds.length} conditional discharges` : 'conditional discharge'} ordered for ${countsOf(cds.flat())}`]
+      : []),
+    ...(co.length > 0 ? [`re-sentencing your community order imposed for ${countsOf(co)}`] : []),
+    // It is activated or left to run, and not sentenced again.
+    ...(suspended.length > 0 ? [`dealing with your suspended sentence order imposed for ${countsOf(suspended.map((s) => s.title))}`] : []),
+  ]
+  if (dealing.length === 0) return []
+  const last = dealing[dealing.length - 1]
+  const all = dealing.length > 1 ? `${dealing.slice(0, -1).join(', ')}, and ${last}` : last
+  return [{ title: 'What is being sentenced', own: true, lines: [{ say: `We are ${all}.` }] }]
+}
+
+/** `opened` is that it has been said already that each of these is being sentenced again. */
+function priorParts(input: PronouncementInput, opened = false): Part[] {
   const { prior, sso } = input
   const parts: Part[] = []
 
@@ -1056,7 +1094,9 @@ function priorParts(input: PronouncementInput): Part[] {
       lines: [
         { say: 'You have been convicted of a further offence while your community order was in force.' },
         {
-          say: `We are revoking the order and re-sentencing you for the original ${input.co.length > 1 ? 'offences' : 'offence'} of ${listed(counting(input.co))}. In doing so we have taken into account how far you have complied with the order.`,
+          say: opened
+            ? 'We are revoking the order. In sentencing you again we have taken into account how far you have complied with it.'
+            : `We are revoking the order and re-sentencing you for the original ${input.co.length > 1 ? 'offences' : 'offence'} of ${listed(counting(input.co))}. In doing so we have taken into account how far you have complied with the order.`,
         },
       ],
     })
@@ -1072,7 +1112,9 @@ function priorParts(input: PronouncementInput): Part[] {
       own: true,
       lines: [
         {
-          say: `You have committed a further offence during the ${several ? 'periods of your conditional discharges' : 'period of your conditional discharge'}. We are re-sentencing you for the original ${offences.length > 1 ? 'offences' : 'offence'} of ${listed(counting(offences))}, and the conditional ${several ? `discharges${of} cease` : `discharge${of} ceases`} to have effect.`,
+          say: opened
+            ? `You have committed a further offence during the ${several ? 'periods of your conditional discharges' : 'period of your conditional discharge'}, so the conditional ${several ? `discharges${of} cease` : `discharge${of} ceases`} to have effect.`
+            : `You have committed a further offence during the ${several ? 'periods of your conditional discharges' : 'period of your conditional discharge'}. We are re-sentencing you for the original ${offences.length > 1 ? 'offences' : 'offence'} of ${listed(counting(offences))}, and the conditional ${several ? `discharges${of} cease` : `discharge${of} ceases`} to have effect.`,
         },
       ],
     })
@@ -1266,7 +1308,7 @@ function communityPart(script: Script, input: PronouncementInput, said: Set<stri
 /** What is taken off a fine for each reason, and what is then to be paid. */
 function finePaid(fine: { beforePlea: number; afterPlea: number }, due: number, s: MatterSentence, last: string, none: string): string {
   const cut = reducedBy([
-    fine.afterPlea < fine.beforePlea && `by ${reductionWords(s)} to ${pounds(fine.afterPlea)} because you pleaded guilty`,
+    fine.afterPlea < fine.beforePlea && `by ${reductionWords(s)} to ${pounds(fine.afterPlea)} ${forGuilt(s)}`,
     due > 0 && due < fine.afterPlea && `to ${pounds(due)} because of your limited means`,
   ])
   return [
@@ -1507,10 +1549,8 @@ function compensationSaid({ assessment, money }: PronouncementInput, key: string
   const was = assessment.full.compensation[key] ?? 0
   const we = of ? `For ${of}, we` : 'We'
   if (was === 0) {
-    const without = money.withoutCompensation?.[key]
-    if (without === undefined || without === 'inapplicable') return null
-    const why = WHY_NOT.flatMap(({ value, said }) => (without.why.includes(value) ? (said ?? ownFactor(without.other ?? '')) : []))
-    return `${we} do not order you to pay compensation because ${itemised(why)}.`
+    const why = whyNone(money, key)
+    return why?.trim() ? `${we} do not order you to pay compensation because ${toYou(ownFactor(why))}.` : null
   }
   const now = assessment.due.compensation[key] ?? 0
   const to = (money.compensationFor[key] ?? '').trim().replace(/[.,;]+$/, '')
@@ -3060,7 +3100,7 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
     }
 
     case 'sentence': {
-      const parts: Part[] = [...detainedParts(script, input), ...priorParts(input)]
+      const parts: Part[] = [...openingPart(input), ...detainedParts(script, input), ...priorParts(input, true)]
       const main = assessment.has.custody ? 'custody' : assessment.has.community ? 'community' : 'lesser'
       // Each guideline is named once.
       const said = new Set<string>()

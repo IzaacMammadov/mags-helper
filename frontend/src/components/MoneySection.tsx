@@ -3,9 +3,8 @@ import Guide from './Guide'
 import Law from './Law'
 import Section, { Field, Money, Options, Text, YesNo } from './Section'
 import Notice from './Notice'
-import TickList from './TickList'
-import { compensationSettled, WHY_NOT, type WithoutCompensation } from '../compensation'
-import { finesPayable, meansSettled, type CaseAssessment, type MoneyAnswers } from '../caseSentence'
+import { compensationSettled, whyNone, type WithoutCompensation } from '../compensation'
+import { finesPayable, type CaseAssessment, type MoneyAnswers } from '../caseSentence'
 import { fineQuestions, mattersNamed } from '../fineQuestions'
 import { reducible, sumOf } from '../means'
 import {
@@ -68,16 +67,28 @@ export default function MoneySection({
     ...assessment.results.map((r) => ({ key: r.matter.key, label: r.matter.label, title: r.matter.offence.title })),
     ...passed,
   ].sort((a, b) => entered(a.key) - entered(b.key))
-  const given = Object.values(value.withoutCompensation ?? {}).find((w) => typeof w === 'object')
+  const given = compensable.map(({ key }) => whyNone(value, key)).find((why) => why) ?? ''
   // Nothing can be said of the total until each part of it has been.
   const estimate = value.income === null ? 0 : likelyAble(weeklyIncome(value.income, value.period))
-  const totalled = value.costs !== null && compensable.every(({ key }) => compensationSettled(value, key)) && (!withDuty || value.duty != null) && (fines.length === 0 || value.income !== null) && full.total > 0
+  const answered = value.costs !== null && compensable.every(({ key }) => compensationSettled(value, key)) && (!withDuty || value.duty != null) && (fines.length === 0 || value.income !== null)
+  const totalled = answered && full.total > 0
   // Those the surcharge is charged on, by name where others are fined which it is not charged on.
   const counted = fines.filter((r) => surcharged.includes(r.matter.key))
   const chargedOn =
     counted.length === fines.length
       ? 'the fines'
       : `the ${counted.length > 1 ? 'fines' : 'fine'} for ${mattersNamed(counted.map((r) => r.matter.label))}`
+  // Everything is asked from the start, but where it turns out that there is nothing to pay.
+  const payable = !answered || full.total > 0
+  // What the surcharge is, in the small print under it.
+  const chargedAs =
+    full.surcharge.basis === 'none'
+      ? 'not payable'
+      : full.surcharge.basis !== 'fine'
+        ? SURCHARGE_BASIS_LABEL[full.surcharge.basis].toLowerCase()
+        : full.surcharge.amount >= SURCHARGE.fineMost
+          ? 'the maximum'
+          : `${SURCHARGE.finePercent}% of ${chargedOn}`
   const questions = fineQuestions(assessment.results, value)
   const onlyExcise = excise.length > 0 && excise.length === fines.length
   const stuck = totalled && value.limited === true && (!reducible(full) || (value.able != null && due.total > value.able))
@@ -214,14 +225,14 @@ export default function MoneySection({
         {compensable.map(({ key, label, title }) => {
           const id = `money-comp-${key}`
           const without = value.withoutCompensation?.[key]
-          const unordered = typeof without === 'object' ? without : null
+          const none = whyNone(value, key)
           // An amount, or why there is none: the one takes the place of the other.
-          const settle = (amount: number | null, none?: WithoutCompensation) => {
+          const settle = (amount: number | null, instead?: WithoutCompensation) => {
             const { [key]: _amount, ...amounts } = value.compensation
             const { [key]: _none, ...rest } = value.withoutCompensation ?? {}
             onChange({
               compensation: amount ? { ...amounts, [key]: amount } : amounts,
-              withoutCompensation: none ? { ...rest, [key]: none } : rest,
+              withoutCompensation: instead ? { ...rest, [key]: instead } : rest,
             })
           }
           return (
@@ -239,53 +250,41 @@ export default function MoneySection({
                     },
                     {
                       label: 'Compensation Not Ordered',
-                      on: unordered !== null,
+                      on: none !== null,
                       // The reasons begin as those given for another offence, which they mostly are.
-                      onPress: () => settle(null, unordered ? undefined : (given ?? { why: [] })),
+                      onPress: () => settle(null, none === null ? { why: given } : undefined),
                     },
                   ]}
                   labelledBy={id}
                 />
                 {(value.compensation[key] ?? 0) > 0 && (
-                  <Text
-                    id={`${id}-for`}
-                    value={value.compensationFor[key] ?? ''}
-                    onChange={(text) => onChange({ compensationFor: { ...value.compensationFor, [key]: text } })}
-                    placeholder="To whom, and for what — e.g. Tesco, for the goods taken"
-                    labelledBy={id}
-                  />
+                  <div className="mh-form__for">
+                    <Text
+                      id={`${id}-for`}
+                      value={value.compensationFor[key] ?? ''}
+                      onChange={(text) => onChange({ compensationFor: { ...value.compensationFor, [key]: text } })}
+                      placeholder="To whom, and for what — e.g. Tesco, for the goods taken"
+                      labelledBy={id}
+                    />
+                  </div>
                 )}
               </Field>
-              {unordered && (
+              {none !== null && (
                 <div className="mh-notice" role="status">
                   <p className="mh-notice__title">
                     <span aria-hidden="true">⚠</span>
-                    <span id={`${id}-why`}>
+                    <span id={`${id}-law`}>
                       Under <Law href={LAW.s55.href}>{LAW.s55.text}</Law>, you must give reasons for not ordering
                       compensation.
                     </span>
                   </p>
-                  <TickList
-                    compact
-                    items={WHY_NOT.map((w) => ({ key: w.value, label: w.label }))}
-                    selected={unordered.why}
-                    onToggle={(why) =>
-                      settle(null, {
-                        ...unordered,
-                        why: unordered.why.includes(why) ? unordered.why.filter((w) => w !== why) : [...unordered.why, why],
-                      })
-                    }
-                    labelledBy={`${id}-why`}
+                  <Text
+                    id={`${id}-why`}
+                    value={none}
+                    onChange={(why) => settle(null, { why })}
+                    placeholder="e.g. the loss has already been made good"
+                    labelledBy={`${id}-law`}
                   />
-                  {unordered.why.includes('other') && (
-                    <Text
-                      id={`${id}-other`}
-                      value={unordered.other ?? ''}
-                      onChange={(other) => settle(null, { ...unordered, other })}
-                      placeholder="Specify the other reason — e.g. the insurer has already paid"
-                      labelledBy={`${id}-why`}
-                    />
-                  )}
                 </div>
               )}
             </Fragment>
@@ -294,28 +293,6 @@ export default function MoneySection({
       </div>
 
       <div className="mh-form">
-      {!ordering && (
-        <div className="mh-ask">
-          <div className="mh-label">Surcharge</div>
-          <p className="mh-form__said">
-            {surcharge.basis === 'none' ? (
-              'No surcharge is payable on the sentence as it stands.'
-            ) : (
-              <>
-                <strong>
-                  {surcharge.amount < full.surcharge.amount
-                    ? `${pounds(full.surcharge.amount)} reduced to ${pounds(surcharge.amount)}`
-                    : pounds(surcharge.amount)}
-                </strong>{' '}
-                — {SURCHARGE_BASIS_LABEL[surcharge.basis].toLowerCase()}
-                {surcharge.basis === 'fine' && `: ${SURCHARGE.finePercent}% of ${chargedOn}, to a maximum of ${pounds(SURCHARGE.fineMost)}`}
-                .
-              </>
-            )}
-          </p>
-        </div>
-      )}
-
       {withDuty && (
         <Field id="money-duty" label="What unpaid duty is ordered?">
           <Money
@@ -349,7 +326,7 @@ export default function MoneySection({
         />
       </Field>
 
-      {totalled && (
+      {payable && (
         <YesNo
           id="money-limited"
           label="Should the total amount be reduced due to limited means?"
@@ -357,7 +334,7 @@ export default function MoneySection({
           onChange={(limited) => onChange({ limited })}
         />
       )}
-      {totalled && reducible(full) && value.limited && (
+      {payable && (!totalled || reducible(full)) && value.limited && (
         <Field id="money-able" label="What is the total amount the Defendant is able to pay?">
           <div className="mh-form__with">
             <Money
@@ -395,7 +372,7 @@ export default function MoneySection({
         </div>
       )}
 
-      {totalled && meansSettled(value, full) && due.total > 0 && (
+      {payable && !(totalled && due.total === 0) && (
         <>
           <div className="mh-sec__after">
             {sumOf(due.compensation) > 0 ? (
@@ -444,6 +421,7 @@ export default function MoneySection({
         ).filter(([key]) => !ordering || (key !== 'Fines' && key !== 'Surcharge')).map(([key, amount, was]) => (
           <div className={'mh-totals__item' + (key === TOTAL ? ' mh-totals__item--all' : '')} key={key}>
             <span className="mh-totals__key">{key}</span> <strong>{pounds(amount)}</strong>
+            {key === 'Surcharge' && <span className="mh-totals__was"> {chargedAs}</span>}
             {amount < was && <span className="mh-totals__was"> reduced from {pounds(was)}</span>}
           </div>
         ))}

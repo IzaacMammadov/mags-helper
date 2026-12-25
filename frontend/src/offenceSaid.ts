@@ -174,3 +174,15 @@ export const reducedBy = (cuts: (string | false)[]): string | null => {
   const each = cuts.filter((c) => c !== false)
   return each.length > 0 ? `We have reduced this ${each.join(', and then ')}.` : null
 }
+
+const YOUR_VERB: Record<string, string> = { has: 'have', is: 'are', was: 'were', does: 'do' }
+
+/** What is typed of the Defendant, as it is said to them: "the Defendant has no means" as "you have no means". Left as it is
+ * where it goes on to speak of them as "they", since who that is cannot be told. */
+export function toYou(text: string): string {
+  if (/\b(they|them|their|he|him|his|she|her)\b/i.test(text)) return text
+  return text
+    .replace(/\bthe (?:defendant|offender)[’']s\b/gi, 'your')
+    .replace(/\bthe (?:defendant|offender) (has|is|was|does)(n[’']t)?\b/gi, (_, verb: string, not = '') => `you ${YOUR_VERB[verb.toLowerCase()]}${not}`)
+    .replace(/\bthe (?:defendant|offender)\b/gi, 'you')
+}

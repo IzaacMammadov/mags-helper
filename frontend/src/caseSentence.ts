@@ -1,5 +1,5 @@
 import type { WithoutCompensation } from './compensation'
-import { type Payable, reducible, sumOf, withinMeans } from './means'
+import { type Payable, sumOf, withinMeans } from './means'
 import { borrowed } from './analogous'
 import type { Category } from './category'
 import { creditOver, isShort, type Minimum } from './minimum'
@@ -589,10 +589,6 @@ export interface MoneyAnswers {
   /** The vehicle excise duty left unpaid; null until the bench says, 0 for none. */
   duty?: number | null
 }
-
-/** Whether it has been said if the total is reduced, and to what where any of it can be. */
-export const meansSettled = ({ limited, able }: MoneyAnswers, full: Payable<SurchargeBasis>): boolean =>
-  limited === false || (limited === true && (!reducible(full) || (able != null && able < full.total)))
 
 export const NO_MONEY: MoneyAnswers = {
   income: null,
