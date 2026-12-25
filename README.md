@@ -1,8 +1,8 @@
 # MagsHelper
 
 An unofficial tool to assist judicial office holders, legal advisers and advocates in the
-Magistrates' Court. Its first tool is for sentencing adults, from the charges to the
-pronouncement.
+Magistrates' Court in England and Wales. Its first tool is for sentencing adults, from the
+charges to the pronouncement.
 
 Nothing entered leaves the reader's device.
 
@@ -111,6 +111,21 @@ server, which answers as the page does; the page does not use it.
 
 - `CJS_Codes.csv` gives each offence's legislation, class, custodial indicator and so on.
   It gives no sentences: those are from the guidelines.
+
+## Licence
+
+© 2026 Izaac Mammadov.
+
+The design, text and code are free software: you can redistribute them and/or modify them
+under the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version. The full
+text is in [`LICENSE`](LICENSE).
+
+They are distributed in the hope that they will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+This does not cover the material set out under Sources, which belongs to others and keeps its
+own licences.
 
 ## Sources
 

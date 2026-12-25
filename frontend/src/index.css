@@ -437,7 +437,8 @@ a {
   /* The page gives them the width they need, and is where it always was once there is more than that. What is in the
      masthead keeps in line with it. */
   .mh-masthead .mh-container,
-  .mh-main {
+  .mh-main,
+  .mh-footer {
     max-width: min(1120px, calc(100% - 206px));
     margin-left: max(206px, calc((100% - 1120px) / 2));
   }
@@ -4592,6 +4593,26 @@ a.mh-law:focus-visible {
 }
 .mh-about a {
   overflow-wrap: anywhere;
+}
+.mh-about ul {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.mh-about li + li {
+  margin-top: 8px;
+}
+.mh-step__panel + .mh-step__panel:has(> .mh-about) {
+  margin-top: 26px;
+}
+/* ---- The foot of every page ------------------------------------------------ */
+.mh-footer p {
+  margin: 0;
+  padding: 16px 0 28px;
+  font-size: 14px;
+  line-height: 1.5;
+  border-top: 1px solid var(--border-strong);
 }
 /* A link to one of the tools, which opens it here. */
 .mh-about__link {

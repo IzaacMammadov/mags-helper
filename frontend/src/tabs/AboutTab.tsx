@@ -1,3 +1,5 @@
+import { CopyrightInFull } from '../components/Copyright'
+
 const EMAIL = 'izaac.mammadov.jp@ejudiciary.net'
 
 /** What the site is, who made it and how to reach them. */
@@ -8,7 +10,7 @@ export default function AboutTab({ onSentencing }: { onSentencing: () => void })
       <div className="mh-step__panel mh-about">
         <p>
           MagsHelper is an unofficial tool to assist judicial office holders, legal advisers and advocates in the
-          Magistrates’ Court.
+          Magistrates’ Court in England and Wales.
         </p>
         <p>
           Currently the only tool is for{' '}
@@ -27,6 +29,7 @@ export default function AboutTab({ onSentencing }: { onSentencing: () => void })
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
         </p>
       </div>
+      <CopyrightInFull />
     </>
   )
 }

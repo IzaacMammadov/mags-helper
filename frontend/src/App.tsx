@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import AboutTab from './tabs/AboutTab'
 import SentencingTab from './tabs/SentencingTab'
 import Brand from './components/Brand'
+import { CopyrightLine } from './components/Copyright'
 import MissingMarks from './components/MissingMarks'
 import ThemeToggle from './components/ThemeToggle'
 import { flushSync } from 'react-dom'
@@ -245,6 +246,7 @@ function App() {
             </CaseProvider>
           </MissingMarks>
         </main>
+        <CopyrightLine />
       </div>
     </>
   )

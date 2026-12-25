@@ -1,6 +1,31 @@
 /** How alike two lines of words are, out of 100, however the words are ordered and allowing for
- * misspelling: the "weighted ratio" of the RapidFuzz library (MIT licence, © Max Bachmann),
+ * misspelling: the "weighted ratio" of the RapidFuzz library,
  * worked out here so that what is searched for need not be sent anywhere to be. */
+
+/*! The scoring follows RapidFuzz (https://github.com/rapidfuzz/RapidFuzz), whose licence is:
+ *
+ * Copyright © 2020-present Max Bachmann
+ * Copyright © 2011 Adam Cohen
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
 
 /** Letters as numbers below this, so that a table can be kept of them. */
 const LETTERS = 512
