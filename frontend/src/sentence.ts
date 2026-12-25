@@ -536,6 +536,10 @@ export function describeKind(pick: Pick): string {
   return pick.disposal === 'fine' ? `Band ${pick.band} Fine` : describePick(pick)
 }
 
+/** A pick as it stands in brackets beside the name of what it is picked in: "Band C Fine 150% RWI". */
+export const pickShort = (pick: Pick): string =>
+  pick.disposal === 'fine' ? `Band ${pick.band} Fine ${pick.percent}% RWI` : describePick(pick)
+
 /** A pick in words, as it would be said. */
 export function describePick(pick: Pick): string {
   switch (pick.disposal) {
@@ -619,19 +623,19 @@ export interface Plea {
   byType?: boolean
 }
 
-/** The most there is: one-third, which the scale shows as 33%. */
+/** The most there is: 1/3, which the scale shows as 33%. */
 export const FULL_CREDIT = 33
 
-/** The share of the sentence taken off. One-third is a third exactly, as the
+/** The share of the sentence taken off. 1/3 is a third exactly, as the
  * Council's calculators make it, and not thirty-three hundredths. */
 export function pleaFraction(plea: Plea | null): number {
   if (!plea) return 0
   return plea.percent >= FULL_CREDIT ? 1 / 3 : plea.percent / 100
 }
 
-/** A share of a sentence as it is said: a percentage, but for one-third, which 33% is not. */
+/** A share of a sentence as it is said: a percentage, but for 1/3, which 33% is not. */
 export function fractionWords(fraction: number): string {
-  return Math.abs(fraction - 1 / 3) < 1e-9 ? 'one-third' : `${Math.round(fraction * 1000) / 10}%`
+  return Math.abs(fraction - 1 / 3) < 1e-9 ? '1/3' : `${Math.round(fraction * 1000) / 10}%`
 }
 
 /** A custodial term after the reduction, rounded down to the day, since a part-day is never

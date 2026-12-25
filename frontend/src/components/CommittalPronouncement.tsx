@@ -162,8 +162,9 @@ export default function CommittalPronouncement({
     details,
   )
   const co = passed.find((p) => orderKept(p.key) === 'co')
+  const coOpen = co !== undefined && co.co == null
   const missing: Missing[] = [
-    ...(co && co.co == null
+    ...(co && coOpen
       ? [
           {
             key: CO_LEFT_CHOICE,
@@ -175,7 +176,7 @@ export default function CommittalPronouncement({
           },
         ]
       : []),
-    ...(report === null
+    ...(report === null && !coOpen
       ? [
           {
             key: 'committal-psr',
@@ -186,7 +187,7 @@ export default function CommittalPronouncement({
           },
         ]
       : []),
-    ...(bail
+    ...(bail || report === null || coOpen
       ? []
       : [{ key: 'bail', label: 'Bail', todo: 'complete the bail decision.', target: 'committal-bail' }]),
   ]
@@ -217,21 +218,18 @@ export default function CommittalPronouncement({
           <CoLeftChoice value={co.co ?? null} onChange={onCoLeft} />
         </Section>
       )}
-      {licensable.length > 0 && (
+      {/* Each once what is above it has been answered. */}
+      {!coOpen && licensable.length > 0 && (
         <Section id="sentence-interim" title="Interim disqualification">
           <InterimDisqualification value={interim} onChange={setInterim} />
         </Section>
       )}
-      <CommittalReport value={report} onChange={setReport} />
-      <div id="committal-bail">
-        <BailDetermination
-          matters={matters}
-          stake={stake}
-          onDecision={reportBail}
-          lead={{ ...heading, actions }}
-          waiting={report === null || (co !== undefined && co.co == null)}
-        />
-      </div>
+      {!coOpen && <CommittalReport value={report} onChange={setReport} />}
+      {!coOpen && report !== null && (
+        <div id="committal-bail">
+          <BailDetermination matters={matters} stake={stake} onDecision={reportBail} lead={{ ...heading, actions }} />
+        </div>
+      )}
       {/* Only once the report and bail are decided: until then the wording is not
           settled. */}
       {missing.length === 0 && (

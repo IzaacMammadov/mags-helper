@@ -29,7 +29,7 @@ const ORDINARY = new Set(
   snake lizard reptile spider fish exotic wild farm livestock bitch stray pit terrier bulldog mastiff rottweiler mongrel crossbreed
   cross spaniel collie greyhound lurcher whippet poodle`.split(/\s+/),
 )
-const ordinary = (word: string): boolean => {
+export const ordinary = (word: string): boolean => {
   const w = word.toLowerCase()
   return [w, w.replace(/s$/, ''), w.replace(/es$/, ''), w.replace(/ies$/, 'y')].some((form) => ORDINARY.has(form))
 }

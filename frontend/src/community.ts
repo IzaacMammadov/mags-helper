@@ -53,7 +53,3 @@ export function canRevoke(entry: CoEntry): boolean {
  * one community order can be in force, so there is nothing to number it against. */
 export const CO_LABEL = 'Conviction during CO'
 
-/** The details it carries alongside any guideline outcome. */
-export function coFields(entry: CoEntry): [string, string][] {
-  return [['Community order for', entry.offence.title]]
-}

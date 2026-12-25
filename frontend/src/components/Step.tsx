@@ -1,5 +1,6 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useState, type SyntheticEvent } from 'react'
 import GuidelineLink from './GuidelineLink'
+import { WorkingIn } from '../inTurn'
 
 /** Which part of the hearing a step belongs to. Each has a colour of its own, which
  * the step's number, its heading and every control inside it take — so the page
@@ -25,7 +26,18 @@ export function StepTodo({
  * Whatever lies between two steps — a result, a notice — is set in beside the line,
  * level with the steps' own panels. */
 export function Steps({ children }: { children: React.ReactNode }) {
-  return <div className="mh-steps">{children}</div>
+  const [working, setWorking] = useState<string | null>(null)
+  const note = (e: SyntheticEvent) => {
+    const step = (e.target as Element).closest('.mh-step')
+    if (step) setWorking(step.id)
+  }
+  return (
+    <WorkingIn.Provider value={working}>
+      <div className="mh-steps" onClickCapture={note} onInputCapture={note} onKeyDownCapture={note}>
+        {children}
+      </div>
+    </WorkingIn.Provider>
+  )
 }
 
 /** One step of the page: its number on the line, and a panel holding its heading and

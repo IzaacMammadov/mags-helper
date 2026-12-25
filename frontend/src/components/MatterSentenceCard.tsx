@@ -38,6 +38,7 @@ import {
   custodyTitle,
   describeKind,
   describePick,
+  pickShort,
   reductionWords,
   type MatterSentence,
   type Pick,
@@ -315,20 +316,13 @@ export default function MatterSentenceCard({
       {/* The sentence, before any uplift or reduction */}
       <div className="mh-ga" id={`${id}-sentence`}>
         <SectionToggle
-          label={uplift ? 'Sentence for the Basic Offence' : 'Sentence'}
+          label={(uplift ? 'Sentence for the Basic Offence' : 'Sentence') + (s.basic ? ` (${pickShort(s.basic)})` : '')}
           open={open.sentence}
           onToggle={() => toggle('sentence')}
           todo={!s.basic}
         />
         {open.sentence && (
           <div className="mh-ga__body">
-            <p className="mh-ga__hint" id={`${id}-basic`}>
-              {uplift
-                ? 'Set the sentence the basic offence would receive, before the uplift and before any reduction for a guilty plea.'
-                : unguided && !borrowed(offence)
-                  ? 'Set the sentence to reflect the factors above, before any reduction for a guilty plea.'
-                  : 'Move from the starting point to reflect the factors above, before any reduction for a guilty plea.'}
-            </p>
             <ToConsider
               aggravating={allAggravating}
               mitigating={allMitigating}
@@ -367,6 +361,7 @@ export default function MatterSentenceCard({
             )}
             <SentencePicker
               id={`${id}-basic`}
+              label={uplift ? 'Sentence for the Basic Offence' : 'Sentence'}
               scale={scale}
               value={s.basic}
               onChange={setBasic}
@@ -404,7 +399,10 @@ export default function MatterSentenceCard({
       {uplift && (
         <div className="mh-ga" id={`${id}-uplift`}>
           <SectionToggle
-            label={uplift.kind === 'emergency' ? 'Uplift: Assault on an Emergency Worker' : 'Uplift: Racial or Religious Aggravation'}
+            label={
+              (uplift.kind === 'emergency' ? 'Uplift: Assault on an Emergency Worker' : 'Uplift: Racial or Religious Aggravation') +
+              (s.uplifted ? ` (${pickShort(s.uplifted)})` : '')
+            }
             open={open.uplift}
             onToggle={() => toggle('uplift')}
             todo={s.upliftLevel === null || !s.uplifted}
@@ -486,10 +484,13 @@ export default function MatterSentenceCard({
       <div className="mh-ga" id={`${id}-plea`}>
         <div className="mh-ga__head">
           {settled ? (
-            <p className="mh-ga__toggle mh-ga__toggle--fixed">Guilty Plea</p>
+            <p className="mh-ga__toggle mh-ga__toggle--fixed">Credit for Guilty Plea</p>
           ) : (
             <SectionToggle
-              label="Guilty Plea"
+              label={
+                'Credit for Guilty Plea' +
+                (s.plea ? ` (${s.plea.byType ? 'already taken into account' : reductionWords(s)})` : '')
+              }
               open={open.plea}
               onToggle={() => toggle('plea')}
               todo={!s.plea}

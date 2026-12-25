@@ -46,7 +46,6 @@ import {
 } from '../missing'
 import {
   asSaved,
-  breachFields,
   canResentence,
   cdsAsMade,
   dischargesOf,
@@ -59,7 +58,6 @@ import {
   CO_LABEL,
   type CoCourt,
   type CoEntry,
-  coFields,
   type CoLeft,
 } from '../community'
 import {
@@ -68,7 +66,6 @@ import {
   placeSso,
   removeSsoEntry,
   ssoAsMade,
-  ssoFields,
   ssoOutcome,
   ssoTermAsked,
   SSO_LABEL,
@@ -288,12 +285,12 @@ export default function SentencingTab() {
   const coTodo = coMissing(coActive, cos, coPending, convicted, on)
   const cdTodo = cdMissing(cdActive, cds, cdPending, convicted, on)
   const missing = [...chargesTodo, ...ssoTodo, ...coTodo, ...cdTodo]
-  // Until there is a charge that is all that is waited on: the questions about prior
-  // orders are not on the page to be answered.
-  const firstCharge = { key: 'charges', label: 'Charges', todo: 'add a charge.', target: 'charges', at: ['offence-search'] }
-  useMissingMarks('tab', entries.length > 0 ? missing : [firstCharge])
   // The charges need one thing more than having nothing outstanding: to exist.
   const chargesAnswered = entries.length > 0 && chargesTodo.length === 0
+  // Until they are answered that is all that is waited on: the questions about prior
+  // orders are not on the page to be answered.
+  const firstCharge = { key: 'charges', label: 'Charges', todo: 'add a charge.', target: 'charges', at: ['offence-search'] }
+  useMissingMarks('tab', entries.length === 0 ? [firstCharge] : chargesAnswered ? missing : chargesTodo)
   const ssoAnswered = ssoTodo.length === 0
   const coAnswered = coTodo.length === 0
   const breachesAnswered = cdTodo.length === 0
@@ -329,8 +326,8 @@ export default function SentencingTab() {
               : []
             return {
               key: `cd-${cd.id}`,
-              label: cdLabel(cd),
-              fields: [...breachFields(cd), ...outcome],
+              label: `${cdLabel(cd)} for ${cd.offence.title}`,
+              fields: outcome,
               outcome,
               order: 'cd' as const,
             }
@@ -344,8 +341,8 @@ export default function SentencingTab() {
           const outcome: OutcomeFields = ssoOutcome(sso)
           return {
             key: `sso-${sso.id}`,
-            label: SSO_LABEL,
-            fields: [...ssoFields(sso), ...outcome],
+            label: `${SSO_LABEL} for ${sso.offence.title}`,
+            fields: outcome,
             outcome,
           }
         })
@@ -357,8 +354,8 @@ export default function SentencingTab() {
           const outcome = canRevoke(co) ? (coOutcomes[co.id] ?? ([] as OutcomeFields)) : []
           return {
             key: `co-${co.id}`,
-            label: CO_LABEL,
-            fields: [...coFields(co), ...outcome],
+            label: `${CO_LABEL} for ${co.offence.title}`,
+            fields: outcome,
             outcome,
             order: 'co' as const,
           }
@@ -972,12 +969,11 @@ export default function SentencingTab() {
       )}
       </Step>
 
-      {/* Asked once there is a charge: the questions are about the offences above,
-          so there is nothing to ask them of before one is entered. The three are
-          independent of one another, so they are all asked at once rather than one
-          unlocking the next. Their answers are saved with the case, so they are
-          still there if the charge list is emptied and filled again. */}
-      {entries.length > 0 && (
+      {/* Asked once the charges are answered: the questions are about the offences above.
+          The three are independent of one another, so they are all asked at once rather than
+          one unlocking the next. Their answers are saved with the case, so they are
+          still there when another charge has been added and answered. */}
+      {chargesAnswered && (
       <Step
         id="prior"
         title="Prior orders"

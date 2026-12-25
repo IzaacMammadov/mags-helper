@@ -3,6 +3,7 @@ import SectionToggle from './SectionToggle'
 import { useCollapseOn } from '../collapse'
 import { useSaved } from '../saved'
 import { maximumSaid } from '../maximum'
+import { triedAs } from '../shopTheft'
 import { LAW } from '../sentencingLaw'
 import type { Offence } from '../types'
 
@@ -47,7 +48,7 @@ export default function OffenceInformation({
   // Build only the rows that have real content; drop anything blank or N/A.
   const rows: [string, React.ReactNode][] = []
 
-  const maximum = maximumSaid(offence)
+  const maximum = maximumSaid({ ...offence, classification: triedAs(offence) })
   if (maximum) {
     rows.push([
       'Maximum penalty',

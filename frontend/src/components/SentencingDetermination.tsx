@@ -103,9 +103,11 @@ import { CO_LABEL, type CoEntry } from '../community'
 import { assessLicence, guidelineSays, NO_DRIVING, type DrivingAnswers, type LicenceMatter } from '../driving'
 import { drivingActions } from '../drivingActions'
 import { drivingRule } from '../drivingRules'
+import { compensationGap, compensationSettled } from '../compensation'
 import { dutyUnder } from '../excise'
 import { fineQuestions } from '../fineQuestions'
 import { pounds } from '../fines'
+import { useInTurn } from '../inTurn'
 import { reducible, sumOf } from '../means'
 import type { HospitalRoute } from '../hospitalRoute'
 import { orderOpen, placePicked } from '../hospitalRoute'
@@ -197,6 +199,11 @@ const TARGET = {
   ancillary: 'sentence-ancillary',
   bail: 'sentence-bail',
 }
+
+const SHORTCUT_ID = 'sentence-shortcut'
+const INTERIM_ID = 'sentence-interim'
+/** The step bail is decided in, which stands in the target for it. */
+const BAIL_ID = 'bail'
 
 /** Cleared whenever an answer above them changes what they were given for. */
 const NO_ADMISSION = {
@@ -1268,12 +1275,13 @@ export default function SentencingDetermination({
     if (danger.risk === null) need('danger-risk', 'Dangerousness', 'say whether there is a significant risk of serious harm to members of the public.', DANGER_ID, undefined, DANGER_RISK)
     else need('danger-earlier', 'Dangerousness', 'say whether the Defendant had already been convicted of an offence listed in Schedule 14 of the Sentencing Act 2020.', DANGER_ID, undefined, DANGER_EARLIER)
   }
-  for (const w of worthAsked) if (w.value === null) need(`worth-${w.key}`, w.label, 'say whether the goods were worth more than £200.', skipping ? 'sentence-shortcut' : `sent-${w.key}`, w.title, WORTH_ID(w.key))
+  for (const w of worthAsked) if (w.value === null) need(`worth-${w.key}`, w.label, 'say whether the goods were worth more than £200.', skipping ? SHORTCUT_ID : `sent-${w.key}`, w.title, WORTH_ID(w.key))
   if (togetherAsked && togetherAsked.value === null)
-    need('worth-together', listed(togetherAsked.labels), 'say whether they were before the Magistrates’ Court together at plea, with goods worth more than £200 in total.', skipping ? 'sentence-shortcut' : `sent-${togetherAsked.keys[0]}`, undefined, TOGETHER_ID)
+    need('worth-together', listed(togetherAsked.labels), 'say whether they were before the Magistrates’ Court together at plea, with goods worth more than £200 in total.', skipping ? SHORTCUT_ID : `sent-${togetherAsked.keys[0]}`, undefined, TOGETHER_ID)
 
-  // In the order they are set out.
-  if (sentencing || ordering || conflict) {
+  // In the order they are set out, and before anything that is asked of the sentences together.
+  const unfinished = effectiveToday === null && !atReport && !halfAnswered && !powersAsked && !unsettled
+  if (sentencing || ordering || conflict || unfinished) {
     for (const { result: r } of dealtWith) {
       if (r === null) {
         if (ssoWaiting) need('sso', SSO_LABEL, ssoWaiting.todo, 'sent-sso', ssoTitle, ssoWaiting.at)
@@ -1347,18 +1355,19 @@ export default function SentencingDetermination({
         if (about === 'most' && !money.most?.[key])
           need(`most-${key}`, 'Financial orders', 'say what the maximum fine is.', TARGET.money, title, `money-most-${key}`)
       }
+      const paid = [...matters.map((m) => ({ key: m.key, label: m.label, title: m.offence.title })), ...passedCharges]
+      for (const { key, label, title } of paid) {
+        const gap = compensationGap(money, key)
+        if (gap) need(`comp-${key}`, label, gap.todo, TARGET.money, title, gap.at)
+      }
       if (withDuty && money.duty == null) need('duty', 'Financial orders', 'say what unpaid duty is ordered, or that there is none.', TARGET.money, undefined, 'money-duty')
       if (money.costs === null) need('costs', 'Financial orders', 'say what prosecution costs are ordered, or that there are none.', TARGET.money, undefined, 'money-costs')
-      else if (assessment.full.total > 0 && !(withDuty && money.duty == null) && !(assessment.has.fine && money.income === null)) {
+      else if (assessment.full.total > 0 && paid.every(({ key }) => compensationSettled(money, key)) && !(withDuty && money.duty == null) && !(assessment.has.fine && money.income === null)) {
         const cuttable = reducible(assessment.full)
         if ((money.limited ?? null) === null) need('limited', 'Financial orders', 'say whether the total amount is reduced due to limited means.', TARGET.money, undefined, 'money-limited')
         else if (cuttable && money.limited && money.able == null) need('able', 'Financial orders', 'enter the total amount the Defendant is able to pay.', TARGET.money, undefined, 'money-able')
         else if (cuttable && money.limited && money.able! >= assessment.full.total) need('able', 'Financial orders', `enter an amount which is less than the total of ${pounds(assessment.full.total)}.`, TARGET.money, undefined, 'money-able')
         else if (assessment.due.total > 0 && assessment.payment === null) need('payment', 'Financial orders', 'say whether a deduction from benefits order or an attachment of earnings order is made.', TARGET.money, undefined, 'money-payment')
-      }
-      for (const { key, title } of [...matters.map((m) => ({ key: m.key, title: m.offence.title })), ...passedCharges]) {
-        if ((money.compensation[key] ?? 0) > 0 && !money.compensationFor[key]?.trim())
-          need(`comp-${key}`, 'Financial orders', 'say to whom the compensation is paid and for what.', TARGET.money, title, `money-comp-${key}-for`)
       }
       for (const gap of ancillaryGaps(context, ancillary)) need(gap.key, gap.name, gap.todo, TARGET.ancillary, undefined, gap.key)
     }
@@ -1440,12 +1449,39 @@ export default function SentencingDetermination({
     return answer === 'yes' ? true : answer === 'no' ? false : undefined
   })
 
+  // ---- What has been reached ----
+  // The steps as they come down the page. How several terms are served is asked before a report where it settles
+  // whether the case goes up, and otherwise as part of the sentence.
+  const steps = [
+    ...(partial ? [SHORTCUT_ID] : []),
+    REPORT_SHORTCUT_ID,
+    TARGET.mental,
+    ...(partial ? [] : [SHORTCUT_ID]),
+    'nsp',
+    OFFENCES_ID,
+    ...(judged.turnsOnTerms ? [TERMS_ID] : []),
+    ADJOURN_REPORT_ID,
+    MEDICAL_REPORT_ID,
+    DANGER_ID,
+    INTERIM_ID,
+    ...(judged.turnsOnTerms ? [] : [TERMS_ID]),
+    TARGET.custody,
+    TARGET.order,
+    TARGET.money,
+    TARGET.driving,
+    TARGET.ancillary,
+    COMMITTAL_REPORT_ID,
+    BAIL_ID,
+  ]
+  const stepOf = ({ key, target }: Missing): string =>
+    // A term too short to be passed is explained, and put right, under Custody.
+    key.startsWith('short-') ? TARGET.custody : target.startsWith('sent-') ? OFFENCES_ID : target === TARGET.bail ? BAIL_ID : target
+  const reached = useInTurn(steps, missing, stepOf)
+
   // ---- The pronouncement ----
   const beforeBail = missing.filter((m) => m.key !== 'bail' && m.key !== 'committal-psr')
-  // Handed to the page's one list. What comes after the result — the report on a
-  // committal, bail — is not asked until the result stands, so it is not listed until
-  // then either.
-  useMissingMarks('sentence', beforeBail.length > 0 ? beforeBail : missing)
+  // Handed to the page's one list: only what is asked in a step that has been reached.
+  useMissingMarks('sentence', (beforeBail.length > 0 ? beforeBail : missing).filter((m) => reached(stepOf(m))))
   // Either-way offences that go up only alongside another, where the powers are sufficient.
   const alongsideOnly = plan.s14.filter((c) => ![...plan.s15, ...plan.s18].some((r) => r.label === c.label))
   const pronouncement = pronounce(
@@ -1951,13 +1987,19 @@ export default function SentencingDetermination({
     </PowersShortcut>
   )
 
-  const drivingStep = licence.results.length > 0 && (
+  const drivingStep = licence.results.length > 0 && reached(TARGET.driving) && (
     <DrivingSection
       licence={licence}
       value={driving}
       onChange={(patch) => setDriving((d) => ({ ...d, ...patch }))}
       custodyBeside={imprisoned}
     />
+  )
+
+  const termsStep = termsShown && reached(TERMS_ID) && (
+    <TermsSection assessment={judged} onChange={(patch) => setCustody((c) => ({ ...c, ...patch }))}>
+      {powersFound}
+    </TermsSection>
   )
 
   const report = (
@@ -2108,12 +2150,12 @@ export default function SentencingDetermination({
       )}
 
       {/* What that leaves to be done here, where it leaves anything. */}
-      {hospital && admissionSettled && <HospitalCommittal route={hospital} />}
-      {!partial && admissionSettled && shortcutStep}
+      {hospital && admissionSettled && reached(SHORTCUT_ID) && <HospitalCommittal route={hospital} />}
+      {!partial && admissionSettled && reached(SHORTCUT_ID) && shortcutStep}
 
-      {penaltyStep}
+      {reached('nsp') && penaltyStep}
 
-      {dealtWith.length > 0 && (
+      {dealtWith.length > 0 && reached(OFFENCES_ID) && (
         <Section
           id={OFFENCES_ID}
           title="Sentence for each offence"
@@ -2223,20 +2265,12 @@ export default function SentencingDetermination({
         </div>
       )}
 
-      {/* Where it is part of the sentence to be passed here, or where terms one after another would
-          come to more than can be. */}
-      {termsShown && (
-          <TermsSection
-            assessment={judged}
-            onChange={(patch) => setCustody((c) => ({ ...c, ...patch }))}
-          >
-            {powersFound}
-          </TermsSection>
-        )}
+      {/* Where terms one after another would come to more than can be. */}
+      {judged.turnsOnTerms && termsStep}
 
-      {reportStep && report}
+      {reportStep && reached(ADJOURN_REPORT_ID) && report}
 
-      {medicalStep && (
+      {medicalStep && reached(MEDICAL_REPORT_ID) && (
         <MedicalReport
           value={medicalReport}
           onChange={(medicalReport) => setDefendant((d) => ({ ...d, medicalReport }))}
@@ -2246,22 +2280,25 @@ export default function SentencingDetermination({
         </MedicalReport>
       )}
 
-      {dangerStep && (
+      {dangerStep && reached(DANGER_ID) && (
         <Dangerousness charges={specified.map((m) => m.label)} value={danger} known={duringSchedule14} onChange={setDanger} />
       )}
 
       {/* Wherever the case goes up, or waits on a hospital, with the licence not yet dealt with. */}
-      {waiting.length > 0 && (detaining || awaitingHospital || effectiveToday === 'commit') && (
-        <Section id="sentence-interim" title="Interim disqualification">
+      {waiting.length > 0 && (detaining || awaitingHospital || effectiveToday === 'commit') && reached(INTERIM_ID) && (
+        <Section id={INTERIM_ID} title="Interim disqualification">
           <InterimDisqualification value={interim} onChange={setInterim} />
         </Section>
       )}
+
+      {/* Where it is part of the sentence to be passed here. */}
+      {!judged.turnsOnTerms && termsStep}
 
       {/* The parts of the sentence that belong to the case as a whole, once each
           offence has its own. */}
       {(sentencing || ordering) && settled && (
         <>
-          {assessment.has.custody && (
+          {assessment.has.custody && reached(TARGET.custody) && (
             <CustodySection
               assessment={assessment}
               value={custody}
@@ -2277,7 +2314,7 @@ export default function SentencingDetermination({
               }}
             />
           )}
-          {!assessment.has.custody && assessment.toServe && (
+          {!assessment.has.custody && assessment.toServe && reached(TARGET.custody) && (
             <ActivatedCustody
               assessment={assessment}
               onChange={(patch) => setCustody((c) => ({ ...c, ...patch }))}
@@ -2286,7 +2323,7 @@ export default function SentencingDetermination({
           )}
           {!tooShort && (
             <>
-              {(assessment.order || assessment.suspended) && (
+              {(assessment.order || assessment.suspended) && reached(TARGET.order) && (
                 <OrderSection
                   kind={assessment.order ? 'community' : 'suspended'}
                   value={orderHeld}
@@ -2299,16 +2336,20 @@ export default function SentencingDetermination({
                   span={span}
                 />
               )}
-              <MoneySection
-                assessment={assessment}
-                ordering={ordering}
-                passed={passedCharges}
-                duties={duties}
-                value={money}
-                onChange={(patch) => setMoney((m) => ({ ...m, ...patch }))}
-              />
+              {reached(TARGET.money) && (
+                <MoneySection
+                  assessment={assessment}
+                  ordering={ordering}
+                  passed={passedCharges}
+                  duties={duties}
+                  value={money}
+                  onChange={(patch) => setMoney((m) => ({ ...m, ...patch }))}
+                />
+              )}
               {drivingStep}
-              <AncillarySection context={{ ...context, notified: notified.ask ? null : notified.months }} value={ancillary} onChange={setAncillary} />
+              {reached(TARGET.ancillary) && (
+                <AncillarySection context={{ ...context, notified: notified.ask ? null : notified.months }} value={ancillary} onChange={setAncillary} />
+              )}
             </>
           )}
         </>
@@ -2339,14 +2380,13 @@ export default function SentencingDetermination({
         <CommittalReport value={committalPsr} onChange={setCommittalPsr} />
       )}
 
-      {leaving && beforeBail.length === 0 && (
+      {leaving && beforeBail.length === 0 && reached(BAIL_ID) && (
         <div id={TARGET.bail}>
           <BailDetermination
             matters={bailMatters}
             stake={stake}
             only={heldToday ? listed(sent.map((c) => c.label)) : null}
             onDecision={reportBail}
-            waiting={effectiveToday === 'commit' && committalPsr === null}
             examination={effectiveToday === 'medical' ? (oneDoctor ? 'one' : 'two') : null}
             serving={imprisoned}
             // The condition is stated as imposed once bail is decided, so what bail

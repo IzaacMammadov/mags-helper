@@ -3,7 +3,7 @@ import SectionToggle from './SectionToggle'
 import OutcomeBox from './OutcomeBox'
 import Notice from './Notice'
 import { Field, Options, YesNo } from './Section'
-import type { Category } from '../category'
+import { categoryShort, type Category } from '../category'
 import { byName, categorise, NO_PICKS, type Categorised, type Picks } from '../categorise'
 import { useCollapseOn } from '../collapse'
 import { useSaved } from '../saved'
@@ -231,6 +231,7 @@ export default function GuidelineAssessment({
   applies,
   first,
   waiting = false,
+  named,
   outcomeFor,
   onOutcome,
   collapseSignal = 0,
@@ -250,6 +251,8 @@ export default function GuidelineAssessment({
    * questions is waiting to be answered. */
   first?: React.ReactNode
   waiting?: boolean
+  /** The name of the guideline, where it is not the offence's own. */
+  named?: string
   /** What the outcome comes to for the offence, where the guideline is not its own. */
   outcomeFor?: (fields: [string, string][], table: string | undefined, categories: Category[]) => [string, string][]
   /** Called with the outcome shown in the box below, or null while unresolved,
@@ -302,6 +305,37 @@ export default function GuidelineAssessment({
   // to answer and is settled as soon as it has loaded.
   const pending = undecided || loading || unpicked
 
+  // What was picked, which stands beside the name of the panel. Once the last of it is, the panel closes, and so it
+  // does where it is opened again to pick something else. A percentage is typed, so it is not known when that is done.
+  const said =
+    pending || !data
+      ? ''
+      : [
+          named && `Guideline: ${named}`,
+          applies?.choices.find((c) => c.url === applies.chosen)?.label,
+          byOverload && `Weight exceeded by: ${own.overload}%`,
+          columns && categories.length === 0 && columns.picked !== null && `${columns.title}: ${columns.options[columns.picked].label}`,
+          categoryShort(categories, ask && own.table ? { question: ask.question, picked: own.table } : undefined),
+        ]
+          .filter(Boolean)
+          .join(', ')
+  const panel = useRef<HTMLDivElement>(null)
+  const touched = useRef(false)
+  const before = useRef(said)
+  useEffect(() => {
+    if (said === before.current) return
+    before.current = said
+    if (said === '' || byOverload) return
+    // What was pressed goes with the panel, so its name is kept in sight, and takes the focus from the keyboard.
+    if (touched.current) {
+      const name = panel.current?.querySelector<HTMLElement>('.mh-ga__toggle')
+      name?.scrollIntoView({ block: 'nearest' })
+      if (panel.current?.querySelector(':focus-visible')) name?.focus({ preventScroll: true })
+      touched.current = false
+    }
+    setOpen(false)
+  }, [said, byOverload, setOpen])
+
   // Report the resolved outcome up so the charges can be compared with each
   // other; keyed on the values themselves so it fires only when they change.
   const onOutcomeRef = useRef(onOutcome)
@@ -336,10 +370,10 @@ export default function GuidelineAssessment({
     tables.length > 0
 
   return (
-    <div className="mh-ga" id={id}>
+    <div className="mh-ga" id={id} ref={panel}>
       {hasFactors && (
         <SectionToggle
-          label="Sentencing Categorisation"
+          label={said ? `Sentencing Categorisation (${said})` : 'Sentencing Categorisation'}
           open={open}
           onToggle={() => setOpen((o) => !o)}
           todo={pending && !loading}
@@ -347,7 +381,7 @@ export default function GuidelineAssessment({
       )}
 
       {hasFactors && open && (
-        <div className="mh-ga__body">
+        <div className="mh-ga__body" onClickCapture={() => (touched.current = true)}>
           {first}
 
           {applies && (

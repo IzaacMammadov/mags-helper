@@ -173,8 +173,7 @@ export default function NoSeparatePenalty({
                       <span className="mh-tag mh-tag--grey">{comesTo(item.order)}</span>
                     )}
                   </div>
-                  {/* Starting point, range and any disqualification / points —
-                      or, for a breach, the conditional discharge's details. */}
+                  {/* Starting point, range and any disqualification / points. */}
                   <div className="mh-nsp__fields" id={`nsp-${item.key}-fields`}>
                     {item.fields.map(([key, value]) => (
                       <span className="mh-nsp__field" key={key}>

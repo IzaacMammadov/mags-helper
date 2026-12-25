@@ -1,10 +1,7 @@
 import { borrowed, goesByGeneral } from './analogous'
-import { sumOf } from './means'
-import { categoryWords } from './category'
 import { CROWN_COURTS } from './crownCourts'
 import { inSentence, type Pick } from './healthBody'
 import { isDomestic } from './domestic'
-import { isExcisePenalty } from './excise'
 import { examinationCondition, type Monitored, type Purpose } from './bailConditions'
 import type { Belief, GroundFound, Part as BailSchedulePart } from './bailLaw'
 import { believedOf, exceptionsSaid, reasonsFor, reasonsForNoRisk, whyBelieved, type ReasonsContext } from './bailReasons'
@@ -52,7 +49,6 @@ import {
   type CaseAssessment,
   type CustodyAnswers,
   type DefendantAnswers,
-  finesPayable,
   longestOf,
   type MatterResult,
   type MoneyAnswers,
@@ -83,7 +79,9 @@ import { PRONOUNCEMENT_BUILDER } from './guidance'
 import { dateInWords, hoursInWords, hoursPronounced } from './hours'
 import { lastDay, lastOfDays } from './periods'
 import { fieldsAsked, imposed, type RequirementDef, type RequirementId, type RequirementState } from './requirements'
-import { ownFactors, formatMonths, reductionOf, reductionWords, sayPick } from './sentence'
+import { ownFactors, formatMonths, reductionOf, reductionWords, severity, type MatterSentence } from './sentence'
+import { WHY_NOT } from './compensation'
+import { asCause, cameTo, capital, categorisedAs, type Found, itemised, listed, ONLY, ownFactor, reducedBy, saySentence, shortFactor } from './offenceSaid'
 import { formatTerm, type Length } from './sso'
 import { UNJUST } from './ssoBreach'
 
@@ -316,51 +314,12 @@ const CARDS = {
   ),
 }
 
-/** "a, b and c". */
-function listed(items: string[]): string {
-  if (items.length < 2) return items[0] ?? ''
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
-}
-
-const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
-
 const numberInWords = (n: number): string =>
   ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n - 1] ?? String(n)
-
-/** The same for things in the words they are listed in, some of which have commas of their own, other than in a figure. */
-function itemised(items: string[]): string {
-  if (items.length < 2 || !items.some((i) => /,(?!\d{3})/.test(i))) return listed(items)
-  return `${items.slice(0, -1).join('; ')}; and ${items[items.length - 1]}`
-}
 
 /** A figure with its unit, in the number it takes: "1 hour", "40 hours". */
 function counted(value: RequirementState['values'][string] | undefined, unit: string, one: string): string {
   return `${value ?? ''} ${Number(value) === 1 ? one : unit}`
-}
-
-/** One of the bench's own, as it runs on in a sentence: not taken down where it opens with
- * initials, and without a full stop of its own. */
-function ownFactor(factor: string): string {
-  const words = factor.replace(/[.;,]+$/, '')
-  return /^[A-Z](?![a-z ])/.test(words) ? words : words.charAt(0).toLowerCase() + words.slice(1)
-}
-
-/** A factor as it is said in the reasons: its opening words, without the gloss the
- * guideline hangs on it. */
-function shortFactor(factor: string): string {
-  // Set out by who did it, which is no matter to what has to be stated (Sentencing Act 2020, s.70A(2)).
-  if (/grooming a person under the age of 18/i.test(factor)) return 'the grooming of a person under the age of 18'
-  let cut = factor
-    .replace(/[*†‡¹²³]/g, '')
-    // "Other(s) put at risk of harm" is said of others.
-    .replace(/(\w)\(s\)/g, '$1s')
-    .replace(/,\s*having regard.*$/i, '')
-    .replace(/\s+based on any of the following.*$/i, '')
-    .replace(/\s+–\s+(see below|a careful examination).*$/i, '')
-    .replace(/,?\s+except where already taken into account at step one/i, '')
-  // One bracket can hold another, and some are never closed.
-  for (let last = ''; last !== cut; ) [last, cut] = [cut, cut.replace(/\s*\([^()]*\)\s*/g, ' ')]
-  return ownFactor(cut.replace(/\s*\(.*$/, '').replace(/\s+([,.;])/g, '$1').trim())
 }
 
 /** A sentence that ends in whatever was typed, without doubling its full stop. */
@@ -567,82 +526,107 @@ const guidelineWords = (name: string): string =>
     ),
   ])
 
-/** The reasons, from what the bench found: the guidelines it followed, which s.52(6) requires it to identify, how it
- * categorised each offence, and the aggravating and mitigating factors. */
-function reasons(script: Script, input: PronouncementInput): Line[] {
-  const { results } = input.assessment
+/** The guidelines followed for these offences, which section 52(6) requires to be identified, but for those said already. */
+function followed(results: MatterResult[], said: Set<string>): Line[] {
   const lines: Line[] = []
-  const several = results.length > 1 || likePassed(input)
   // One the sentence for any of its offences is outside the range of has not been followed.
   const left = new Set(results.filter((r) => r.outside).map((r) => r.matter.offence.guidelineName))
-  const guidelines = [...new Set(results.map((r) => r.matter.offence.guidelineName).filter((g) => g && !left.has(g)))]
-  const general = results.some((r) => goesByGeneral(r.matter.offence))
+  const fresh = (names: string[]) => names.filter((name) => !said.has(name) && said.add(name))
+  const guidelines = fresh([...new Set(results.map((r) => r.matter.offence.guidelineName).filter((g) => g && !left.has(g)).map(guidelineWords))])
+  const general = results.some((r) => goesByGeneral(r.matter.offence)) && fresh(['General']).length > 0
   if (general && guidelines.length === 0) lines.push({ say: 'We have followed the Sentencing Council’s General guideline.' })
   else if (general)
     lines.push(
       { say: 'We have followed these Sentencing Council guidelines:' },
-      { list: [...guidelines.map((g) => `${guidelineWords(g)}.`), 'General guideline.'] },
+      { list: [...guidelines.map((g) => `${g}.`), 'General guideline.'] },
     )
-  else if (guidelines.length === 1) lines.push({ say: `We have followed the Sentencing Council guideline for ${guidelineWords(guidelines[0])}.` })
+  else if (guidelines.length === 1) lines.push({ say: `We have followed the Sentencing Council guideline for ${guidelines[0]}.` })
   else if (guidelines.length > 1)
-    lines.push({ say: 'We have followed the Sentencing Council guidelines for:' }, { list: guidelines.map((g) => `${guidelineWords(g)}.`) })
-  const analogous = [...new Set(results.flatMap((r) => borrowed(r.matter.offence)?.label ?? []))].filter(
-    (label) => !guidelines.some((g) => guidelineWords(g) === guidelineWords(label)),
-  )
-  if (analogous.length === 1) lines.push({ say: `We have also considered the guideline for ${guidelineWords(analogous[0])}.` })
+    lines.push({ say: 'We have followed the Sentencing Council guidelines for:' }, { list: guidelines.map((g) => `${g}.`) })
+  const analogous = fresh([...new Set(results.flatMap((r) => borrowed(r.matter.offence)?.label ?? []).map(guidelineWords))])
+  if (analogous.length === 1) lines.push({ say: `We have also considered the guideline for ${analogous[0]}.` })
   if (analogous.length > 1)
-    lines.push({ say: 'We have also considered the guidelines for:' }, { list: analogous.map((g) => `${guidelineWords(g)}.`) })
-  const names = namesHere(input)
-  const findings: { r: MatterResult; found: string[] }[] = []
-  for (const r of results) {
-    // Everything found of one offence is said together, and the offence named the once.
-    const found: string[] = []
-    const category = categoryWords(r.matter.categories ?? [])
-    if (category) found.push(`we have ${category}.`)
-    const hostile = r.sentence.aggravating.some((f) => /hostility/i.test(f))
-    const others = r.sentence.aggravating.filter((f) => !/hostility|^note:/i.test(f))
-    const aggravated = [...others.map(shortFactor), ...ownFactors(r.sentence.ownAggravating).map(ownFactor)]
-    if (aggravated.length > 0) {
-      found.push(`the offence is aggravated by the following: ${itemised(aggravated)}.`)
-    }
-    if (hostile) {
-      // Only the kinds the guideline's own factor names: for a racially or
-      // religiously aggravated offence the factor leaves race and religion out,
-      // those being the offence itself (s.66(3)).
-      const factor = r.sentence.aggravating.find((f) => /hostility/i.test(f))!.toLowerCase()
-      const named = HOSTILITY.filter((h) => factor.includes(h.label))
-      const kinds = script.ticks(
-        `hostility-${r.matter.key}`,
-        `${r.matter.label}: the offence was aggravated by hostility based on —`,
-        named.length > 0 ? named : HOSTILITY,
-      )
-      found.push(`${aggravated.length > 0 ? 'it was also' : 'the offence was'} aggravated by hostility based on ${listed(kinds)}.`)
-    }
-    const mitigated = [...r.sentence.mitigating.map(shortFactor), ...ownFactors(r.sentence.ownMitigating).map(ownFactor)]
-    if (mitigated.length > 0) {
-      found.push(`we have taken into account the following mitigation: ${itemised(mitigated)}.`)
-    }
-    if (found.length > 0) findings.push({ r, found })
-  }
-  for (const { r, found } of findings) {
-    // The same found of all those alike is said the once, where it does not speak of the one offence.
-    const same = findings
-      .filter((f) => f.r.matter.kind === r.matter.kind && f.r.matter.offence.title === r.matter.offence.title && f.found.join() === found.join())
-      .map((f) => f.r)
-    const together = same.length > 1 && !/the offence/.test(found.join())
-    if (together && same[0] !== r) continue
-    const lead = `For ${together ? offencesOf(names, same) : names[r.matter.key]}, `
-    lines.push({ say: found.map((text, i) => (i === 0 && several ? lead + text : capital(text))).join(' ') })
-  }
+    lines.push({ say: 'We have also considered the guidelines for:' }, { list: analogous.map((g) => `${g}.`) })
   return lines
 }
 
+/** What one of the offences sentenced is called: by its name wherever it is not the only one dealt with. */
+function called(input: PronouncementInput, r: MatterResult): string {
+  const alone = input.assessment.results.length === 1 && !input.nsp.some(isNew) && input.sent.length === 0
+  return alone && r.matter.kind === 'charge' ? ONLY : offenceOf(namesHere(input), r)
+}
+
+/** What was found of one offence, each as it is said after "aggravated by" or "mitigated by". */
+function findings(script: Script, r: MatterResult): Found {
+  const s = r.sentence
+  const said = (factors: string[], own: string[] | undefined) => [
+    ...new Set([...factors.map((f) => asCause(shortFactor(f))), ...ownFactors(own).map((f) => asCause(ownFactor(f)))]),
+  ]
+  const aggravated = said(s.aggravating.filter((f) => !/hostility|^note:/i.test(f)), s.ownAggravating)
+  const hostile = s.aggravating.find((f) => /hostility/i.test(f))?.toLowerCase()
+  if (hostile) {
+    // Only the kinds the guideline's own factor names: for a racially or
+    // religiously aggravated offence the factor leaves race and religion out,
+    // those being the offence itself (s.66(3)).
+    const named = HOSTILITY.filter((h) => hostile.includes(h.label))
+    const kinds = script.ticks(
+      `hostility-${r.matter.key}`,
+      `${r.matter.label}: the offence was aggravated by hostility based on —`,
+      named.length > 0 ? named : HOSTILITY,
+    )
+    aggravated.push(`hostility based on ${listed(kinds)}`)
+  }
+  return { aggravated, mitigated: said(s.mitigating, s.ownMitigating) }
+}
+
+/** How one offence came to its sentence, from its category to what the plea took off it. What is taken off a fine is said with
+ * what is then to be paid. */
+function reached(script: Script, input: PronouncementInput, r: MatterResult): string {
+  const s = r.sentence
+  const what = called(input, r)
+  const excise = input.assessment.excise.includes(r.matter.key)
+  const final = `a final sentence of ${saySentence(r.pick!, r.fine, excise)}`
+  // Of an aggravated form of the offence it is said that it was so aggravated, and what the sentence would have been without.
+  const basic = s.form && s.form !== 'basic' && s.basic ? `a sentence of ${saySentence(s.basic, r.basicFine, excise)}` : null
+  const first = categorisedAs(what, r.matter.categories ?? [], r.scale)
+  return [
+    first,
+    cameTo(what, findings(script, r), basic ?? final, first !== null),
+    basic &&
+      `The offence was aggravated ${s.form === 'emergency' ? 'because the victim was an emergency worker' : 'by reason of race or religion'}, ${
+        severity(r.pick!) > severity(s.basic!) ? `so we have increased this to ${final}` : `and we have reached ${final}`
+      }.`,
+    ...forPlea(r),
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
+/** What a guilty plea took off a sentence which is not a sum of money, or that it is in the type of sentence already. */
+function forPlea({ sentence: s, pick, custody }: MatterResult): string[] {
+  if (s.plea?.byType) return ['We have taken your guilty plea into account by changing the type of sentence.']
+  // A discharge is not made any less by a plea.
+  if (!pick || pick.disposal === 'discharge' || pick.disposal === 'fine' || reductionOf(s) === 0) return []
+  const by = `We have reduced this by ${reductionWords(s)}`
+  return [
+    custody
+      ? `${by} to ${custody.text} because you pleaded guilty.`
+      : `${by} because you pleaded guilty. If you had not, it would have been a more onerous order.`,
+  ]
+}
+
+/** The same for each of these offences, one by one, with the guidelines followed for them. */
+const reasons = (script: Script, input: PronouncementInput, results: MatterResult[], said: Set<string>): Line[] => [
+  ...followed(results, said),
+  ...results.map((r) => ({ say: reached(script, input, r) })),
+]
+
 /** What is said of a minimum sentence, where it was found that there are, or are not, exceptional circumstances for
  * less. */
-function minimums(script: Script, input: PronouncementInput): Line[] {
+function minimums(script: Script, input: PronouncementInput, of: MatterResult[]): Line[] {
   const { results } = input.assessment
   const names = namesHere(input)
-  return results.flatMap((r): Line[] => {
+  return of.flatMap((r): Line[] => {
     const found = r.least && (r.sentence.exceptional ?? null)
     if (found === null) return []
     const several = results.length > 1 || likePassed(input)
@@ -710,90 +694,11 @@ function offencesOf(names: Record<string, string>, results: Named[]): string {
   ])
 }
 
-/** What must be said of an aggravated form of the offence: that it was so
- * aggravated, and what the sentence would have been without. Said once for those of which it is the same. */
-function uplifts(input: PronouncementInput): Line[] {
-  const names = namesHere(input)
-  const uplifted = input.assessment.results.flatMap((r) => {
-    const s = r.sentence
-    if (!s.form || s.form === 'basic' || !s.basic) return []
-    const without =
-      s.basic.disposal === 'fine' ? (r.basicFine ? `a fine of ${pounds(r.basicFine.beforePlea)}` : 'a fine') : sayPick(s.basic)
-    return [{ r, emergency: s.form === 'emergency', without }]
-  })
-  const alike = (a: (typeof uplifted)[number]) =>
-    uplifted.filter((b) => b.emergency === a.emergency && b.without === a.without)
-  return uplifted
-    .filter((u) => alike(u)[0] === u)
-    .map((u) => {
-      const its = alike(u).map(({ r }) => r)
-      const several = its.length > 1
-      const why = u.emergency
-        ? `because the victim ${several ? 'of each ' : ''}was an emergency worker`
-        : 'by reason of race or religion'
-      return {
-        say: `${capital(offencesOf(names, its))} ${several ? 'were' : 'was'} aggravated ${why}. Without that aggravation ${several ? 'each' : 'the'} sentence would have been ${u.without}.`,
-      }
-    })
-}
-
-function domestic(input: PronouncementInput): Line[] {
-  const found = input.assessment.results.filter((r) => isDomestic(r.matter.offence, r.sentence))
+/** That any of these involved domestic abuse. */
+function domestic(input: PronouncementInput, results: MatterResult[]): Line[] {
+  const found = results.filter((r) => isDomestic(r.matter.offence, r.sentence))
   if (found.length === 0) return []
-  return [
-    {
-      say: `It is our view that ${likePassed(input) || found.length < input.assessment.results.length ? offencesOf(namesHere(input), found) : found.length === 1 ? 'the offence' : 'the offences'} involved domestic abuse.`,
-    },
-  ]
-}
-
-/** "We have reduced your sentence because you pleaded guilty…" — with what it
- * would have been, for each matter reduced. */
-/** That the plea is reflected in the type of sentence, for each matter where it is, and how much was taken off for the rest. */
-function plea(input: PronouncementInput, activated = false): Line[] {
-  const { results } = input.assessment
-  const changed = results.filter((r) => r.sentence.plea?.byType)
-  const names = namesHere(input)
-  const what = changed.length === results.length && !activated ? '' : ` for ${offencesOf(names, changed)}`
-  return [
-    ...reducedForPlea(results, names, activated),
-    ...(changed.length > 0
-      ? [{ say: `We have taken your guilty plea into account by changing the type of sentence${what}.` }]
-      : []),
-  ]
-}
-
-function reducedForPlea(results: MatterResult[], names: Record<string, string>, activated: boolean): Line[] {
-  // A discharge is not made any less by a plea.
-  const reduced = results.filter((r) => r.pick && r.pick.disposal !== 'discharge' && reductionOf(r.sentence) > 0)
-  if (reduced.length === 0) return []
-  const would = (r: MatterResult) => {
-    if (r.custody) return r.custody.before
-    if (r.fine) return `${isExcisePenalty(r.matter.offence) ? 'an excise penalty' : 'a fine'} of ${pounds(r.fine.beforePlea)}`
-    if (r.pick?.disposal === 'community') return 'a more onerous order'
-    return sayPick(r.pick!)
-  }
-  const fractions = [...new Set(reduced.map((r) => reductionWords(r.sentence)))]
-  const by = fractions.length === 1 ? ` by ${fractions[0]}` : ''
-  if (results.length === 1 && !activated)
-    return [{ say: `We have reduced your sentence${by} because you pleaded guilty. If you had not, it would have been ${would(reduced[0])}.` }]
-  if (reduced.length === 1)
-    return [
-      {
-        say: `We have reduced your sentence for ${names[reduced[0].matter.key]}${by} because you pleaded guilty. If you had not, it would have been ${would(reduced[0])}.`,
-      },
-    ]
-  const each = [...new Set(reduced.map(would))]
-  if (reduced.length === results.length && fractions.length === 1 && each.length === 1)
-    return [{ say: `We have reduced each${activated ? ' new' : ''} sentence${by} because you pleaded guilty. If you had not, each would have been ${each[0]}.` }]
-  return [
-    { say: `We have reduced the following sentences${by} because you pleaded guilty. If you had not, they would have been:` },
-    {
-      list: reduced.map(
-        (r) => `For ${names[r.matter.key]}: ${would(r)}${by || r.pick?.disposal === 'community' ? '' : `, which we have reduced by ${reductionWords(r.sentence)}`}.`,
-      ),
-    },
-  ]
+  return [{ say: `It is our view that ${found.length === 1 ? called(input, found[0]) : offencesOf(namesHere(input), found)} involved domestic abuse.` }]
 }
 
 /** Titles with the repeats counted, in words to be read out: "Common assault (two offences)". */
@@ -1106,7 +1011,13 @@ function priorParts(input: PronouncementInput): Part[] {
       })
       lines.push({ say: 'Your original order will continue.' })
       if (action === 'fine' && prior.ssoFine !== null) {
-        lines.push({ say: fining('this breach', input.assessment.breachFine, prior.ssoFine) })
+        const [now, was] = [input.assessment.breachFine, prior.ssoFine]
+        lines.push({
+          say:
+            now > 0 || was === 0
+              ? `For this breach, we are fining you ${pounds(now)}.${now < was ? ` We have reduced this from ${pounds(was)} because of your limited means.` : ''}`
+              : `For this breach, we would have fined you ${pounds(was)}, but we are not doing so because of your limited means.`,
+        })
       }
       const more = ssoImposed(prior)
       if (more.length === 1) {
@@ -1212,7 +1123,7 @@ function curfewLines({ curfew }: CaseAssessment): Line[] {
   ]
 }
 
-function custodyPart(script: Script, input: PronouncementInput): Part {
+function custodyPart(script: Script, input: PronouncementInput, said: Set<string>): Part {
   const { assessment, defendant, custody } = input
   const where = defendant.adult21 === false ? 'a young offender institution' : 'prison'
   const custodial = assessment.results.filter((r) => r.custody)
@@ -1260,14 +1171,14 @@ function custodyPart(script: Script, input: PronouncementInput): Part {
       lines.push(...SUPERVISION)
     }
     lines.push({ say: 'If your circumstances change you can ask the court to review the order.' })
-    const why = reasons(script, input)
-    const required = minimums(script, input)
+    const why = reasons(script, input, custodial, said)
+    const required = minimums(script, input, custodial)
     const because = `We are making this order because the ${are} so serious that custody is the only suitable option.`
     const lead = why.length > 0 ? 'Our reasons are:' : ''
     if (required.length === 0) lines.push({ say: [because, lead].filter(Boolean).join(' ') })
     else lines.push(...(serious.length > 0 ? [{ say: because }] : []), ...required, ...(lead ? [{ say: lead }] : []))
     lines.push(...why)
-    lines.push(...uplifts(input), ...domestic(input), ...plea(input))
+    lines.push(...domestic(input, custodial))
     lines.push(...deportation(script, input))
     if (made.length > 0) lines.push(PROBATION_AFTER)
     return {
@@ -1290,7 +1201,7 @@ function custodyPart(script: Script, input: PronouncementInput): Part {
   }
   if (serious.length > 0)
     lines.push({ say: `The ${are} so serious that only an immediate custodial sentence can be justified.` })
-  lines.push(...minimums(script, input))
+  lines.push(...minimums(script, input, custodial))
   if (assessment.mustServe) {
     lines.push({ say: 'The sentence must be immediate custody because we are activating your suspended sentence.' })
   } else if (assessment.presumption === 'applies') {
@@ -1306,9 +1217,9 @@ function custodyPart(script: Script, input: PronouncementInput): Part {
     const [because] = notSuspended(script, input, assessment.results.length + newPassed(input) > 1)
     if (because) lines.push({ say: `We are satisfied that the requirement to suspend this sentence does not apply because ${because}.` })
   }
-  const why = reasons(script, input)
+  const why = reasons(script, input, custodial, said)
   if (why.length > 0) lines.push({ say: 'Our reasons are:' }, ...why)
-  lines.push(...uplifts(input), ...domestic(input), ...plea(input, assessment.mustServe))
+  lines.push(...domestic(input, custodial))
   lines.push(...curfewLines(assessment))
   if (script.tick('remand', 'The Defendant has spent time remanded in custody')) {
     lines.push({ say: 'Any time spent on remand will be calculated by the appropriate authority.' })
@@ -1320,13 +1231,13 @@ function custodyPart(script: Script, input: PronouncementInput): Part {
   return { title: 'Custodial sentence', source: CARDS.custody, lines }
 }
 
-function communityPart(script: Script, input: PronouncementInput): Part {
+function communityPart(script: Script, input: PronouncementInput, said: Set<string>): Part {
   const { assessment, order } = input
   const community = assessment.results.filter((r) => r.pick?.disposal === 'community')
   const several = community.length > 1
   const names = capital(offencesOf(namesHere(input), community))
   const made = imposed(order.requirements)
-  const why = reasons(script, input)
+  const why = reasons(script, input, community, said)
   const lines: Line[] = [
     { say: `${names} ${several ? 'are' : 'is'} serious enough for us to make a community order.` },
     {
@@ -1344,81 +1255,108 @@ function communityPart(script: Script, input: PronouncementInput): Part {
     },
     ...SUPERVISION,
     { say: 'If your circumstances change, you can ask the court to review the order.' },
-    ...minimums(script, input),
+    ...minimums(script, input, community),
     ...(why.length > 0 ? [{ say: 'Our reasons are:' }, ...why] : []),
-    ...uplifts(input),
-    ...domestic(input),
-    ...plea(input),
+    ...domestic(input, community),
     PROBATION_AFTER,
   ]
   return { title: 'Community order', source: CARDS.community, lines }
 }
 
-/** Fines and discharges for matters not covered by an order above — and, where
- * there is no order, the reasons that go with them. */
-/** A fine, or that there is none left of it for a Defendant of limited means. */
-const fining = (what: string, now: number, was: number, also = false, excise = false): string => {
-  if (excise)
-    return now > 0 || was === 0
-      ? `For ${what} you must pay an excise penalty of ${pounds(now)}.`
-      : `For ${what} we would have ordered you to pay an excise penalty of ${pounds(was)}, but we are not doing so because of your limited means.`
-  return now > 0 || was === 0
-    ? `For ${what} we are ${also ? 'also ' : ''}fining you ${pounds(now)}.`
-    : `For ${what} we would have fined you ${pounds(was)}, but we are not fining you because of your limited means.`
+/** What is taken off a fine for each reason, and what is then to be paid. */
+function finePaid(fine: { beforePlea: number; afterPlea: number }, due: number, s: MatterSentence, last: string, none: string): string {
+  const cut = reducedBy([
+    fine.afterPlea < fine.beforePlea && `by ${reductionWords(s)} to ${pounds(fine.afterPlea)} because you pleaded guilty`,
+    due > 0 && due < fine.afterPlea && `to ${pounds(due)} because of your limited means`,
+  ])
+  return [
+    s.plea?.byType && 'We have taken your guilty plea into account by changing the type of sentence.',
+    cut,
+    due > 0 || fine.afterPlea === 0 ? last : `However, ${none} because of your limited means.`,
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
-function lesserParts(script: Script, input: PronouncementInput, withReasons: boolean): Part[] {
+/** A fine imposed with the community order for the same offence. */
+function besideOrderFine(input: PronouncementInput, r: MatterResult): Line[] {
+  const fine = r.withOrder?.fine
+  if (!r.withOrder || !fine) return []
+  const due = input.assessment.due.fines[r.matter.key] ?? 0
+  const imposed = `For ${offenceOf(namesHere(input), r)}, we are also imposing a Band ${r.withOrder.band} fine of ${pounds(fine.beforePlea)}.`
+  const paid = due < fine.beforePlea ? ` ${finePaid(fine, due, { ...r.sentence, plea: r.sentence.plea?.byType ? null : r.sentence.plea }, `You must therefore pay a fine of ${pounds(due)}.`, 'you do not have to pay this fine')}` : ''
+  return [{ say: imposed + paid }]
+}
+
+/** Those sentenced to a fine or a discharge, one by one: how each came to its sentence, what was taken off it, and the
+ * compensation for it. */
+function lesserParts(script: Script, input: PronouncementInput, said: Set<string>): Part[] {
   const { assessment } = input
-  const parts: Part[] = []
-
   const names = namesHere(input)
-  const fines = assessment.results.filter((r) => r.pick?.disposal === 'fine' || r.withOrder)
-  if (fines.length > 0) {
-    parts.push({
-      title: fines.length === 1 ? 'Fine' : 'Fines',
-      source: CARDS.money,
-      lines: fines.map((r) => ({ say: fining(offenceOf(names, r), assessment.due.fines[r.matter.key] ?? 0, (r.fine ?? r.withOrder?.fine)?.afterPlea ?? 0, Boolean(r.withOrder), assessment.excise.includes(r.matter.key)) })),
-    })
+  const lesser = assessment.results.filter((r) => r.pick?.disposal === 'fine' || r.pick?.disposal === 'discharge')
+  const discharged = (kind: 'conditional' | 'absolute') => lesser.filter((r) => r.pick?.disposal === 'discharge' && r.pick.kind === kind)
+  const conditional = discharged('conditional')
+  const absolute = discharged('absolute')
+  const lead = followed(lesser, said)
+  const parts: Part[] = lead.length > 0 ? [{ title: 'Guidelines', own: true, lines: lead }] : []
+
+  for (const r of lesser) {
+    const pick = r.pick!
+    const lines: Line[] = [...minimums(script, input, [r]), { say: reached(script, input, r) }]
+    if (pick.disposal === 'fine' && r.fine) {
+      const due = assessment.due.fines[r.matter.key] ?? 0
+      const excise = assessment.excise.includes(r.matter.key)
+      lines.push({
+        say: finePaid(
+          r.fine,
+          due,
+          // Said already of how the sentence was reached.
+          { ...r.sentence, plea: r.sentence.plea?.byType ? null : r.sentence.plea },
+          excise ? `You must therefore pay an excise penalty of ${pounds(due)}.` : `We are therefore fining you ${pounds(due)}.`,
+          excise ? 'we are not ordering you to pay this excise penalty' : 'we are not imposing this fine',
+        ),
+      })
+    }
+    if (pick.disposal === 'discharge') {
+      const only = (pick.kind === 'conditional' ? conditional : absolute).length === 1
+      const period = formatMonths(pick.kind === 'conditional' ? pick.months : 0)
+      lines.push({
+        say:
+          pick.kind === 'conditional'
+            ? `We are therefore making a conditional discharge for ${period}.${only ? ` ${onCondition(period, assessment.results.length > 1 ? 'for this offence' : '', 'this offence')}` : ''}`
+            : `We are therefore making an absolute discharge.${only ? ` ${noPunishment('the offence', 'conviction')}` : ''}`,
+      })
+    }
+    const compensation = compensationSaid(input, r.matter.key)
+    if (compensation) lines.push({ say: compensation })
+    parts.push({ title: 'Offence', source: CARDS.money, lines: [...lines, ...domestic(input, [r])] })
   }
 
-  const conditional = assessment.results.filter((r) => r.pick?.disposal === 'discharge' && r.pick.kind === 'conditional')
-  const periodOf = (r: MatterResult) => (r.pick?.disposal === 'discharge' ? formatMonths(r.pick.months) : '')
-  // Those for the same period are said together.
-  for (const period of new Set(conditional.map(periodOf))) {
-    const its = conditional.filter((r) => periodOf(r) === period)
-    parts.push({
-      title: 'Conditional discharge',
-      source: CARDS.conditional,
-      lines: [
-        {
-          say: `For ${offencesOf(names, its)} we are making a conditional discharge for ${period}. You are not being punished today. However, if you commit any other offence during the next ${period} you can be punished for today’s ${its.length > 1 ? 'offences' : 'offence'} as well as the new offence.`,
-        },
-      ],
-    })
+  // What a discharge means is said once for all those of one kind and length.
+  if (conditional.length > 1) {
+    const periodOf = (r: MatterResult) => (r.pick?.disposal === 'discharge' ? formatMonths(r.pick.months) : '')
+    for (const period of new Set(conditional.map(periodOf))) {
+      const its = conditional.filter((r) => periodOf(r) === period)
+      const several = its.length > 1
+      parts.push({
+        title: 'Conditional discharge',
+        source: CARDS.conditional,
+        lines: [{ say: onCondition(period, `for ${offencesOf(names, its)}`, several ? 'those offences' : 'that offence') }],
+      })
+    }
   }
-
-  const absolute = assessment.results.filter((r) => r.pick?.disposal === 'discharge' && r.pick.kind === 'absolute')
-  if (absolute.length > 0) {
-    const several = absolute.length > 1
-    parts.push({
-      title: 'Absolute discharge',
-      source: CARDS.absolute,
-      lines: [
-        {
-          say: `For ${offencesOf(names, absolute)} we are making an absolute discharge. Although you are guilty of the ${several ? 'offences' : 'offence'}, we do not think that you need to be punished, but a record of your conviction will be kept.`,
-        },
-      ],
-    })
-  }
-
-  // The reasons for all of them together. With a heavier sentence passed, they are given with that.
-  const why = withReasons ? reasons(script, input) : []
-  const rest = withReasons ? [...uplifts(input), ...domestic(input), ...plea(input, assessment.terms.some((t) => t.key === 'sso'))] : []
-  const required = withReasons ? minimums(script, input) : []
-  if (required.length + why.length + rest.length > 0)
-    parts.push({ title: 'Reasons', own: true, lines: [...required, ...(why.length > 0 ? [{ say: 'Our reasons are:' }, ...why] : []), ...rest] })
+  if (absolute.length > 1)
+    parts.push({ title: 'Absolute discharge', source: CARDS.absolute, lines: [{ say: noPunishment(offencesOf(names, absolute), 'convictions') }] })
   return parts
 }
+
+/** What a conditional discharge means. */
+const onCondition = (period: string, of: string, offence: string): string =>
+  `You are not being punished today${of ? ` ${of}` : ''}. However, if you commit any other offence during the next ${period} you can be punished for ${offence} as well as the new offence.`
+
+/** What an absolute discharge means. */
+const noPunishment = (offence: string, convictions: string): string =>
+  `Although you are guilty of ${offence}, we do not think that you need to be punished for ${convictions === 'convictions' ? 'them' : 'it'}, but a record of your ${convictions} will be kept.`
 
 /** The words of a disqualification from driving, whatever power it is ordered under. `revoked` is where it ends the licence:
  * at 56 days or more, or at any length for an offence which is not endorsable. */
@@ -1563,81 +1501,48 @@ function costsOf({ money, ancillary, ancillaryContext: ctx }: PronouncementInput
   return (money.costs ?? 0) > 0 ? `the prosecution and of ${keeping}` : keeping
 }
 
-/** The compensation ordered for one offence, as it ends a sentence: "£50 compensation to Tesco, for the goods taken." Null
- * where there is none, or none is left of it for a Defendant of limited means. */
-function compensationWords({ assessment, money }: PronouncementInput, key: string): string | null {
-  const amount = assessment.due.compensation[key] ?? 0
-  return amount > 0 ? `${pounds(amount)} compensation to ${closed(money.compensationFor[key] ?? '')}` : null
+/** The compensation ordered for one offence, and what was taken off it for want of means, or why none is ordered. Null where
+ * none could be. */
+function compensationSaid({ assessment, money }: PronouncementInput, key: string, of = ''): string | null {
+  const was = assessment.full.compensation[key] ?? 0
+  const we = of ? `For ${of}, we` : 'We'
+  if (was === 0) {
+    const without = money.withoutCompensation?.[key]
+    if (without === undefined || without === 'inapplicable') return null
+    const why = WHY_NOT.flatMap(({ value, said }) => (without.why.includes(value) ? (said ?? ownFactor(without.other ?? '')) : []))
+    return `${we} do not order you to pay compensation because ${itemised(why)}.`
+  }
+  const now = assessment.due.compensation[key] ?? 0
+  const to = (money.compensationFor[key] ?? '').trim().replace(/[.,;]+$/, '')
+  if (now === 0) return `${we} would have ordered you to pay ${pounds(was)} compensation to ${to}, but we are not doing so because of your limited means.`
+  return `${we} order you to pay ${pounds(now)} compensation to ${to}.${now < was ? ` We have reduced this from ${pounds(was)} because of your limited means.` : ''}`
 }
 
+/** What is to be paid besides the fines, each with what was taken off it for want of means, and then in all. */
 function moneyParts(input: PronouncementInput): Part[] {
-  const { assessment, money } = input
+  const { assessment } = input
   const parts: Part[] = []
   const names = namesHere(input)
   const { due, full } = assessment
-  const compensated = assessment.results.filter((r) => (due.compensation[r.matter.key] ?? 0) > 0)
-  if (compensated.length > 0) {
-    parts.push({
-      title: 'Compensation',
-      source: CARDS.money,
-      lines: [
-        ...compensated.map((r) => ({
-          say: `For ${offenceOf(names, r)} we order that you pay ${compensationWords(input, r.matter.key)}`,
-        })),
-      ],
-    })
-  }
-  // Given offence by offence, so still wanted where others carry compensation.
-  const without = [...assessment.results.map((r) => r.matter.key), ...input.nsp.map((p) => p.key).filter((key) => key.startsWith('charge-'))].some((key) => !full.compensation[key])
-  if (without && money.noCompensation.trim()) {
-    parts.push({
-      title: 'Compensation',
-      own: true,
-      lines: [
-        {
-          say: `We do not order ${sumOf(full.compensation) > 0 ? 'any other compensation' : 'compensation'} because ${closed(money.noCompensation)}`,
-        },
-      ],
-    })
-  }
-
+  // For a fine or a discharge it is said with the offence.
+  const compensated = assessment.results
+    .filter((r) => r.pick?.disposal === 'custody' || r.pick?.disposal === 'community')
+    .flatMap((r) => compensationSaid(input, r.matter.key, offenceOf(names, r)) ?? [])
+  if (compensated.length > 0) parts.push({ title: 'Compensation', source: CARDS.money, lines: compensated.map((say) => ({ say })) })
   const lines: Line[] = []
-  if (assessment.surcharge.amount > 0) {
-    lines.push({
-      say: `You must pay a surcharge of ${pounds(assessment.surcharge.amount)}. This money is used to fund victim services.`,
-    })
-  }
+  const less = (now: number, was: number) => (now < was ? `, which we have reduced from ${pounds(was)} because of your limited means` : '')
+  const [surcharge, charged] = [due.surcharge.amount, full.surcharge.amount]
+  if (surcharge > 0) lines.push({ say: `You must pay a surcharge of ${pounds(surcharge)}${less(surcharge, charged)}. This money is used to fund victim services.` })
+  else if (charged > 0) lines.push({ say: `You do not have to pay the surcharge of ${pounds(charged)} because of your limited means.` })
   if (due.duty > 0) lines.push({ say: `You must pay ${pounds(due.duty)} in unpaid vehicle excise duty.` })
-  if (due.costs > 0) {
-    lines.push({ say: `You must pay ${pounds(due.costs)} towards the cost of ${costsOf(input)}.` })
-  }
+  if (due.costs > 0) lines.push({ say: `You must pay ${pounds(due.costs)} towards the cost of ${costsOf(input)}${less(due.costs, full.costs)}.` })
+  else if (full.costs > 0)
+    lines.push({ say: `We would have ordered you to pay ${pounds(full.costs)} towards the cost of ${costsOf(input)}, but we are not doing so because of your limited means.` })
   if (lines.length > 0) parts.push({ title: 'Surcharge and costs', source: CARDS.costs, lines })
 
-  const penalties = finesPayable(assessment).filter((p) => p.label !== 'Fines')
-  const fined = finesPayable(assessment).find((p) => p.label === 'Fines')
-  // In the order they are met in: what is least protected loses most.
-  const cut = (
-    [
-      ['Compensation', sumOf(due.compensation), sumOf(full.compensation)],
-      ['Surcharge', due.surcharge.amount, full.surcharge.amount],
-      ['Fines', (fined?.now ?? 0) + due.breach, (fined?.was ?? 0) + full.breach],
-      ...penalties.map(({ label, now, was }) => [label, now, was]),
-      ['Costs', due.costs, full.costs],
-    ] as [string, number, number][]
-  ).filter(([, now, was]) => now < was)
-  const amount = (n: number) => (n > 0 ? pounds(n) : 'nil')
-  const limited: Line[] = assessment.reduced
-    ? [
-        {
-          say: `The total would have been ${pounds(full.total)}. We have reduced it to ${amount(due.total)} because of your limited means, as follows:`,
-        },
-        { list: cut.map(([what, now, was]) => `${what}: reduced from ${pounds(was)} to ${amount(now)}.`) },
-      ]
-    : []
-  if (due.total === 0 && limited.length > 0) parts.push({ title: 'Limited means', own: true, lines: limited })
+  if (due.total === 0 && full.total > 0) parts.push({ title: 'Payment', own: true, lines: [{ say: 'You therefore have nothing to pay.' }] })
   if (assessment.totalToPay > 0) {
     const payment: Line[] = [
-      ...limited,
       // Taken from their earnings or benefits, how soon they can pay is not theirs to say. If the order
       // fails, the reserve terms in the collection order take its place (Courts Act 2003, Sch 5, para 15).
       ...(assessment.payment === 'earnings' || assessment.payment === 'benefits'
@@ -1919,7 +1824,7 @@ function ancillaryParts(script: Script, input: PronouncementInput): Part[] {
               },
               { say: 'When in a public place you must also keep the dog muzzled and held securely on a lead by a person aged 16 years or more.' },
               {
-                say: 'If you do not comply with this order, fail to obtain a certificate of exemption in the required time, or fail to comply with the requirements attached to the certificate, you commit an offence. This may result in you being sent to prison, the dog may be seized and destroyed and you may be ordered to pay the costs of its keep until it is destroyed and for the costs of the destruction.',
+                say: 'If you do not comply with this order, fail to obtain a certificate of exemption in the required time, or fail to comply with the requirements attached to the certificate, you commit an offence. This may result in you being sent to prison, the dog may be seized and destroyed and you may be ordered to pay the costs of its keep until it is destroyed and the costs of the destruction.',
               },
             ]
           : []),
@@ -1933,7 +1838,7 @@ function ancillaryParts(script: Script, input: PronouncementInput): Part[] {
                   ? [{ say: 'In addition we impose the following conditions:' }, { list: conditions }]
                   : []),
               {
-                say: 'If this order is not complied with, the dog may be seized and destroyed and you may be ordered to pay the costs of its keep until it is destroyed and for the costs of the destruction.',
+                say: 'If this order is not complied with, the dog may be seized and destroyed and you may be ordered to pay the costs of its keep until it is destroyed and the costs of the destruction.',
               },
             ]
           : []),
@@ -2032,7 +1937,7 @@ function notificationParts(script: Script, input: PronouncementInput, next?: str
     inCustody(input)
   const within = `ithin 3 days${held ? ' of your release' : ''}`
   const changes =
-    'If you change your name or use an address for more than a total of 7 days in a year, you must tell the police within 3 days of it happening. If you intend to travel abroad regardless of the length of the trip, you must give the police 7 days advance notice of your plans.'
+    'If you change your name or use an address for more than a total of 7 days in a year, you must tell the police within 3 days of it happening. If you intend to travel abroad, regardless of the length of the trip, you must give the police 7 days’ advance notice of your plans.'
   const failing = {
     say: 'If you do not provide the correct information to the police on time, you will commit an offence and could be sent to prison.',
   }
@@ -2634,7 +2539,7 @@ function passedLines(passed: CommittalName[], input?: PronouncementInput): Line[
   const taken = passed.filter((p) => orderKept(p.key) === null).map((p): Named => ({ matter: passedMatter(p) }))
   const names = input ? namesHere(input) : offenceNames(taken.map((p) => p.matter))
   // One for which compensation is ordered is spoken of by itself, with what is to be paid.
-  const paying = (p: Named) => input && compensationWords(input, p.matter.key)
+  const paying = (p: Named) => input && compensationSaid(input, p.matter.key)
   const plain = taken.filter((p) => !paying(p))
   const co = passed.find((p) => orderKept(p.key) === 'co')
   // A discharge is named by its offence where the others it was imposed with are dealt with.
@@ -2649,7 +2554,7 @@ function passedLines(passed: CommittalName[], input?: PronouncementInput): Line[
     ...(plain.length > 0 ? [{ say: `For ${offencesOf(names, plain)} there will be no separate penalty.` }] : []),
     ...taken
       .filter(paying)
-      .map((p) => ({ say: `For ${offenceOf(names, p)} there will be no separate penalty, but we order that you pay ${paying(p)}` })),
+      .map((p) => ({ say: `For ${offenceOf(names, p)} there will be no separate penalty. ${paying(p)}` })),
     ...(co?.co === 'revoke'
       ? [{ say: `We are revoking the community order you were given for ${named(co)}, with no separate penalty.` }]
       : []),
@@ -3157,9 +3062,15 @@ export function pronounce(input: PronouncementInput, details: Details): Pronounc
     case 'sentence': {
       const parts: Part[] = [...detainedParts(script, input), ...priorParts(input)]
       const main = assessment.has.custody ? 'custody' : assessment.has.community ? 'community' : 'lesser'
-      if (main === 'custody') parts.push(custodyPart(script, input))
-      if (main === 'community') parts.push(communityPart(script, input))
-      parts.push(...lesserParts(script, input, main === 'lesser'))
+      // Each guideline is named once.
+      const said = new Set<string>()
+      if (main === 'custody') parts.push(custodyPart(script, input, said))
+      if (main === 'community') {
+        parts.push(communityPart(script, input, said))
+        const fined = assessment.results.flatMap((r) => besideOrderFine(input, r))
+        if (fined.length > 0) parts.push({ title: 'Fine with the community order', source: CARDS.money, lines: fined })
+      }
+      parts.push(...lesserParts(script, input, said))
       // A suspended sentence can be activated with no new custody to say it with.
       if (main !== 'custody') {
         const liable = deportation(script, input)

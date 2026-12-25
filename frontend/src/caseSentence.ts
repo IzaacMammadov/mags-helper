@@ -1,3 +1,4 @@
+import type { WithoutCompensation } from './compensation'
 import { type Payable, reducible, sumOf, withinMeans } from './means'
 import { borrowed } from './analogous'
 import type { Category } from './category'
@@ -571,8 +572,8 @@ export interface MoneyAnswers {
   compensation: Record<string, number>
   /** Who each is paid to, and for what. */
   compensationFor: Record<string, string>
-  /** Why no compensation is ordered, where it could be — s.55. */
-  noCompensation: string
+  /** What is said of each for which there is none, by its key. */
+  withoutCompensation?: Record<string, WithoutCompensation>
   /** For an offence whose maximum fine is higher for a larger vehicle, or after an earlier conviction for it: whether
    * that is so, by the matter's key, or for a conviction by `largerKey`. */
   vehicle?: Record<string, boolean>
@@ -599,7 +600,6 @@ export const NO_MONEY: MoneyAnswers = {
   costs: null,
   compensation: {},
   compensationFor: {},
-  noCompensation: '',
 }
 
 /** The Defendant, so far as the sentence turns on them. */

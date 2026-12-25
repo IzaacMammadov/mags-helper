@@ -141,6 +141,7 @@ function Unguided({ card, offence, onOffence, onOutcome, collapseSignal }: Categ
             </>
           }
           waiting={unsaid !== null}
+          named={picked?.label}
           outcomeFor={(fields, table, categories) =>
             adjusted(
               // Points and disqualification belong to the other offence.

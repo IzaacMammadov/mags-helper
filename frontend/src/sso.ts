@@ -244,7 +244,3 @@ export function ssoOutcome(entry: SsoEntry): [string, string][] {
   return term ? [['Custodial term', formatTerm(term)]] : []
 }
 
-/** The details it carries alongside that term. */
-export function ssoFields(entry: SsoEntry): [string, string][] {
-  return [['Suspended sentence for', entry.offence.title]]
-}

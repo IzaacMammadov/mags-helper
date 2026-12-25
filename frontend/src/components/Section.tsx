@@ -190,6 +190,7 @@ export function Money({
   value,
   onChange,
   presets = [],
+  others = [],
   onPreset = onChange,
   preset = value,
   labelledBy,
@@ -199,6 +200,8 @@ export function Money({
   onChange: (value: number | null) => void
   /** Common amounts, offered as chips beside the box. */
   presets?: { value: number; label: string }[]
+  /** What there can be in place of an amount. */
+  others?: { label: string; on: boolean; onPress: () => void }[]
   /** What pressing one does, where it settles more than the amount. */
   onPreset?: (value: number) => void
   /** The one that is lit, where it is not simply the amount. */
@@ -224,7 +227,7 @@ export function Money({
           aria-labelledby={labelledBy}
         />
       </span>
-      {presets.length > 0 && (
+      {presets.length + others.length > 0 && (
         <span className="mh-chips">
           {presets.map((p) => (
             <button
@@ -234,6 +237,17 @@ export function Money({
               onClick={() => onPreset(p.value)}
             >
               {p.label}
+            </button>
+          ))}
+          {others.map((o) => (
+            <button
+              type="button"
+              key={o.label}
+              aria-pressed={o.on}
+              className={'mh-chip' + (o.on ? ' mh-chip--on' : '')}
+              onClick={o.onPress}
+            >
+              {o.label}
             </button>
           ))}
         </span>

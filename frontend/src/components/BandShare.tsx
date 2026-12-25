@@ -19,9 +19,10 @@ export default function BandShare({
 }) {
   return (
     <div className="mh-pick__detail">
-      <p className="mh-label" id={id}>
-        Band {band} fine — what share of relevant weekly income?
-      </p>
+      {/* The box says what it is of. This is for a screen reader. */}
+      <span hidden id={id}>
+        Share of relevant weekly income
+      </span>
       <NumberSlider
         id={id}
         value={percent}

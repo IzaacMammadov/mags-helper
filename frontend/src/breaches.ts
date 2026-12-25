@@ -63,12 +63,3 @@ export function dischargesOf(entries: CdEntry[]): Discharge[] {
   }))
 }
 
-/** The details a breach carries in place of a guideline outcome. */
-export function breachFields(entry: CdEntry): [string, string][] {
-  const fields: [string, string][] = [
-    ['Conditional discharge for', entry.offence.title],
-  ]
-  const court = CD_COURTS.find((c) => c.value === entry.court)
-  if (court) fields.push(['Imposed by', court.label])
-  return fields
-}

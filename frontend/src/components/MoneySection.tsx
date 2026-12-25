@@ -1,7 +1,10 @@
+import { Fragment } from 'react'
 import Guide from './Guide'
 import Law from './Law'
 import Section, { Field, Money, Options, Text, YesNo } from './Section'
 import Notice from './Notice'
+import TickList from './TickList'
+import { compensationSettled, WHY_NOT, type WithoutCompensation } from '../compensation'
 import { finesPayable, meansSettled, type CaseAssessment, type MoneyAnswers } from '../caseSentence'
 import { fineQuestions, mattersNamed } from '../fineQuestions'
 import { reducible, sumOf } from '../means'
@@ -22,6 +25,8 @@ import {
   OTHER_FINANCIAL_ORDERS,
 } from '../guidance'
 import { type Cite, LAW } from '../sentencingLaw'
+
+const TOTAL = 'Total to pay'
 
 /** Where a matter stands among them: the charges as they were entered, and an earlier order's offences after. */
 const entered = (key: string): number => Number(/^charge-(\d+)$/.exec(key)?.[1] ?? 1e9)
@@ -63,10 +68,10 @@ export default function MoneySection({
     ...assessment.results.map((r) => ({ key: r.matter.key, label: r.matter.label, title: r.matter.offence.title })),
     ...passed,
   ].sort((a, b) => entered(a.key) - entered(b.key))
-  const anyCompensation = sumOf(full.compensation) > 0
+  const given = Object.values(value.withoutCompensation ?? {}).find((w) => typeof w === 'object')
   // Nothing can be said of the total until each part of it has been.
   const estimate = value.income === null ? 0 : likelyAble(weeklyIncome(value.income, value.period))
-  const totalled = value.costs !== null && (!withDuty || value.duty != null) && (fines.length === 0 || value.income !== null) && full.total > 0
+  const totalled = value.costs !== null && compensable.every(({ key }) => compensationSettled(value, key)) && (!withDuty || value.duty != null) && (fines.length === 0 || value.income !== null) && full.total > 0
   // Those the surcharge is charged on, by name where others are fined which it is not charged on.
   const counted = fines.filter((r) => surcharged.includes(r.matter.key))
   const chargedOn =
@@ -86,6 +91,7 @@ export default function MoneySection({
     >
       {fines.length > 0 && (
         <>
+          <div className="mh-form">
           <Field
             id="money-income"
             label="What is the Defendant’s income?"
@@ -138,7 +144,8 @@ export default function MoneySection({
             ),
           )}
 
-          <h3 className="mh-sec__sub">{onlyExcise ? (fines.length > 1 ? 'Excise penalties' : 'Excise penalty') : 'Fines'}</h3>
+          </div>
+
           {value.income === null ? (
             <p className="mh-hint">Enter the income above to work out each {onlyExcise ? 'penalty' : 'fine'}.</p>
           ) : (
@@ -148,9 +155,9 @@ export default function MoneySection({
                   <tr>
                     <th scope="col">Offence</th>
                     <th scope="col">Band</th>
-                    <th scope="col">Before plea</th>
-                    <th scope="col">{onlyExcise ? 'Penalty' : 'Fine'}</th>
-                    {reduced && <th scope="col">Reduced to</th>}
+                    <th scope="col" className="mh-sums__n">Before plea</th>
+                    <th scope="col" className="mh-sums__n">{onlyExcise ? 'Excise penalty' : 'Fine'}</th>
+                    {reduced && <th scope="col" className="mh-sums__n">Reduced to</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -164,12 +171,12 @@ export default function MoneySection({
                         {r.withOrder && `Band ${r.withOrder.band} (${r.withOrder.percent}%), with the community order`}
                         {r.fine?.capped && <span className="mh-muted"> — held to the offence’s maximum</span>}
                       </td>
-                      <td>{r.fine ? pounds(r.fine.beforePlea) : '—'}</td>
-                      <td>
+                      <td className="mh-sums__n">{r.fine ? pounds(r.fine.beforePlea) : '—'}</td>
+                      <td className="mh-sums__n">
                         <strong>{r.fine ? pounds(r.fine.afterPlea) : '—'}</strong>
                       </td>
                       {reduced && (
-                        <td>
+                        <td className="mh-sums__n">
                           <strong>{pounds(due.fines[r.matter.key] ?? 0)}</strong>
                         </td>
                       )}
@@ -203,72 +210,111 @@ export default function MoneySection({
       )}
 
       <h3 className="mh-sec__sub">Compensation</h3>
-      <div className="mh-comp">
-        {compensable.map(({ key, label, title }) => (
-          <Field key={key} id={`money-comp-${key}`} label={`${label} — ${title}`}>
-            <Money
-              id={`money-comp-${key}-box`}
-              value={value.compensation[key] ?? null}
-              onChange={(amount) => {
-                const next = { ...value.compensation }
-                if (amount === null || amount === 0) delete next[key]
-                else next[key] = amount
-                onChange({ compensation: next })
-              }}
-              labelledBy={`money-comp-${key}`}
-            />
-            {(value.compensation[key] ?? 0) > 0 && (
-              <Text
-                id={`money-comp-${key}-for`}
-                value={value.compensationFor[key] ?? ''}
-                onChange={(text) =>
-                  onChange({ compensationFor: { ...value.compensationFor, [key]: text } })
-                }
-                placeholder="To whom, and for what — e.g. Tesco, for the goods taken"
-                labelledBy={`money-comp-${key}`}
-              />
-            )}
-          </Field>
-        ))}
-      </div>
-      {compensable.some(({ key }) => !full.compensation[key]) && (
-        <Field
-          id="money-nocomp"
-          label={anyCompensation ? 'If other compensation could be ordered and is not, why not?' : 'If compensation could be ordered and is not, why not?'}
-          hint={
-            <>
-              Under <Law href={LAW.s55.href}>{LAW.s55.text}</Law>, you must give reasons. Leave
-              blank where there was no injury, loss or damage.
-            </>
+      <div className="mh-form">
+        {compensable.map(({ key, label, title }) => {
+          const id = `money-comp-${key}`
+          const without = value.withoutCompensation?.[key]
+          const unordered = typeof without === 'object' ? without : null
+          // An amount, or why there is none: the one takes the place of the other.
+          const settle = (amount: number | null, none?: WithoutCompensation) => {
+            const { [key]: _amount, ...amounts } = value.compensation
+            const { [key]: _none, ...rest } = value.withoutCompensation ?? {}
+            onChange({
+              compensation: amount ? { ...amounts, [key]: amount } : amounts,
+              withoutCompensation: none ? { ...rest, [key]: none } : rest,
+            })
           }
-        >
-          <Text
-            id="money-nocomp-box"
-            value={value.noCompensation}
-            onChange={(noCompensation) => onChange({ noCompensation })}
-            placeholder="e.g. the Defendant has no means to pay it"
-            labelledBy="money-nocomp"
-          />
-        </Field>
-      )}
+          return (
+            <Fragment key={key}>
+              <Field id={id} label={`${label} — ${title}`}>
+                <Money
+                  id={`${id}-box`}
+                  value={value.compensation[key] ?? null}
+                  onChange={(amount) => settle(amount)}
+                  others={[
+                    {
+                      label: 'Compensation Not Applicable',
+                      on: without === 'inapplicable',
+                      onPress: () => settle(null, without === 'inapplicable' ? undefined : 'inapplicable'),
+                    },
+                    {
+                      label: 'Compensation Not Ordered',
+                      on: unordered !== null,
+                      // The reasons begin as those given for another offence, which they mostly are.
+                      onPress: () => settle(null, unordered ? undefined : (given ?? { why: [] })),
+                    },
+                  ]}
+                  labelledBy={id}
+                />
+                {(value.compensation[key] ?? 0) > 0 && (
+                  <Text
+                    id={`${id}-for`}
+                    value={value.compensationFor[key] ?? ''}
+                    onChange={(text) => onChange({ compensationFor: { ...value.compensationFor, [key]: text } })}
+                    placeholder="To whom, and for what — e.g. Tesco, for the goods taken"
+                    labelledBy={id}
+                  />
+                )}
+              </Field>
+              {unordered && (
+                <div className="mh-notice" role="status">
+                  <p className="mh-notice__title">
+                    <span aria-hidden="true">⚠</span>
+                    <span id={`${id}-why`}>
+                      Under <Law href={LAW.s55.href}>{LAW.s55.text}</Law>, you must give reasons for not ordering
+                      compensation.
+                    </span>
+                  </p>
+                  <TickList
+                    compact
+                    items={WHY_NOT.map((w) => ({ key: w.value, label: w.label }))}
+                    selected={unordered.why}
+                    onToggle={(why) =>
+                      settle(null, {
+                        ...unordered,
+                        why: unordered.why.includes(why) ? unordered.why.filter((w) => w !== why) : [...unordered.why, why],
+                      })
+                    }
+                    labelledBy={`${id}-why`}
+                  />
+                  {unordered.why.includes('other') && (
+                    <Text
+                      id={`${id}-other`}
+                      value={unordered.other ?? ''}
+                      onChange={(other) => settle(null, { ...unordered, other })}
+                      placeholder="Specify the other reason — e.g. the insurer has already paid"
+                      labelledBy={`${id}-why`}
+                    />
+                  )}
+                </div>
+              )}
+            </Fragment>
+          )
+        })}
+      </div>
 
-      {!ordering && <p className="mh-said">
-        <strong className="mh-said__of">Surcharge</strong>
-        {surcharge.basis === 'none' ? (
-          'No surcharge is payable on the sentence as it stands.'
-        ) : (
-          <>
-            <strong>
-              {surcharge.amount < full.surcharge.amount
-                ? `${pounds(full.surcharge.amount)} reduced to ${pounds(surcharge.amount)}`
-                : pounds(surcharge.amount)}
-            </strong>{' '}
-            — {SURCHARGE_BASIS_LABEL[surcharge.basis].toLowerCase()}
-            {surcharge.basis === 'fine' && `: ${SURCHARGE.finePercent}% of ${chargedOn}, to a maximum of ${pounds(SURCHARGE.fineMost)}`}
-            .
-          </>
-        )}
-      </p>}
+      <div className="mh-form">
+      {!ordering && (
+        <div className="mh-ask">
+          <div className="mh-label">Surcharge</div>
+          <p className="mh-form__said">
+            {surcharge.basis === 'none' ? (
+              'No surcharge is payable on the sentence as it stands.'
+            ) : (
+              <>
+                <strong>
+                  {surcharge.amount < full.surcharge.amount
+                    ? `${pounds(full.surcharge.amount)} reduced to ${pounds(surcharge.amount)}`
+                    : pounds(surcharge.amount)}
+                </strong>{' '}
+                — {SURCHARGE_BASIS_LABEL[surcharge.basis].toLowerCase()}
+                {surcharge.basis === 'fine' && `: ${SURCHARGE.finePercent}% of ${chargedOn}, to a maximum of ${pounds(SURCHARGE.fineMost)}`}
+                .
+              </>
+            )}
+          </p>
+        </div>
+      )}
 
       {withDuty && (
         <Field id="money-duty" label="What unpaid duty is ordered?">
@@ -312,18 +358,19 @@ export default function MoneySection({
         />
       )}
       {totalled && reducible(full) && value.limited && (
-        <Field
-          id="money-able"
-          label={`What is the total amount the Defendant is able to pay?${estimate > 0 ? ` (Estimated rule of thumb: ${pounds(estimate)})` : ''}`}
-        >
-          <Money
-            id="money-able-box"
-            value={value.able ?? null}
-            onChange={(able) => onChange({ able })}
-            labelledBy="money-able"
-          />
+        <Field id="money-able" label="What is the total amount the Defendant is able to pay?">
+          <div className="mh-form__with">
+            <Money
+              id="money-able-box"
+              value={value.able ?? null}
+              onChange={(able) => onChange({ able })}
+              labelledBy="money-able"
+            />
+            {estimate > 0 && <span className="mh-muted">Estimated rule of thumb: {pounds(estimate)}</span>}
+          </div>
         </Field>
       )}
+      </div>
       {/* What is left once all that can be reduced has been, where it is more than they can pay. */}
       {stuck && surcharge.amount > 0 && sumOf(due.compensation) === 0 && (
         <div className="mh-sec__after">
@@ -352,7 +399,7 @@ export default function MoneySection({
         <>
           <div className="mh-sec__after">
             {sumOf(due.compensation) > 0 ? (
-              <Notice more="A deduction from benefits order is for a Defendant who is entitled to a relevant benefit. An attachment of earnings order is for one who is in employment.">
+              <Notice>
                 Under <Law href={LAW.ca7A.href}>{LAW.ca7A.text}</Law>, because compensation is ordered, you must
                 make a deduction from benefits order or an attachment of earnings order, unless it would be impracticable
                 or inappropriate.
@@ -383,7 +430,7 @@ export default function MoneySection({
         </>
       )}
 
-      <div className="mh-outcome mh-sec__total" role="status">
+      <div className="mh-totals" role="status">
         {(
           [
             ...finesPayable(assessment).map(({ label, now, was }) => [label, now, was]),
@@ -392,12 +439,12 @@ export default function MoneySection({
             ['Surcharge', surcharge.amount, full.surcharge.amount],
             ...(withDuty ? [['Unpaid duty', due.duty, full.duty]] : []),
             ['Costs', due.costs, full.costs],
-            ['Total to pay', due.total, full.total],
+            [TOTAL, due.total, full.total],
           ] as [string, number, number][]
         ).filter(([key]) => !ordering || (key !== 'Fines' && key !== 'Surcharge')).map(([key, amount, was]) => (
-          <div className="mh-outcome__item" key={key}>
-            <span className="mh-outcome__key">{key}</span>{' '}
-            <strong>{amount < was ? `${pounds(was)} reduced to ${pounds(amount)}` : pounds(amount)}</strong>
+          <div className={'mh-totals__item' + (key === TOTAL ? ' mh-totals__item--all' : '')} key={key}>
+            <span className="mh-totals__key">{key}</span> <strong>{pounds(amount)}</strong>
+            {amount < was && <span className="mh-totals__was"> reduced from {pounds(was)}</span>}
           </div>
         ))}
       </div>

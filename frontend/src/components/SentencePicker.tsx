@@ -44,6 +44,7 @@ export interface CustodyBounds {
  * of the ladder, which settles both at once. */
 export default function SentencePicker({
   id,
+  label,
   scale,
   value,
   onChange,
@@ -55,6 +56,8 @@ export default function SentencePicker({
 }: {
   /** Unique on the page: the ids of everything inside are made from it. */
   id: string
+  /** What is picked, where nothing on the page with that id says so. */
+  label?: string
   scale: Scale
   value: Pick | null
   onChange: (pick: Pick) => void
@@ -145,6 +148,27 @@ export default function SentencePicker({
 
   return (
     <div className="mh-pick">
+      {/* Where the guideline begins and how far it goes, over the ladder it is drawn on. */}
+      {(scale.startText || scale.rangeText) && (
+        <div className="mh-pick__guide">
+          {scale.startText && (
+            <p>
+              <span className="mh-pick__guidekey">Starting point</span> <strong>{scale.startText}</strong>
+            </p>
+          )}
+          {scale.rangeText && scale.rangeText !== scale.startText && (
+            <p>
+              <span className="mh-pick__guidekey">{rangeLabel}</span> <strong>{scale.rangeText}</strong>
+            </p>
+          )}
+          {start && (
+            <button type="button" className="mh-yn__btn" onClick={() => onChange(start)}>
+              Set to the starting point
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="mh-ladder">
         {/* The kinds of sentence, named over the rungs that make each up. */}
         <div className="mh-ladder__groups" aria-hidden="true">
@@ -170,7 +194,8 @@ export default function SentencePicker({
         <div
           className={'mh-ladder__rungs' + (imprisonable ? ' mh-ladder__rungs--pairs' : '')}
           role="radiogroup"
-          aria-labelledby={id}
+          aria-label={label}
+          aria-labelledby={label ? undefined : id}
         >
           {RUNGS.filter((rung) => layout.has(rung.key) && !paired.includes(rung.key) && rung.disposal !== 'custody').map(
             (rung) => cell(rung, layout.get(rung.key)!.share),
@@ -272,26 +297,6 @@ export default function SentencePicker({
           </div>
         )}
       </div>
-
-      {/* The same in words, for a guideline the ladder cannot draw — and a way to
-          begin from where the guideline begins. */}
-      <p className="mh-pick__guide">
-        {scale.startText && (
-          <>
-            Starting point: <strong>{scale.startText}</strong>.{' '}
-          </>
-        )}
-        {scale.rangeText && scale.rangeText !== scale.startText && (
-          <>
-            {rangeLabel}: <strong>{scale.rangeText}</strong>.{' '}
-          </>
-        )}
-        {start && (
-          <button type="button" className="mh-clear" onClick={() => onChange(start)}>
-            Set to the starting point
-          </button>
-        )}
-      </p>
 
       {/* Which discharge is picked on the ladder itself; all that is left to set is
           how long a conditional one runs. */}

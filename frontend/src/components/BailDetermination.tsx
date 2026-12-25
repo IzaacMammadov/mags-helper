@@ -101,7 +101,6 @@ export default function BailDetermination({
   matters,
   onDecision,
   lead,
-  waiting = false,
   examination = null,
   only = null,
   serving = false,
@@ -111,8 +110,6 @@ export default function BailDetermination({
   /** What the court has already decided, for the bail result to restate so that the
    * last box on the page says everything. */
   lead?: CommittalHeading & { actions: ResultAction[] }
-  /** Something asked above this is still unanswered, and the result waits for it. */
-  waiting?: boolean
   /** The case is adjourned for a medical examination, which bail must be on condition
    * of the Defendant undergoing. */
   examination?: 'one' | 'two' | null
@@ -512,7 +509,7 @@ export default function BailDetermination({
       <hr className="mh-sep" />
       {/* Nothing stands here until bail is decided: what the decision waits on is in
           the list at the foot of the page. */}
-      {missing.length === 0 && !waiting && outcome && (
+      {missing.length === 0 && outcome && (
         <BailResult
           outcome={outcome}
           exceptional={assessment.exceptional}

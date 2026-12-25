@@ -3,6 +3,7 @@ import ClassificationBadge from './ClassificationBadge'
 import { borrowed, goesByGeneral } from '../analogous'
 import { listed, tallied } from '../committal'
 import { GENERAL_GUIDELINE } from '../guidance'
+import { triedAs } from '../shopTheft'
 import type { Offence } from '../types'
 
 /** The head every offence entry shares: what the matter is and the offence's title
@@ -48,7 +49,7 @@ export default function OffenceHead({
 }) {
   const all = [offence, ...also]
   // Each could have its own, and which is which could not be told.
-  const classification = also.length === 0 ? offence.classification : null
+  const classification = also.length === 0 ? triedAs(offence) : null
   const analogous = borrowed(offence)
 
   return (

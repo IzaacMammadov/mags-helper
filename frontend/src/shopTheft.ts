@@ -12,6 +12,13 @@ const SUMMARY: Classification = {
   detail: 'Summary Imprisonable Offence',
 }
 
+/** How a theft from a shop is said to be tried, on every card and whatever is known of its value: each of them alike, though
+ * one was worth less than another. */
+export const triedAs = ({ limits, classification }: Offence): Classification | null =>
+  limits?.shopTheft && (classification?.kind === 'either_way' || classification === SUMMARY)
+    ? { kind: 'either_way', label: 'Either way or summary', detail: 'Either Way Offence' }
+    : classification
+
 /** Whether the goods were worth more than £200, where the category of harm says. The lowest is for goods worth no
  * more than that and the highest for goods worth more, but the one between can be either. */
 function byHarm(categories: Category[]): boolean | null {
