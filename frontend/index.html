@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0c0c" />
+    <title>MagsHelper</title>
+    <script>
+      // Settle the theme before the first paint, so a dark page never flashes light
+      // on its way in. A choice made with the toggle wins; failing that, the
+      // operating system's preference. The stylesheet then only has to read
+      // data-theme, so it needs no media query of its own.
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('mh-theme')
+          document.documentElement.dataset.theme =
+            stored === 'dark' || stored === 'light'
+              ? stored
+              : matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

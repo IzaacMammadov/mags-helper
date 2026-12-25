@@ -1,0 +1,4608 @@
+/* MagsHelper — a tinted page with the work set on it in white panels, one to a step,
+   strung on a numbered line down the left. The line gives the page its direction;
+   the panels, and the boxes within them, say what belongs with what. Each part of
+   the hearing has a colour of its own, and red, amber and green are kept for what
+   they mean (outstanding, a warning, a go-ahead). No external UI framework; the
+   typeface is bundled. The structure itself is at the foot of this sheet. */
+
+:root {
+  --ink: #161a23;
+  /* The logo's block, the rule it runs into and the line under the open tab: the same by day and by night. */
+  --brand: #0a7a83;
+  --muted: #586174;
+  --border: #dde2eb;
+  --border-strong: #b3bccc;
+  /* The page itself, and the panels that lie on it. */
+  --canvas: #edf0f6;
+  --bg: #ffffff;
+  --surface: #f3f5f9;
+  --surface-2: #e6eaf2;
+
+  /* The parts of the hearing, each in its own colour: what is before the court, the
+     sentence, and bail. A step sets the accent to its part's, so everything in it
+     that can be pressed or is chosen takes that colour. None is a red, an amber or
+     a green, which mean something. */
+  --case: #3347c4;
+  --case-dark: #25369c;
+  --case-soft: #e6e9fb;
+  --sentence: #0a7a83;
+  --sentence-dark: #075c63;
+  --sentence-soft: #dcf1f2;
+  --bailhue: #7a3ec2;
+  --bailhue-dark: #5d2b9c;
+  --bailhue-soft: #efe5fa;
+
+  /* The controls and links, wherever no step says otherwise. */
+  --accent: var(--case);
+  --accent-dark: var(--case-dark);
+  --accent-soft: var(--case-soft);
+
+  --green-bg: #dff3e6;
+  --green-text: #0f7a3d;
+  --red-bg: #fde4e1;
+  --red-text: #c02617;
+  --grey-bg: #e7eaee;
+  --grey-text: #59636e;
+  --amber: #d97706;
+  --amber-bg: #ffedd5;
+  --amber-text: #9a3412;
+  /* Surfaces that keep their own tone rather than following the page. */
+  --header-bg: #ffffff;
+  --header-ink: #14161a;
+  /* Text on a filled accent chip. Light mode fills it with a strong colour and
+     writes on it in white; dark mode fills it brighter and writes in near-black, so
+     the pairing has to be named rather than assumed. */
+  --on-accent: #ffffff;
+  /* Text on the ink-filled code chip, which inverts with the page. */
+  --on-ink: #ffffff;
+  --placeholder: #9aa2ac;
+  /* The faintest red wash, behind an error and a hovered Remove. */
+  --red-tint: #fff6f5;
+
+  /* Corners are all but square: enough to take the edge off a box, not enough to
+     make a shape of it. */
+  --radius: 3px;
+  --radius-sm: 2px;
+  --shadow: 0 2px 6px rgba(17, 24, 39, 0.1);
+  --panel-shadow: 0 1px 2px rgba(22, 30, 54, 0.05), 0 10px 24px -16px rgba(22, 30, 54, 0.28);
+
+  --font: "Public Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+/* ---- Dark mode ---------------------------------------------------------- */
+/* One block, because index.html stamps data-theme on <html> before first paint —
+   resolving the stored choice, or the system preference where there is none. So the
+   sheet never has to ask the media query itself, and the page cannot flash light on
+   its way to dark.
+
+   Almost everything follows from the tokens. What does not is listed below: chips
+   whose tone is their meaning, and which need their own dark tints rather than a
+   washed-out version of the light ones. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ink: #e7eaee;
+  --muted: #98a2ae;
+  --border: #2a323d;
+  --border-strong: #445061;
+  --canvas: #0e1217;
+  --bg: #171c23;
+  --surface: #1e242d;
+  --surface-2: #272e39;
+
+  /* Brighter than in light mode: a mid-tone that carries on white goes muddy on a
+     dark ground, so each colour lifts and what sits on it goes near-black. */
+  --case: #9db0ff;
+  --case-dark: #c0ccff;
+  --case-soft: #1c2446;
+  --sentence: #5fcfd6;
+  --sentence-dark: #93e2e7;
+  --sentence-soft: #11303a;
+  --bailhue: #c49cf6;
+  --bailhue-dark: #dabffb;
+  --bailhue-soft: #2a1f43;
+
+  --green-bg: #15301f;
+  --green-text: #74d29b;
+  --red-bg: #3a1d1a;
+  --red-text: #ff9a90;
+  --grey-bg: #262d36;
+  --grey-text: #a3adb9;
+  --amber: #e29a3a;
+  --amber-bg: #38290f;
+  --amber-text: #f0bd77;
+
+  --header-bg: #15191e;
+  --header-ink: #e7eaee;
+  --on-accent: #0b0e12;
+  --on-ink: #15191e;
+  --placeholder: #6b7580;
+  --red-tint: #2c1a18;
+
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 26px -16px rgba(0, 0, 0, 0.8);
+}
+
+/* Mode of trial. Each chip's colour is what it means, so the dark set is chosen for
+   the dark ground rather than derived from the light one. */
+:root[data-theme='dark'] .mh-mot--summary_non_imprisonable {
+  color: var(--green-text);
+  border-color: #2c5c3f;
+}
+:root[data-theme='dark'] .mh-mot--summary_imprisonable {
+  background: #3a3010;
+  color: #ecc95f;
+  border-color: #5f5220;
+}
+:root[data-theme='dark'] .mh-mot--either_way {
+  background: #3d2612;
+  color: #f0a869;
+  border-color: #67421f;
+}
+:root[data-theme='dark'] .mh-mot--indictable {
+  border-color: #6b3229;
+}
+:root[data-theme='dark'] .mh-mot--breach,
+:root[data-theme='dark'] .mh-mot--civil,
+:root[data-theme='dark'] .mh-mot--enforcement,
+:root[data-theme='dark'] .mh-mot--unknown {
+  border-color: #3c4450;
+}
+
+/* ---- Theme toggle ------------------------------------------------------- */
+/* Sits at the far end of the masthead, so it reads as a property of the site rather
+   than of the page below it. */
+.mh-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 7px 12px;
+  cursor: pointer;
+  color: var(--header-ink);
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.mh-theme:hover {
+  border-color: var(--header-ink);
+}
+.mh-theme:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mh-theme__icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--canvas);
+  line-height: 1.5;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A link in running text, where nothing more particular styles it. */
+a {
+  color: var(--accent-dark);
+  text-underline-offset: 2px;
+}
+
+.mh-mono {
+  font-family: var(--mono);
+}
+.mh-muted {
+  color: var(--muted);
+}
+
+.mh-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ---- Header ------------------------------------------------------------ */
+/* Above everything the page can open, the suggestions under a search among it. */
+.mh-masthead {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.mh-header {
+  background: var(--header-bg);
+  color: var(--header-ink);
+  /* The one heavy rule on the page: the nameplate's. */
+  border-bottom: 3px solid var(--brand);
+}
+.mh-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+}
+/* The name, on a block that runs from the top of the page down into the nameplate's rule. */
+.mh-brand {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 15px 9px;
+  background: var(--brand);
+}
+.mh-brand svg {
+  display: block;
+  fill: #ffffff;
+}
+
+/* ---- Tabs -------------------------------------------------------------- */
+.mh-tabs {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.mh-tabs__list {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mh-tab {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 14px 16px;
+  margin-bottom: -1px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.mh-tab:hover:not(:disabled) {
+  color: var(--ink);
+}
+.mh-tab--active {
+  color: var(--ink);
+  border-bottom-color: var(--brand);
+}
+.mh-tab:disabled {
+  color: var(--border-strong);
+  cursor: default;
+}
+.mh-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* ---- Cases in progress -------------------------------------------------- */
+/* Nine numbered cases at the far end of the tab bar. The one on screen is filled;
+   any other with something in it is tinted, so an empty one is easy to find. */
+.mh-tabs__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 16px;
+}
+/* The cases, one under another. Beside the page where there is room for them, hanging from the masthead so that they
+   stay as it does while the page scrolls. */
+.mh-cases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 32px;
+}
+.mh-cases__label {
+  display: none;
+}
+.mh-cases__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 200px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-case {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.mh-case:hover {
+  border-color: var(--accent);
+}
+/* The one on screen is a box to name it in. */
+.mh-case--name {
+  color: var(--ink);
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  cursor: text;
+}
+.mh-case--name::placeholder {
+  color: var(--muted);
+  font-weight: 500;
+}
+/* And there is always room for one more. */
+.mh-case--new {
+  width: 32px;
+  padding: 0;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ink);
+  background: none;
+  border-color: var(--border-strong);
+}
+.mh-cases .mh-clear {
+  font-size: 13.5px;
+  padding: 4px 6px;
+}
+.mh-cases__clears {
+  display: flex;
+  flex-wrap: wrap;
+}
+@media (max-width: 1119px) {
+  .mh-cases {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .mh-cases:not(.mh-cases--open) .mh-cases__list > :not(.mh-cases__now) {
+    display: none;
+  }
+  .mh-cases--open {
+    align-items: flex-start;
+  }
+  .mh-cases--open .mh-cases__list {
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 760px) {
+  .mh-cases {
+    padding: 8px 20px;
+  }
+}
+@media (min-width: 1120px) {
+  .mh-cases {
+    position: absolute;
+    top: 100%;
+    left: max(16px, calc((100vw - 1120px) / 2 - 190px));
+    display: block;
+    width: 190px;
+    max-height: calc(100vh - var(--masthead, 116px));
+    margin: 0;
+    padding: 40px 0 24px;
+    overflow-y: auto;
+  }
+  .mh-cases__label {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--muted);
+  }
+  .mh-cases__list {
+    width: auto;
+  }
+  .mh-case--new {
+    width: 100%;
+    margin-top: 4px;
+  }
+  .mh-cases__more {
+    display: none;
+  }
+  .mh-cases__clears {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 14px;
+  }
+  /* The page gives them the width they need, and is where it always was once there is more than that. What is in the
+     masthead keeps in line with it. */
+  .mh-masthead .mh-container,
+  .mh-main {
+    max-width: min(1120px, calc(100% - 206px));
+    margin-left: max(206px, calc((100% - 1120px) / 2));
+  }
+}
+.mh-clear:disabled {
+  color: var(--border-strong);
+  cursor: default;
+  text-decoration: none;
+}
+.mh-case:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Main / typography ------------------------------------------------- */
+/* Vertical only — the horizontal padding comes from .mh-container, so the content
+   keeps the same gutters as the header. */
+.mh-main {
+  position: relative;
+  padding-top: 40px;
+  padding-bottom: 72px;
+}
+
+.mh-h1 {
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin: 0 0 6px;
+}
+/* With nothing entered there is no summary line, and the title keeps the gap the
+   line would have left. */
+.mh-h1:not(:has(+ .mh-summary, + .mh-lead)) {
+  margin-bottom: 20px;
+}
+/* What the page is for, said under its title. */
+.mh-lead {
+  margin: 0 0 20px;
+  font-size: 17px;
+}
+.mh-lead:has(+ .mh-summary) {
+  margin-bottom: 6px;
+}
+/* What is before the court, counted on one line under the title. */
+.mh-summary {
+  margin: 0 0 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.mh-lede {
+  font-size: 18px;
+  color: var(--muted);
+  margin: 0 0 32px;
+  max-width: 80ch;
+}
+
+/* ---- Reference panels --------------------------------------------------- */
+/* The collapsible blocks of standing reference above the charges — the Sentencing
+   Council preamble, the purposes of sentencing. One is a run of sub-sections, the
+   other a single passage, so the body styles cover both.
+
+   Kept quiet while closed: small, muted and stacked close together. They are there to
+   be consulted, and must not compete with the charge search under them, which is
+   where the page actually starts. */
+.mh-panel {
+  margin: 0;
+}
+.mh-panel__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  cursor: pointer;
+  color: var(--muted);
+}
+.mh-panel__toggle:hover,
+.mh-panel__toggle[aria-expanded='true'] {
+  color: var(--ink);
+}
+.mh-panel__body {
+  padding: 8px 0 14px 18px;
+  font-size: 15px;
+}
+/* The padding alone sets the gap above and below the content, so the two match
+   whatever the panel happens to start and end with. */
+.mh-panel__body > :first-child {
+  margin-top: 0;
+}
+.mh-panel__body > :last-child {
+  margin-bottom: 0;
+}
+
+.mh-panel__body p {
+  margin: 0 0 12px;
+}
+/* Words quoted from a statute: set in from the prose and ruled in the accent, but
+   at full strength — they are the law itself, not an aside to it. */
+.mh-panel__body blockquote {
+  margin: 0 0 12px;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--accent);
+}
+.mh-panel__body blockquote > :last-child {
+  margin-bottom: 0;
+}
+.mh-panel__body blockquote ul {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+.mh-panel__body blockquote li {
+  margin-bottom: 6px;
+}
+.mh-panel__footnote {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* The purposes under section 57, set out one to a line and each marked in the
+   accent, so they read as five duties of equal weight and not as a sentence to be
+   got through. Nothing between them but space — the marks alone separate them. */
+.mh-purposes {
+  list-style: none;
+  margin: 2px 0 4px;
+  padding: 0;
+}
+.mh-purposes > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0;
+  padding: 6px 2px;
+}
+/* A small accent square in place of a bullet, dropped onto the middle of the first
+   line so it keeps its place however far the item wraps. */
+.mh-purposes > li::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+/* ---- Search field ------------------------------------------------------ */
+.mh-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.mh-hint {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+/* Under the slider it stands in place of. */
+.mh-plea__type {
+  margin-top: 14px;
+  white-space: normal;
+  text-align: left;
+}
+/* What the page has worked out, which is read as an answer is and not as a hint. */
+.mh-said {
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.mh-input {
+  width: 100%;
+  font: inherit;
+  font-size: 17px;
+  padding: 12px 14px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.mh-input::placeholder {
+  color: var(--placeholder);
+}
+.mh-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Where the charges are added: the first thing the bench does on the page, so it is
+   the loudest thing on it — a filled accent panel with a heading-sized label and a
+   larger field. Scoped to this wrapper, so the same search inside a prior-matter
+   section keeps the ordinary field. */
+.mh-search {
+  margin-top: 24px;
+}
+.mh-search .mh-label {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.mh-search .mh-hint {
+  margin-bottom: 8px;
+}
+.mh-search .mh-input {
+  border: 2px solid var(--ink);
+}
+.mh-search .mh-input:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.mh-search .mh-error {
+  margin-bottom: 0;
+}
+
+/* ---- Combobox / autocomplete ------------------------------------------ */
+.mh-combobox {
+  position: relative;
+}
+.mh-suggestions {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  margin: 6px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-height: 340px;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+}
+.mh-suggestion {
+  padding: 9px 12px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.mh-suggestion--active {
+  background: var(--accent-soft);
+}
+.mh-suggestion__code {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  margin-right: 10px;
+}
+.mh-suggestion--active .mh-suggestion__code {
+  color: var(--accent-dark);
+}
+.mh-suggestion__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mh-sugg-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  padding: 1px 7px;
+  border-radius: 2px;
+  flex: none;
+}
+.mh-suggestion--active .mh-sugg-tag {
+  background: var(--bg);
+}
+.mh-suggestion__title {
+  display: block;
+  font-size: 15px;
+  margin-top: 1px;
+}
+/* When a police station is open: the week as a calendar has it, a day to a box. */
+.mh-opening {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mh-week {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.mh-week__day {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+.mh-week__day + .mh-week__day {
+  border-left: 1px solid var(--border);
+}
+.mh-week__name {
+  padding: 5px 4px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+}
+.mh-week__times {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mh-week__day--shut .mh-week__name,
+.mh-week__day--shut .mh-week__times {
+  color: var(--muted);
+  background: var(--surface);
+}
+.mh-week__day--shut .mh-week__times {
+  font-weight: 500;
+}
+.mh-week__said {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--amber-text);
+}
+.mh-opening__set {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mh-opening__set + .mh-opening__set {
+  margin-top: 6px;
+}
+.mh-opening__title {
+  font-size: 14px;
+  font-weight: 650;
+}
+.mh-opening__status {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--amber-text);
+}
+.mh-opening__notes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+/* With no room side by side, the days run down, their times beside them. */
+@media (max-width: 860px) {
+  .mh-week {
+    grid-auto-flow: row;
+  }
+  .mh-week__day {
+    flex-direction: row;
+    text-align: left;
+  }
+  .mh-week__day + .mh-week__day {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .mh-week__name {
+    flex: 0 0 84px;
+    padding: 6px 10px;
+  }
+  .mh-week__times {
+    padding: 6px 12px;
+  }
+}
+.mh-station__shut {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--red-text);
+}
+.mh-suggestion--more {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  cursor: default;
+}
+
+/* ---- Offence list ------------------------------------------------------ */
+.mh-clear {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  cursor: pointer;
+  color: var(--accent-dark);
+}
+.mh-clear:hover {
+  text-decoration: underline;
+}
+.mh-empty {
+  margin: 16px 0 0;
+  color: var(--muted);
+}
+
+/* ---- Offence card ------------------------------------------------------ */
+/* An entry in a section — a charge, or the offence a prior order was made for. A
+   row and what hangs from it, with no frame of its own. */
+.mh-card {
+  margin-top: 28px;
+}
+.mh-cd__title + .mh-card {
+  margin-top: 16px;
+}
+.mh-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+/* What the matter is, then the offence. */
+.mh-card__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+/* Its particulars and what can be done with it, at the far end of the row. */
+.mh-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* Everything on the row shares one height, so the chips read as a single band. */
+.mh-card__head .mh-charge-badge,
+.mh-card__head .mh-code-badge,
+.mh-card__head .mh-tag,
+.mh-card__head .mh-mot,
+.mh-card__head .mh-guideline,
+.mh-card__head .mh-remove {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1;
+}
+.mh-remove {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 4px 12px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.mh-remove:hover {
+  border-color: var(--red-text);
+  color: var(--red-text);
+  background: var(--red-tint);
+}
+
+.mh-charge-badge {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-ink);
+  background: var(--ink);
+  padding: 3px 10px;
+  border-radius: 2px;
+}
+.mh-code-badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  padding: 3px 10px;
+  border-radius: 2px;
+  margin-bottom: 10px;
+}
+.mh-card__title {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.2px;
+  margin: 0;
+  line-height: 1.25;
+}
+/* An annotation on the title — what the offence is to this matter — set lighter so
+   it does not read as part of the offence's name. */
+.mh-card__titlenote {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Sentencing Council guideline link */
+.mh-guideline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent-dark);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.mh-guideline:hover {
+  border-color: var(--accent-dark);
+  background: var(--accent-soft);
+}
+.mh-guideline:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Classification badge — colour + icon by mode of trial */
+.mh-mot {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  line-height: 1;
+}
+.mh-mot--lg {
+  font-size: 14px;
+  padding: 7px 14px;
+}
+.mh-mot--sm {
+  font-size: 12px;
+  padding: 3px 9px;
+}
+.mh-mot svg {
+  flex: none;
+}
+/* Severity gradient: summary non-imprisonable (green) → summary imprisonable
+   (yellow) → either way (orange) → indictable (red) */
+.mh-mot--summary_non_imprisonable {
+  background: var(--green-bg);
+  color: #0b6a35;
+  border-color: #b6e0c6;
+}
+.mh-mot--summary_imprisonable {
+  background: #fdf0c4;
+  color: #856404;
+  border-color: #f2df9a;
+}
+.mh-mot--either_way {
+  background: #ffe2cc;
+  color: #b1490a;
+  border-color: #f7c9a6;
+}
+.mh-mot--indictable {
+  background: var(--red-bg);
+  color: var(--red-text);
+  border-color: #f5c2bb;
+}
+.mh-mot--breach,
+.mh-mot--civil,
+.mh-mot--enforcement,
+.mh-mot--unknown {
+  background: var(--grey-bg);
+  color: var(--grey-text);
+  border-color: #d2d8df;
+}
+/* A notice raised by a charge itself rather than by a prior order. The notices'
+   own margins are set for the foot of a prior matter's checklist; here it sits
+   under the card's head, where the blocked-code warning sits, and is spaced as
+   that is. Both classes, so it outranks the notices' own margin further down. */
+.mh-notice.mh-card__notice {
+  margin: 16px 0;
+}
+/* Asked of the offence once it is categorised. */
+.mh-step .mh-card > .mh-ga.mh-card__related {
+  padding-top: 16px;
+  padding-bottom: 18px;
+  border-top: 1px solid var(--border);
+}
+.mh-card__warning {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  background: var(--red-bg);
+  border-radius: var(--radius-sm);
+  color: var(--red-text);
+  font-weight: 600;
+}
+
+/* Detail rows */
+.mh-details {
+  margin: 0;
+  padding: 0 0 12px;
+}
+.mh-details__row {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 12px 20px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--surface-2);
+}
+.mh-details__row:last-child {
+  border-bottom: none;
+}
+.mh-details__key {
+  font-weight: 650;
+  color: var(--muted);
+}
+.mh-details__value {
+  margin: 0;
+}
+
+/* ---- Guideline assessment (culpability / harm) ------------------------- */
+.mh-ga {
+  margin-top: 4px;
+}
+.mh-ga__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 5px 0;
+  cursor: pointer;
+  color: var(--accent-dark);
+}
+.mh-ga__toggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* A section with nothing to open: its name, and what stands in its place. */
+.mh-ga__toggle--fixed,
+.mh-ga__toggle--fixed:hover {
+  margin: 0;
+  text-decoration: none;
+  cursor: default;
+}
+.mh-ga__chev {
+  display: inline-block;
+  transition: transform 0.15s ease;
+  font-size: 18px;
+  line-height: 1;
+}
+.mh-ga__chev--open {
+  transform: rotate(90deg);
+}
+/* A section with a guideline of its own, linked from its name as a step's is. */
+.mh-ga__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.mh-ga__head .mh-guideline {
+  margin-top: 0;
+}
+/* "Still needs filling in" dot on the collapsed factors toggle. */
+.mh-ga__todo {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red-text);
+}
+.mh-ga__body {
+  padding: 6px 0 18px;
+}
+.mh-ga__hint {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.mh-ga__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+.mh-ga__heading {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+.mh-ga__levels {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mh-level {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.mh-level:hover {
+  border-color: var(--accent);
+}
+.mh-level--on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mh-level__label {
+  font-weight: 700;
+  font-size: 15px;
+}
+.mh-level__factors {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.mh-level__factors li {
+  margin-bottom: 3px;
+}
+.mh-ga__result {
+  margin-top: 18px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+}
+.mh-ga__heading--table {
+  margin: 24px 0 10px;
+}
+.mh-ga__hint--await {
+  margin: 18px 0 0;
+  font-size: 14px;
+}
+
+/* Outcome always visible below the (collapsible) factors section */
+.mh-ga__outcomewrap {
+  padding: 0 0 10px;
+}
+/* No factors section above it — restore the top padding it would have had. */
+.mh-ga__outcomewrap--only {
+  padding-top: 18px;
+}
+.mh-ga__outcomewrap .mh-outcome {
+  margin-top: 0;
+}
+
+/* Outcome panel: the resolved starting point + range */
+.mh-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin-top: 22px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+}
+.mh-outcome__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mh-outcome__key {
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--accent-dark);
+}
+.mh-outcome__item strong {
+  font-size: 17px;
+}
+
+/* Sentence grid / flat sentence tables */
+.mh-gridwrap {
+  overflow-x: auto;
+  margin-top: 4px;
+}
+.mh-gridwrap + .mh-gridwrap {
+  margin-top: 16px;
+}
+.mh-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.mh-grid th,
+.mh-grid td {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.mh-grid thead th {
+  background: var(--surface);
+  font-weight: 700;
+}
+.mh-grid tbody th {
+  background: var(--surface);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.mh-grid__sp {
+  display: block;
+  font-weight: 650;
+}
+.mh-grid__range {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.mh-grid--axis {
+  background: var(--accent-soft) !important;
+}
+.mh-grid--hit {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.mh-grid--hit .mh-grid__range {
+  color: var(--ink);
+}
+
+/* ---- Selectable lookup table (columns are the choice, e.g. speeding) ---- */
+.mh-seltable__pick {
+  cursor: pointer;
+}
+.mh-seltable__pick--hover {
+  background: var(--surface);
+}
+/* The chosen column reads as one tall card, like a level card: accent fill
+   with a single continuous outline, not an outline per cell. */
+.mh-seltable__pick--on {
+  background: var(--accent-soft);
+  border-left: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+}
+.mh-seltable__pick--on.mh-seltable__pick--top {
+  border-top: 2px solid var(--accent);
+}
+.mh-seltable__pick--on.mh-seltable__pick--bottom {
+  border-bottom: 2px solid var(--accent);
+}
+.mh-seltable__pick:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+/* The outcome rows read as the consequence of the column you pick. */
+.mh-seltable__outcome > th,
+.mh-seltable__outcome > td {
+  font-weight: 650;
+}
+.mh-seltable__outcome > th {
+  background: var(--surface);
+}
+/* Rule off the first outcome row from the lookup rows above it. */
+tr:not(.mh-seltable__outcome) + .mh-seltable__outcome > th,
+tr:not(.mh-seltable__outcome) + .mh-seltable__outcome > td {
+  border-top: 2px solid var(--border-strong);
+}
+
+/* ---- Conditional discharge / breaches ---------------------------------- */
+/* Set apart from the charges above and the panel below by rules rather than an
+   inset box, so the breach cards inside stay level with the charge cards. */
+/* No rule between sections: each opens with a heading large enough to be the
+   division, and the space above it does the rest. */
+.mh-cd {
+  margin: 52px 0 0;
+  padding: 0 0 6px;
+}
+/* The first section follows the reference panels, which are only a short list:
+   it sits close under them rather than a full section's distance away. */
+.mh-cd--first {
+  margin-top: 28px;
+}
+/* Marks where the run of sections ends and the result begins; it takes no room and
+   draws nothing, and only lets what follows it be spaced as the start of a part. */
+.mh-sep {
+  border: 0;
+  height: 0;
+  margin: 0;
+}
+.mh-sep + .mh-result {
+  margin-top: 56px;
+}
+.mh-cd:last-child {
+  padding-bottom: 34px;
+}
+/* A step below the charge search's label, which is where the page starts: these
+   three are asked of every case, but after the charges. */
+.mh-cd__title {
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  margin: 0 0 10px;
+}
+/* One prior order's question, and whatever answering Yes brings with it. */
+.mh-prior + .mh-prior {
+  margin-top: 26px;
+}
+.mh-prior > .mh-ask > .mh-label {
+  font-size: 16px;
+  font-weight: 700;
+}
+/* What a Yes brings with it hangs from its question, a step in. */
+.mh-prior > :not(.mh-ask) {
+  margin-left: 24px;
+}
+.mh-prior > .mh-ask + * {
+  margin-top: 16px;
+}
+
+.mh-yn {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+.mh-yn__btn {
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  padding: 7px 18px;
+  cursor: pointer;
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.mh-yn__btn:hover {
+  border-color: var(--ink);
+}
+/* The answer given is filled in ink, so it is read at a glance from the bench. */
+.mh-yn__btn--on {
+  color: var(--on-ink);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+/* The breaches sit outside the panel, level with the charges, so the list adds no
+   inset of its own and each entry keeps the normal card margin. */
+.mh-resentence {
+  margin-bottom: 12px;
+}
+.mh-cd__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Which court ordered the discharge, asked once the offence is known. */
+.mh-cd__court {
+  padding: 10px 0 14px;
+}
+.mh-cd__court .mh-yn {
+  margin-top: 10px;
+}
+/* A follow-up question, sat below the answer it depends on. */
+.mh-cd__court .mh-yn + .mh-label {
+  margin-top: 20px;
+}
+/* A duration dialled in against a statutory range: a number box and unit beside
+   each other, the slider under them, then the scale's ends and the term in words.
+   Used for a suspended sentence's custodial term. */
+.mh-term {
+  max-width: 420px;
+  margin-top: 10px;
+}
+.mh-term__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.mh-term__box {
+  width: 96px;
+  text-align: center;
+}
+/* The unit the scale is read in — the Yes/No idiom at the size of a control that
+   sits inside a row rather than answering a question of its own. */
+.mh-term__units {
+  display: flex;
+}
+.mh-term__unit {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 9px 14px;
+  cursor: pointer;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+}
+/* Only the two ends of the group are rounded; any button between them stays square. */
+.mh-term__unit:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.mh-term__unit:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+/* Every shared edge is one line, not two. */
+.mh-term__unit + .mh-term__unit {
+  margin-left: -1.5px;
+}
+.mh-term__unit:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.mh-term__unit--on {
+  color: var(--accent-dark);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  /* Its border must sit above the neighbour's negative margin. */
+  position: relative;
+}
+
+/* The slider itself. Track and thumb can only be reached through the engine
+   pseudo-elements and they cannot be combined in one rule, so each is stated
+   twice — the WebKit branch and the Gecko branch say the same thing. */
+.mh-term__slider {
+  display: block;
+  width: 100%;
+  margin: 14px 0 0;
+  height: 20px;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mh-term__slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.mh-term__slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.mh-term__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  /* Centres the thumb on the 8px-tall track box. */
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--accent-dark);
+}
+.mh-term__slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--accent-dark);
+}
+.mh-term__slider:focus {
+  outline: none;
+}
+.mh-term__slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px var(--accent-dark), 0 0 0 4px var(--accent-soft);
+}
+.mh-term__slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 1px var(--accent-dark), 0 0 0 4px var(--accent-soft);
+}
+/* No term set yet. The thumb has to rest somewhere, so it rests at the statutory
+   floor — greyed, so that resting place does not read as an answer given. */
+.mh-term--unset .mh-term__slider::-webkit-slider-thumb {
+  background: var(--border-strong);
+  box-shadow: 0 0 0 1px var(--muted);
+}
+.mh-term--unset .mh-term__slider::-moz-range-thumb {
+  background: var(--border-strong);
+  box-shadow: 0 0 0 1px var(--muted);
+}
+
+/* The ends of the scale, sat under the track they label. */
+.mh-term__scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+/* The term in words, which is what the outcome box will carry. */
+.mh-term__note {
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+/* The amber notices a breach can raise. Both follow the blocked-code warning's
+   panel idiom and share one anatomy — a bold statement, then the
+   guidance; the sentencing exercise can still go ahead, so neither
+   is a dead end. They differ only in their border. */
+.mh-notice {
+  /* Tone, so a variant only has to restate its colours. */
+  --notice-bg: var(--amber-bg);
+  --notice-ink: var(--amber-text);
+  --notice-rule: var(--amber);
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  /* One size for every notice, wherever it stands and whatever its colour. */
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--notice-bg);
+  border-radius: var(--radius-sm);
+}
+.mh-notice ul,
+.mh-notice li {
+  font-size: inherit;
+  line-height: inherit;
+}
+/* A breach this court can deal with itself: green, because it is a green light. */
+.mh-cd__proceed {
+  --notice-bg: var(--green-bg);
+  --notice-ink: var(--green-text);
+  --notice-rule: var(--green-text);
+}
+.mh-notice__title {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  font-weight: 650;
+  color: var(--notice-ink);
+}
+/* What the page can do about it at a press. */
+.mh-notice__action {
+  margin-top: 12px;
+  color: var(--ink);
+}
+.mh-notice p + p {
+  margin: 8px 0 0;
+  font-weight: 400;
+  color: var(--ink);
+}
+/* Sits below the breaches already added, on the same rhythm as the cards. */
+/* One conditional discharge after another: each with its offences, the search for more of them, and
+   what is asked of it. */
+.mh-cd__order + .mh-cd__order {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.mh-cd__orderhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mh-cd__ordertitle {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.mh-cd__orderhead .mh-cd__ordertitle {
+  margin: 0;
+}
+.mh-extra.mh-cd__another {
+  margin-top: 16px;
+}
+.mh-cd__form {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+.mh-btn {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 9px 16px;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.mh-btn:hover {
+  background: var(--accent-dark);
+}
+.mh-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- No separate penalty panel ----------------------------------------- */
+/* A result: a conclusion the tool has reached, stated as an instruction. Every
+   other panel on the page belongs to one card and one question; a result is what
+   they add up to, so it sits at page level. It has no colour scheme of its own: it
+   is in the page's green, which already means that something is settled and may go
+   ahead — filled with it, edged with it, and headed by a tag filled with it, so it
+   outweighs the partial result (an outline) and the list of what is missing (a
+   dashed red one). The three are one box in three states. Anatomy is fixed: what
+   kind of panel it is, heading, what to do, then why. */
+.mh-result {
+  /* Tone, so a variant only has to restate its colours. */
+  --result-bg: var(--green-bg);
+  --result-ink: var(--ink);
+  --result-rule: var(--green-text);
+  margin-top: 20px;
+  padding: 26px 30px 28px;
+  color: var(--result-ink);
+  background: var(--result-bg);
+  border: 2px solid var(--result-rule);
+  border-radius: var(--radius);
+}
+/* A result the tool can only take so far, because what remains is a judgement for
+   the bench rather than a step it can work out. The same panel in outline: drawn,
+   but not yet filled in. */
+.mh-result--partial {
+  --result-bg: var(--bg);
+  --result-ink: var(--ink);
+  --result-rule: var(--ink);
+}
+/* No result at all yet: the panel that stands in for one while answers are still
+   owed. Neutral and dashed, like the page's other placeholders, so it is never
+   taken for a conclusion. */
+.mh-result--waiting {
+  --result-bg: var(--surface);
+  --result-ink: var(--ink);
+  --result-rule: var(--border-strong);
+  padding: 18px 24px 20px;
+  border-width: 1px;
+  border-style: dashed;
+}
+.mh-result__title {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+  margin: 0 0 16px;
+}
+/* The words that say what kind of panel this is, set small over the heading as a
+   printed form names its parts. */
+.mh-result__tag {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--result-ink) 68%, var(--result-bg));
+}
+/* The instructions come first — they are what the bench acts on. */
+.mh-result__list {
+  margin: 0;
+  padding-left: 22px;
+}
+.mh-result__list li {
+  margin-bottom: 8px;
+}
+.mh-result__list li:last-child {
+  margin-bottom: 0;
+}
+/* The reasoning follows them, a size down and a shade back, so it reads as the
+   explanation and not as another instruction. */
+.mh-result__why {
+  max-width: 1100px;
+  margin-top: 18px;
+  font-size: 15px;
+  color: color-mix(in srgb, var(--result-ink) 80%, var(--result-bg));
+}
+.mh-result__why p {
+  margin: 0 0 10px;
+}
+.mh-result__why p:last-child {
+  margin-bottom: 0;
+}
+.mh-result a {
+  color: inherit;
+}
+/* ---- Legislation ---------------------------------------------------------- */
+/* A provision cited in the prose: a pair of scales and a fine underline, so the law
+   is picked out from the sentence around it without breaking the line of text into
+   chips. It takes the colour of the panel it sits in. */
+.mh-law {
+  font-weight: 600;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+a.mh-law:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+a.mh-law:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+/* A judgment that cannot be read online: red, and says so when pointed at. */
+.mh-law--unavailable {
+  position: relative;
+  color: var(--red-text);
+  cursor: help;
+}
+.mh-law--unavailable:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+.mh-law--unavailable:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.mh-law__tip {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  bottom: calc(100% + 6px);
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: var(--red-tint);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.mh-law--unavailable:hover > .mh-law__tip,
+.mh-law--unavailable:focus > .mh-law__tip {
+  display: block;
+}
+/* The scales never part from the first word of the citation. */
+.mh-law__lead {
+  white-space: nowrap;
+}
+.mh-law__icon {
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.25em;
+  vertical-align: -0.12em;
+  opacity: 0.75;
+}
+/* In a warning or a go-ahead the citation takes the panel's colour. */
+.mh-notice .mh-law {
+  color: var(--notice-ink);
+}
+
+.mh-nsp__body {
+  margin-top: 52px;
+}
+.mh-nsp__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mh-nsp__ask {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.mh-nsp__ask p {
+  margin: 0;
+}
+.mh-nsp__ask p + p {
+  margin-top: 4px;
+}
+.mh-nsp__head > .mh-clear {
+  flex: none;
+}
+.mh-nsp__title {
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  margin: 0 0 10px;
+}
+
+/* Refused tick (would leave no charge to sentence). */
+.mh-nsp__error {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--red-text);
+}
+.mh-nsp__errorlabel {
+  font-weight: 700;
+}
+.mh-nsp__levels--error {
+  padding-left: 14px;
+  border-left: 4px solid var(--red-text);
+}
+
+/* Each charge is an independent tick — any number can be marked. The tick reaches over the whole of its
+   row, and the choice there can be within the row lies above it. */
+.mh-nsp__option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.mh-nsp__text {
+  flex: 1;
+  min-width: 0;
+}
+.mh-nsp__box {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  padding: 0;
+  border: 2px solid var(--border-strong);
+  border-radius: 2px;
+  background: var(--bg);
+  color: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+/* Only here, where the box is the button and its row holds it: every other list of ticks on the page draws
+   the same box, inside a button of its own. */
+.mh-nsp__option > .mh-nsp__box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+}
+.mh-nsp__option > .mh-nsp__box:focus-visible {
+  outline: none;
+}
+.mh-nsp__option > .mh-nsp__box:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mh-nsp__box--on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.mh-nsp__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.mh-nsp__text > .mh-coleft {
+  position: relative;
+  z-index: 1;
+  margin: 12px 0 2px;
+}
+/* What becomes of the community order. Once chosen there is nothing left to draw the eye to. */
+.mh-coleft--made {
+  --notice-bg: var(--bg);
+  --notice-ink: var(--ink);
+}
+.mh-coleft > .mh-notice__title {
+  font-size: 15px;
+}
+.mh-nsp__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin-top: 5px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.mh-nsp__fieldkey {
+  font-weight: 600;
+}
+
+/* ---- Tags -------------------------------------------------------------- */
+.mh-tag {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 2px;
+}
+.mh-tag--green {
+  background: var(--green-bg);
+  color: var(--green-text);
+}
+.mh-tag--red {
+  background: var(--red-bg);
+  color: var(--red-text);
+}
+.mh-tag--grey {
+  background: var(--grey-bg);
+  color: var(--grey-text);
+}
+
+/* ---- Error summary ----------------------------------------------------- */
+.mh-error {
+  margin-top: 32px;
+  padding: 16px 20px;
+  border: 1px solid var(--red-text);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--red-tint);
+}
+.mh-error__title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--red-text);
+}
+.mh-error p {
+  margin: 0;
+}
+
+.mh-loading {
+  margin-top: 24px;
+  color: var(--muted);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.mh-content-wrap {
+  flex: 1 0 auto;
+}
+
+/* ---- Bail --------------------------------------------------------------- */
+/* A question put to the bench, as a row: the question on the left with what it
+   turns on beneath it, and its answer on the right, level with the question. A run
+   of them reads down the page as a list, the answers in a column.
+
+   Only a short set of buttons sits on the right. Anything longer or wider — four
+   options or more, a slider, a list of ticks — goes under the question at full
+   width, where it has room. */
+.mh-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(48%);
+  column-gap: 40px;
+  align-items: start;
+}
+.mh-ask > * {
+  grid-column: 1 / -1;
+}
+.mh-ask > .mh-label,
+.mh-ask > .mh-hint,
+.mh-ask > .mh-ask__points {
+  grid-column: 1;
+}
+.mh-ask > .mh-yn {
+  grid-column: 2;
+  grid-row: 1 / span 6;
+  justify-content: flex-end;
+  margin: 0;
+}
+.mh-ask > .mh-yn:has(> :nth-child(4)) {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .mh-ask {
+    display: block;
+  }
+  .mh-ask > .mh-yn {
+    justify-content: flex-start;
+    margin-top: 12px;
+  }
+}
+.mh-ask + .mh-ask,
+.mh-hint + .mh-ask {
+  margin-top: 22px;
+}
+.mh-ask .mh-label {
+  margin: 0 0 4px;
+  max-width: 900px;
+}
+.mh-ask .mh-hint {
+  margin: 0;
+  max-width: 900px;
+  line-height: 1.7;
+}
+/* What a question turns on, where that is a list. */
+.mh-ask__points {
+  max-width: 900px;
+  margin: 0;
+  /* Stepped in from the sentence that introduces it, and in the same muted tone:
+     it is part of the hint, not of the question. */
+  padding: 0 0 0 20px;
+  list-style: none;
+  color: var(--muted);
+}
+/* The marker the Purposes of Sentencing list uses, so the two lists of purposes on
+   the page read alike: a small square, and nothing boxed. */
+.mh-ask__points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 2px 2px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mh-ask__points li::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 1px;
+  background: var(--muted);
+}
+/* Answers that run to a clause each wrap rather than overflow, and keep their text
+   to the left once they do. */
+.mh-yn--wrap {
+  flex-wrap: wrap;
+}
+.mh-yn--wrap .mh-yn__btn {
+  text-align: left;
+}
+/* The sections of the decision. The questions inside are the section's own, so they
+   take the ordinary buttons rather than the small ones a section's opening Yes/No
+   has on the sentencing tab. */
+/* The sections of the bail decision are one run: ruled off from what is above them,
+   and not from one another. Only the first draws the rule. */
+.mh-bail + .mh-bail {
+  margin-top: 0;
+  padding-top: 6px;
+}
+.mh-bail + .mh-bail::before {
+  display: none;
+}
+.mh-bail > .mh-ask,
+.mh-bail > .mh-notice,
+.mh-bail > .mh-panel {
+  margin-top: 16px;
+}
+.mh-bail > .mh-notice {
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+}
+.mh-bail > .mh-hint {
+  max-width: 900px;
+  line-height: 1.7;
+}
+.mh-bail__after {
+  margin: 12px 0 0;
+}
+.mh-bail__grounds {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  font-size: 15px;
+}
+.mh-bail__grounds li + li {
+  margin-top: 8px;
+}
+
+/* The conditions of bail: each a tick box that opens to ask for what it needs. */
+.mh-conds {
+  margin-top: 20px;
+}
+.mh-conds > .mh-hint {
+  max-width: 900px;
+  line-height: 1.7;
+}
+.mh-conds > .mh-notice {
+  margin: 16px 0 0;
+}
+.mh-conds__group {
+  margin: 28px 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.mh-conds__options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.mh-conds__options .mh-level {
+  font-size: 14.5px;
+}
+.mh-cond {
+  margin-top: 8px;
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.mh-cond--on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mh-cond__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.mh-cond--on > .mh-cond__toggle {
+  background: var(--accent-soft);
+}
+.mh-cond__label {
+  font-size: 15px;
+  font-weight: 650;
+}
+.mh-cond__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  background: var(--accent-soft);
+}
+.mh-cond__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 14px 16px;
+  border-top: 1px solid var(--border);
+}
+/* A second tick inside a condition is a part of it, not a condition of its own. */
+.mh-cond__body > .mh-cond__toggle {
+  padding: 0;
+}
+.mh-cond__body > .mh-cond__toggle .mh-cond__label {
+  font-weight: 500;
+}
+.mh-cond__body > .mh-ask {
+  margin: 0;
+}
+.mh-cond__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mh-cond__fieldlabel {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.mh-cond__note {
+  margin: 0;
+  line-height: 1.7;
+}
+.mh-input--compact {
+  font-size: 15px;
+  padding: 8px 10px;
+}
+/* What a requirement is necessary for: any number of the risks found. */
+.mh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mh-chip {
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.mh-chip:hover {
+  border-color: var(--accent);
+}
+.mh-chip--on {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Days and hours: the days to press, the times to type, and a day to draw them on. */
+.mh-hours {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.mh-hours__row {
+  width: 100%;
+}
+.mh-hours__row + .mh-hours__row {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-strong);
+}
+.mh-hours__days {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mh-hours .mh-when__part {
+  flex: 1 1 110px;
+  max-width: 170px;
+}
+.mh-hours .mh-when__input {
+  width: 100%;
+  min-width: 0;
+}
+.mh-hours__length {
+  height: 42px;
+  line-height: 42px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.mh-daybar {
+  max-width: 640px;
+  margin-top: 14px;
+}
+.mh-daybar__track {
+  position: relative;
+  height: 32px;
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+.mh-daybar__tick,
+.mh-daybar__span,
+.mh-daybar__end {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.mh-daybar__tick {
+  width: 1px;
+  background: var(--border-strong);
+}
+.mh-daybar__span {
+  background: var(--accent);
+}
+.mh-daybar__end {
+  top: -5px;
+  bottom: -5px;
+  width: 12px;
+  margin-left: -6px;
+  background: var(--bg);
+  border: 3px solid var(--accent-dark);
+  border-radius: var(--radius);
+  box-sizing: border-box;
+}
+.mh-daybar__scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Each name is centred on its hour, the outer two set flush with the bar. */
+.mh-daybar__scale span {
+  flex: 0 0 0;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+.mh-daybar__scale span:first-child {
+  justify-content: flex-start;
+}
+.mh-daybar__scale span:last-child {
+  justify-content: flex-end;
+}
+
+/* ---- How suspended sentences run ---------------------------------------- */
+/* Sentences in one box are served at the same time; the boxes follow one another
+   left to right. Set by dragging, so the bench never has to pick between two words
+   that are easy to confuse. */
+.mh-run {
+  margin-top: 20px;
+  padding: 18px 20px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.mh-run__title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.mh-run .mh-hint {
+  margin: 0;
+}
+.mh-run__track {
+  /* Nothing in here is for selecting: a drag across it must not highlight it. */
+  user-select: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px 0;
+  margin-top: 16px;
+}
+.mh-run__step {
+  display: flex;
+  align-items: stretch;
+}
+/* What joins one box to the next: they are served one after the other. */
+.mh-run__then {
+  align-self: center;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mh-run__box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 250px;
+  padding: 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.mh-run__box--empty {
+  justify-content: center;
+  width: 190px;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+  background: none;
+  border-style: dashed;
+}
+/* Where the sentence being dragged would land. */
+.mh-run__box--over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mh-run__caption,
+.mh-run__counts {
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.mh-run__counts {
+  color: var(--ink);
+}
+.mh-run__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  padding: 9px 11px;
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  /* The drag is the page's to handle, not the browser's to scroll with. */
+  touch-action: none;
+  user-select: none;
+}
+.mh-run__item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mh-run__item--dragging {
+  position: relative;
+  z-index: 5;
+  cursor: grabbing;
+  /* So the box underneath can be found while this is over it. */
+  pointer-events: none;
+  box-shadow: var(--shadow);
+}
+.mh-run__grip {
+  grid-row: span 2;
+  align-self: center;
+  color: var(--accent-dark);
+}
+.mh-run__offence {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+.mh-run__term {
+  font-size: 14px;
+  color: var(--muted);
+}
+.mh-run__total {
+  margin: 16px 0 0;
+  font-size: 15.5px;
+}
+
+/* The order's own details, below the offences it was imposed for. Its toggle is the
+   first thing in the card, so the rule the toggle usually draws above itself would
+   double the card's edge. */
+.mh-sso-details > .mh-ga:first-child {
+  border-top: 0;
+}
+/* One term under another: each stands clear of the last. */
+.mh-cd__court .mh-term + .mh-label {
+  margin-top: 24px;
+}
+/* The arrangement sits inside the details here, under the terms it arranges. */
+.mh-cd__court > .mh-run {
+  margin-top: 24px;
+}
+
+/* ---- Sentence ----------------------------------------------------------- */
+/* The sections that take the case from the categorisations above to the
+   pronouncement. They sit in the same ruled frame as the sections before them, and
+   take the bail sections' spacing: the questions are the section's own. */
+.mh-sec > .mh-ask,
+.mh-sec > .mh-notice,
+.mh-sec > .mh-ticks,
+.mh-sec > .mh-gridwrap,
+.mh-sec__block > .mh-ask,
+.mh-sec__row > .mh-ask {
+  margin-top: 16px;
+}
+.mh-sec > .mh-notice,
+.mh-conds > .mh-notice {
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+}
+.mh-sec > .mh-hint,
+.mh-sec__block > .mh-hint,
+.mh-conds > .mh-hint {
+  max-width: 900px;
+  line-height: 1.7;
+}
+.mh-sec__sub {
+  margin: 28px 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.mh-sec__after {
+  margin: 12px 0 0;
+}
+.mh-sec__row + .mh-sec__row {
+  margin-top: 22px;
+}
+.mh-sec__block + .mh-sec__block {
+  margin-top: 8px;
+}
+.mh-sec__list {
+  max-width: 900px;
+  margin: 12px 0 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.mh-sec__list li + li {
+  margin-top: 8px;
+}
+/* The offence cards keep the charges' card margin, level with the page. */
+.mh-sec__cards {
+  margin-top: 4px;
+}
+.mh-sec__notice {
+  margin: 24px 0 0;
+}
+.mh-sec__total {
+  margin-top: 24px;
+}
+/* A question inside a notice — the tick that answers what the notice raises. */
+.mh-notice > .mh-cond__toggle {
+  margin-top: 10px;
+  padding: 0;
+}
+
+/* A pointer to Sentencing Council guidance: an ordinary link, kept apart in name
+   from the citations of statute, which carry the scales. */
+.mh-guide {
+  color: var(--accent-dark);
+  text-underline-offset: 2px;
+}
+
+/* Words quoted from a guideline at the point they bear on a decision. */
+.mh-quote {
+  max-width: 900px;
+  margin: 16px 0 0;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--border-strong);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.mh-quote p {
+  margin: 0;
+}
+.mh-quote p + p {
+  margin-top: 8px;
+}
+.mh-quote footer {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---- Things ticked ------------------------------------------------------ */
+/* Each a box of its own, set side by side and wrapping only when out of room. Filled in
+   the step's colour once chosen, as an answer button is. */
+/* Even columns, so that the boxes line up down the page as well as across it: two where there
+   is room, one where there is not. One box on its own has the whole row. */
+.mh-ticks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 10px;
+}
+.mh-ticks > .mh-tick:only-child {
+  grid-column: 1 / -1;
+}
+.mh-ticks--compact {
+  gap: 8px;
+}
+.mh-tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--accent-soft);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.mh-ticks--compact .mh-tick {
+  padding: 8px 14px;
+}
+.mh-tick:hover {
+  background: color-mix(in srgb, var(--accent) 24%, var(--bg));
+}
+.mh-tick--on,
+.mh-tick--on:hover {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.mh-tick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mh-tick__label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.mh-ticks--compact .mh-tick__label {
+  font-size: 14.5px;
+  font-weight: 550;
+}
+.mh-tick__note {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.mh-tick--on .mh-tick__note,
+.mh-tick--on .mh-law {
+  color: inherit;
+}
+/* An answer with more to be read about it: a button of its own at the end of the box, and what
+   it opens in a row beneath. */
+.mh-tickinfo {
+  position: relative;
+  display: grid;
+}
+.mh-tickinfo .mh-tick {
+  padding-right: 48px;
+}
+.mh-tickinfo__btn {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  padding: 0;
+  font: italic 700 14px/19px Georgia, 'Times New Roman', serif;
+  text-align: center;
+  color: var(--accent-dark);
+  background: var(--bg);
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+/* As far as a finger needs, though it is drawn small. */
+.mh-tickinfo__btn::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+.mh-tickinfo__btn:hover,
+.mh-tickinfo__btn--open {
+  color: var(--on-accent);
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+.mh-tickinfo--on .mh-tickinfo__btn {
+  border-color: var(--on-accent);
+}
+.mh-tickinfo__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Opened, the two are one box: the factor its head, and what is said of it beneath. */
+.mh-tickinfo--open .mh-tick {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.mh-tickinfo__panel {
+  grid-column: 1 / -1;
+  max-height: 480px;
+  margin-top: -10px;
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1.5px solid var(--accent-soft);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+.mh-ticks--compact .mh-tickinfo__panel {
+  margin-top: -8px;
+}
+/* A statement to a row, ruled off from the next. */
+.mh-fn {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mh-fn__row {
+  display: flex;
+  gap: 12px;
+  padding: 11px 14px;
+}
+.mh-fn__row + .mh-fn__row {
+  border-top: 1px solid var(--border);
+}
+.mh-fn__body {
+  flex: 1;
+  min-width: 0;
+}
+.mh-fn__body > * {
+  margin: 0;
+}
+.mh-fn__quote p {
+  margin: 0;
+}
+.mh-fn__heading {
+  margin: 0;
+  padding: 9px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  background: var(--surface);
+}
+.mh-fn__number {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 50%;
+}
+.mh-fn__body > * + * {
+  margin-top: 8px;
+}
+.mh-fn__points {
+  padding: 0;
+  list-style: none;
+}
+.mh-fn__points li {
+  position: relative;
+  padding-left: 16px;
+}
+.mh-fn__points li + li {
+  margin-top: 5px;
+}
+.mh-fn__points li:not(.mh-fn__more)::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+/* An Act's own words, or a passage set apart from the rest. */
+.mh-fn__quote {
+  padding: 9px 12px;
+  font-size: 13.5px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+}
+.mh-fn__quote p + p {
+  margin-top: 7px;
+}
+/* Under the answers it follows from. */
+.mh-sec > .mh-notice.mh-bail__barred {
+  margin-top: 20px;
+}
+/* Under the last of the sentences, which it follows from. */
+.mh-sec > .mh-notice.mh-powersfound {
+  margin-top: 20px;
+}
+/* Grows with what is typed in it. */
+.mh-input--wraps {
+  display: block;
+  height: auto;
+  field-sizing: content;
+  resize: none;
+  overflow: hidden;
+  font-family: inherit;
+}
+/* Of the bench's own, under those listed. */
+.mh-extra {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 8px;
+}
+/* What weighs either way, side by side where there is room. */
+.mh-weigh {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px 28px;
+}
+.mh-weigh ul {
+  margin: 6px 0 0;
+  padding-left: 40px;
+}
+.mh-weigh li + li {
+  margin-top: 5px;
+}
+/* Tiles of one size, each with its picture, in even rows. */
+.mh-ticks--tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.mh-ticks--tiles .mh-tick {
+  padding: 16px;
+}
+.mh-ticks--tiles .mh-tick__label {
+  font-weight: 650;
+  line-height: 1.35;
+}
+.mh-tick__icon {
+  flex: none;
+  color: var(--accent-dark);
+}
+.mh-tick--on .mh-tick__icon {
+  color: inherit;
+}
+.mh-tick__icon svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+/* A row of its own beneath the rest: to add to them, or to rule them all out. */
+.mh-ticks .mh-tick--bar {
+  grid-column: 1 / -1;
+  justify-content: center;
+  padding-block: 11px;
+}
+.mh-tick--none:not(.mh-tick--on) {
+  background: var(--grey-bg);
+}
+@media (max-width: 760px) {
+  .mh-ticks--tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .mh-ticks--tiles .mh-tick {
+    padding: 12px 14px;
+  }
+}
+.mh-ask > .mh-ticks {
+  margin-top: 10px;
+}
+
+/* ---- Conditions of bail chosen ------------------------------------------ */
+/* What a chosen condition needs, on a soft ground beneath the tiles, edged in the step's
+   colour. */
+.mh-conds__ask {
+  margin: 0 0 4px;
+}
+.mh-conds > .mh-hint + .mh-ticks {
+  margin-top: 14px;
+}
+.mh-conds > .mh-ask {
+  margin-top: 24px;
+}
+/* Everything the Defendant is facing, a row to each matter. */
+.mh-stake {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.mh-condpanel .mh-stake,
+.mh-condpanel .mh-notice {
+  margin: 0;
+}
+.mh-stake__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.mh-stake__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-stake__matter {
+  margin-top: 12px;
+}
+.mh-stake__points {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.mh-stake__label {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.mh-stake__matter .mh-outcome {
+  margin-top: 6px;
+}
+/* As the gap closes up on a narrow screen elsewhere, so here. */
+@media (max-width: 760px) {
+  .mh-conds > .mh-hint + .mh-ticks {
+    margin-top: 10px;
+  }
+}
+.mh-conds__group + .mh-ticks {
+  margin-top: 12px;
+}
+.mh-condpanel {
+  margin-top: 10px;
+  padding: 14px 18px 18px;
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg));
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+/* Nothing to fill in: its name is all there is to it. */
+.mh-condpanel--bare {
+  padding-block: 14px;
+}
+.mh-condpanel__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mh-condpanel__icon {
+  flex: none;
+  color: var(--accent-dark);
+}
+.mh-condpanel__icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.mh-condpanel__label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 650;
+}
+.mh-condpanel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+.mh-condpanel .mh-parts,
+.mh-parts .mh-money {
+  margin-top: 0;
+}
+.mh-parts .mh-money__box {
+  height: 42px;
+}
+.mh-listed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mh-listed .mh-input {
+  flex: 1;
+  min-width: 0;
+}
+.mh-parts__heading {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+.mh-cond__more {
+  align-self: flex-start;
+}
+.mh-condpanel__body > .mh-ask {
+  margin: 0;
+}
+
+/* ---- Marked sliders ----------------------------------------------------- */
+/* A slider with the guideline on it. The names of the marks sit in a row above
+   the track; the shaded stretch and the ticks sit behind the thumb. */
+.mh-term--wide {
+  max-width: 640px;
+}
+.mh-term__lone {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.mh-ms {
+  margin-top: 6px;
+}
+/* Two rows of names, so the starting point and a limit near it do not collide: the
+   limit's name rides above the starting point's. */
+.mh-ms__names {
+  position: relative;
+  height: 34px;
+  margin-top: 6px;
+}
+/* Nothing to name: the row closes up rather than holding the track away. */
+.mh-ms__names--none {
+  height: 6px;
+}
+.mh-ms__name {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.mh-ms__name--start {
+  color: var(--accent-dark);
+}
+.mh-ms__name--limit {
+  bottom: 16px;
+  color: var(--red-text);
+}
+.mh-ms__track {
+  position: relative;
+}
+.mh-ms__track .mh-ms__input {
+  position: relative;
+  margin-top: 2px;
+}
+/* The range: a band behind the track, as tall as the thumb. */
+.mh-ms__band {
+  position: absolute;
+  top: 2px;
+  height: 20px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.mh-ms__tick {
+  position: absolute;
+  top: -1px;
+  width: 2px;
+  height: 26px;
+  margin-left: -1px;
+  pointer-events: none;
+}
+.mh-ms__tick--start {
+  background: var(--accent-dark);
+}
+.mh-ms__tick--limit {
+  background: var(--red-text);
+}
+.mh-ms__bandname {
+  color: var(--accent-dark);
+  font-weight: 650;
+  text-align: center;
+}
+/* The bands beside what they are for, as the questions of a close section are. */
+.mh-orderfine > .mh-ask {
+  margin-top: 12px;
+}
+@media (min-width: 761px) {
+  .mh-orderfine > .mh-ask {
+    justify-content: flex-start;
+    gap: 4px 16px;
+  }
+}
+/* What the guideline suggests of something no slider sets. */
+.mh-cond__levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent-dark);
+}
+.mh-ms__names--tall {
+  height: 52px;
+}
+/* Over its own stretch, and turning within it where that is narrow. */
+.mh-ms__name--band {
+  transform: none;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+}
+.mh-ms__name--over {
+  bottom: 34px;
+  white-space: nowrap;
+}
+/* With room for the others' names on one line, it stands only the one line above them. */
+@media (min-width: 761px) {
+  .mh-ms__names--tall {
+    height: 34px;
+  }
+  .mh-ms__name--over {
+    bottom: 17px;
+  }
+}
+
+/* ---- The sentence ladder ------------------------------------------------ */
+/* The whole scale on a line: the kinds of sentence named above their rungs, the
+   rungs themselves to be picked, and the guideline drawn under them. */
+.mh-pick {
+  max-width: 900px;
+}
+.mh-ladder__groups {
+  display: flex;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.mh-ladder__groups span {
+  box-sizing: border-box;
+  padding: 0 2px 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* A short line at each end of the ladder and between one kind of sentence and the
+   next, each standing on the edge the ladder below draws there: the far left edge,
+   and then the end of every kind. */
+.mh-ladder__groups span {
+  padding-left: 7px;
+  border-right: 1.5px solid var(--border-strong);
+}
+.mh-ladder__groups span:first-child {
+  border-left: 1.5px solid var(--border-strong);
+}
+.mh-ladder__rungs {
+  display: flex;
+}
+.mh-ladder__rung {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  cursor: pointer;
+}
+/* Every shared edge is one line, not two — by dropping the edge rather than
+   overlapping it, so the rungs keep the widths the guide under them is drawn to. */
+.mh-ladder__rung + .mh-ladder__rung {
+  border-left-width: 0;
+}
+.mh-ladder__rung:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.mh-ladder__rung:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+/* Each kind of sentence a shade deeper than the last, so the ladder reads as
+   rising without a word. */
+.mh-ladder__rung--fine {
+  background: var(--surface);
+}
+.mh-ladder__rung--community {
+  background: var(--surface-2);
+}
+.mh-ladder__rung--custody {
+  background: var(--grey-bg);
+}
+/* Custody is not a cell to press but a line to drag along. */
+.mh-ladder__pair {
+  display: flex;
+  flex-direction: column;
+}
+.mh-ladder__rungs--pairs {
+  height: 88px;
+}
+.mh-ladder__rungs--pairs .mh-ladder__rung {
+  height: 100%;
+}
+.mh-ladder__pair .mh-ladder__rung {
+  flex: 1;
+  min-height: 0;
+  border-left-width: 0;
+  border-radius: 0;
+}
+.mh-ladder__pair .mh-ladder__rung:first-child {
+  border-bottom-width: 0;
+}
+.mh-ladder__pair + .mh-ladder__rung {
+  border-left-width: 0;
+}
+/* A name under the cells it is for, as the others stand over theirs. */
+.mh-ladder__under {
+  position: absolute;
+  top: -5px;
+  box-sizing: border-box;
+  padding: 5px 0 0 7px;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  color: var(--muted);
+  border: 1.5px solid var(--border-strong);
+  border-width: 0 1.5px;
+}
+.mh-ladder__rung.mh-ladder__rung--custody {
+  position: relative;
+}
+.mh-ladder__rung--past {
+  font-size: 12.5px;
+  white-space: nowrap;
+  background: var(--grey-bg);
+}
+/* The line, and nothing else, inside the box. */
+.mh-ladder__line {
+  position: absolute;
+  top: 50%;
+  left: 9px;
+  right: 9px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.mh-ladder__line span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.mh-ladder__drag {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 37px;
+  margin: -18.5px 0 0;
+  padding: 0;
+  box-sizing: border-box;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mh-ladder__drag:focus {
+  outline: none;
+}
+.mh-ladder__drag::-webkit-slider-runnable-track {
+  height: 37px;
+  background: none;
+}
+.mh-ladder__drag::-moz-range-track {
+  height: 37px;
+  background: none;
+}
+.mh-ladder__drag::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin-top: 9.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--accent-dark);
+}
+.mh-ladder__drag::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--accent-dark);
+}
+.mh-ladder__drag:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px var(--accent-dark), 0 0 0 4px var(--accent-soft);
+}
+.mh-ladder__drag:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 1px var(--accent-dark), 0 0 0 4px var(--accent-soft);
+}
+.mh-ladder__drag--unset::-webkit-slider-thumb {
+  background: var(--border-strong);
+  box-shadow: 0 0 0 1px var(--muted);
+}
+.mh-ladder__drag--unset::-moz-range-thumb {
+  background: var(--border-strong);
+  box-shadow: 0 0 0 1px var(--muted);
+}
+.mh-ladder__rung:hover:not(:disabled) {
+  border-color: var(--accent);
+  position: relative;
+}
+.mh-ladder__rung--on {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  position: relative;
+}
+.mh-ladder__rung:disabled {
+  color: var(--placeholder);
+  cursor: not-allowed;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--bg),
+    var(--bg) 5px,
+    var(--surface-2) 5px,
+    var(--surface-2) 10px
+  );
+}
+.mh-ladder__guide {
+  position: relative;
+  height: 46px;
+  margin-top: 5px;
+}
+/* The lengths under custody's line, over the range and starting point. */
+.mh-ladder__guide--figures {
+  height: 72px;
+}
+.mh-ladder__guide--figures .mh-ladder__range,
+.mh-ladder__guide--figures .mh-ladder__start {
+  top: 26px;
+}
+.mh-ladder__guide--figures .mh-ladder__startname {
+  top: 53px;
+}
+.mh-ladder__figure {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mh-ladder__figure--end {
+  transform: translateX(-100%);
+}
+/* The range: a bracket under the rungs it covers. */
+.mh-ladder__range {
+  position: absolute;
+  top: 0;
+  height: 9px;
+  border: 2px solid var(--accent);
+  border-top: 0;
+  border-radius: 0 0 3px 3px;
+}
+.mh-ladder__range span {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--accent-dark);
+  white-space: nowrap;
+}
+/* The starting point: a marker under its rung, named below the range's name. */
+.mh-ladder__start {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom: 9px solid var(--accent-dark);
+}
+.mh-ladder__startname {
+  position: absolute;
+  top: 27px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--accent-dark);
+  white-space: nowrap;
+}
+.mh-pick__guide {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.mh-pick__guide strong {
+  color: var(--ink);
+}
+.mh-pick__detail {
+  margin-top: 18px;
+}
+.mh-pick__detail .mh-yn {
+  margin-top: 8px;
+}
+.mh-pick__sublabel {
+  margin-top: 18px;
+}
+
+/* ---- One offence's sentence --------------------------------------------- */
+.mh-sent__group + .mh-sent__group {
+  margin-top: 18px;
+}
+.mh-sent__after {
+  margin-top: 20px;
+}
+.mh-sent__uplift {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* The reduction for a guilty plea: the percentage is what is read off it, so it is the largest
+   thing there. */
+.mh-plea .mh-term {
+  max-width: 900px;
+}
+.mh-plea .mh-term__box,
+.mh-plea .mh-term__lone {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.mh-plea .mh-term__box {
+  padding: 6px 10px;
+}
+@media (max-width: 900px) {
+  .mh-ms__name--raised {
+    bottom: 16px;
+  }
+}
+.mh-sent .mh-ga__levels {
+  max-width: 900px;
+  gap: 6px;
+}
+.mh-sent .mh-ga__body > .mh-ticks {
+  margin-top: 16px;
+}
+.mh-sent__outcome {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---- Requirements and orders -------------------------------------------- */
+.mh-req__gist {
+  font-weight: 400;
+  color: var(--muted);
+}
+.mh-cond__body .mh-term {
+  margin-top: 0;
+}
+.mh-textline {
+  max-width: 640px;
+}
+
+/* A sum of money: the pound sign, the box, and any common amounts beside it. */
+.mh-money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 8px;
+}
+.mh-money__box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.mh-money__box .mh-input {
+  width: 130px;
+}
+.mh-money + .mh-textline {
+  display: block;
+  margin-top: 8px;
+}
+.mh-sums th[scope='row'] {
+  font-weight: 500;
+}
+/* On a phone the names turn, so that what is said of each is there to be seen beside it. */
+@media (max-width: 760px) {
+  .mh-sums th[scope='row'] {
+    white-space: normal;
+  }
+  .mh-sums th,
+  .mh-sums td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+/* The arrangement of terms, on the page rather than inside a card. */
+.mh-run--open {
+  max-width: 900px;
+}
+
+/* ---- Pronouncement ------------------------------------------------------ */
+.mh-details-form {
+  max-width: 900px;
+}
+.mh-details-form > .mh-ask,
+.mh-details-form > .mh-ticks {
+  margin-top: 18px;
+}
+/* The first question follows the section's heading directly. */
+.mh-details-form > :first-child {
+  margin-top: 12px;
+}
+.mh-sec > .mh-result {
+  margin-top: 24px;
+}
+/* The text to be read out: set as a document, wide enough to read from the bench. */
+.mh-pron {
+  max-width: 900px;
+  margin-top: 24px;
+  padding: 28px 36px 14px;
+  background: var(--bg);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+}
+/* The copy button sits in the corner of the text, which runs round it, rather than
+   in a bar of its own above it. */
+.mh-pron__head {
+  font-family: var(--font);
+  float: right;
+  margin: 0 0 6px 16px;
+}
+/* The parts follow one another as one text, with no headings or rules between
+   them: it is read out straight through. */
+.mh-pron__head + .mh-pron__part {
+  padding-top: 0;
+}
+.mh-pron__part:last-child {
+  padding-bottom: 12px;
+}
+.mh-pron__part p {
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.mh-pron__part ul {
+  margin: 0 0 10px;
+  padding-left: 22px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.mh-pron__part li + li {
+  margin-top: 6px;
+}
+/* A hearing's date, time and courtroom, side by side under their own small labels. */
+.mh-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+  margin-top: 8px;
+}
+.mh-when__part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* The three boxes one height, so their labels sit on one line: a date or time
+   control is otherwise a little taller than a text box. */
+.mh-when__input,
+.mh-when__court {
+  box-sizing: border-box;
+  height: 42px;
+}
+.mh-when__input {
+  width: auto;
+  min-width: 170px;
+}
+.mh-when__court {
+  width: 170px;
+}
+/* A place is a line of words, and takes whatever of the row the date and time leave. */
+.mh-when__part--wide {
+  flex: 1 1 260px;
+  max-width: 640px;
+}
+.mh-when__place {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+}
+.mh-ask > .mh-when__input {
+  display: block;
+  margin-top: 8px;
+}
+
+
+/* ==== Structure ==========================================================
+   The page as a run of numbered steps. A line runs down the left; each step hangs
+   its number on it and sets a white panel beside it — a coloured band for the
+   heading, then what the step asks. Whatever falls between two steps (a result, a
+   notice) is set in beside the line, level with the panels.
+
+   The line is the page's direction: numbers down it in order, filled as each step
+   is cleared, and a red asterisk on it wherever an answer is still to be given. */
+
+.mh-main {
+  /* The number's size, the gap between it and its panel, and how far in from the
+     edge of the page the line runs — which the asterisks read too. */
+  --node: 32px;
+  --node-gap: 16px;
+  --spine-x: calc(32px + var(--node) / 2);
+  --step-gap: 26px;
+  /* How far under the top of a step the middle of its number is. */
+  --node-drop: 25px;
+}
+
+.mh-steps {
+  position: relative;
+  counter-reset: step;
+  margin-top: 26px;
+  padding-left: calc(var(--node) + var(--node-gap));
+}
+/* The line itself, from the first number to the foot of the run. */
+.mh-steps::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--node) / 2 - 1px);
+  top: 20px;
+  bottom: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--border-strong);
+}
+/* Everything in the run keeps the same distance from what is above it. */
+.mh-steps > * + *,
+.mh-steps > div > * + * {
+  margin-top: var(--step-gap);
+}
+.mh-steps .mh-sep {
+  display: none;
+}
+
+.mh-step {
+  position: relative;
+  counter-increment: step;
+  /* Back out to the line, so the number can sit on it. */
+  margin-left: calc(-1 * (var(--node) + var(--node-gap)));
+  padding-left: calc(var(--node) + var(--node-gap));
+}
+.mh-step--case {
+  --accent: var(--case);
+  --accent-dark: var(--case-dark);
+  --accent-soft: var(--case-soft);
+}
+.mh-step--sentence {
+  --accent: var(--sentence);
+  --accent-dark: var(--sentence-dark);
+  --accent-soft: var(--sentence-soft);
+}
+.mh-step--bail {
+  --accent: var(--bailhue);
+  --accent-dark: var(--bailhue-dark);
+  --accent-soft: var(--bailhue-soft);
+}
+/* The last word on the page takes no part's colour: it is set in the ink. */
+.mh-step--final {
+  --accent: var(--ink);
+  --accent-dark: var(--ink);
+  --accent-soft: var(--surface-2);
+  --on-accent: var(--on-ink);
+}
+
+/* The number: outlined while the step waits on an answer, filled once it does not. */
+.mh-step__node {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: calc(var(--node-drop) - var(--node) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--node);
+  height: var(--node);
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent-dark);
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  /* A ring of the page's own colour, so the line stops short of the number. */
+  box-shadow: 0 0 0 4px var(--canvas);
+}
+.mh-step__node::before {
+  content: counter(step);
+}
+/* The short stroke that ties the number to its panel. */
+.mh-step__node::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + 2px);
+  top: calc(50% - 1px);
+  width: var(--node-gap);
+  height: 2px;
+  background: var(--accent);
+}
+.mh-step--clear > .mh-step__node {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+/* A cleared step colours its stretch of the line, down to the next. */
+.mh-step--clear::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--node) / 2 - 1px);
+  top: 24px;
+  /* Down past the gap and on behind the next number, which stands a little below the
+     top of its own step — so no grey shows between the end of this stretch and it. */
+  bottom: calc(-1 * (var(--step-gap) + var(--node-drop)));
+  width: 2px;
+  background: var(--accent);
+}
+.mh-steps > .mh-step--clear:last-child::before {
+  bottom: 0;
+}
+
+.mh-step__panel {
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
+}
+.mh-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 50px;
+  padding: 10px 24px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+.mh-step__title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+  color: var(--accent-dark);
+}
+/* How many answers the step still waits on, beside the asterisk that marks each. */
+.mh-step__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 3px 10px 3px 8px;
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1;
+  color: var(--red-text);
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--red-text) 35%, transparent);
+  border-radius: var(--radius);
+}
+.mh-step__count svg,
+.mh-marks__mark svg {
+  display: block;
+  fill: none;
+  stroke: var(--red-text);
+  stroke-width: 3.2;
+}
+.mh-step__count svg {
+  width: 11px;
+  height: 11px;
+}
+.mh-step__body {
+  padding: 22px 24px 24px;
+}
+.mh-step__body > :first-child,
+.mh-step__body > .mh-bail:first-child > :first-child,
+.mh-step__body > .mh-sec__cards > .mh-card:first-child {
+  margin-top: 0;
+}
+
+/* ---- Margin marks ------------------------------------------------------- */
+/* A red asterisk, as on a form, on the line level with each answer still to be
+   given — so a look down the edge of the page finds what is outstanding without
+   reading for it. Nothing in it can be pressed, and it takes no clicks from what it
+   lies over. */
+.mh-marks {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  pointer-events: none;
+}
+.mh-marks__mark {
+  position: absolute;
+  left: calc(var(--spine-x) - 10px);
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  /* Placed by the middle of the line it marks, on a patch of the page's own colour
+     so the line breaks around it. */
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--canvas);
+  pointer-events: auto;
+}
+.mh-marks__mark svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Reference panels, side by side ------------------------------------- */
+/* The standing reference above the steps: a row of labels, each opening its passage
+   beneath the row, in a panel of its own. */
+.mh-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mh-refs > .mh-panel {
+  display: contents;
+}
+.mh-refs .mh-panel__toggle {
+  padding: 6px 14px 6px 10px;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.mh-refs .mh-panel__toggle:hover {
+  border-color: var(--border-strong);
+}
+.mh-refs .mh-panel__toggle[aria-expanded='true'] {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.mh-refs .mh-panel__body {
+  order: 1;
+  flex: 0 0 100%;
+  padding: 18px 22px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
+}
+
+/* One question asked of several things: each is a row with its own Yes and No, closer together
+   than separate questions are and with no line between, since they are one question. */
+.mh-each {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.mh-each__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 40px;
+  padding-left: 18px;
+}
+.mh-each__label {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.mh-each__label > .mh-hint {
+  margin: 4px 0 0;
+}
+.mh-each__row > .mh-yn {
+  flex: 0 0 auto;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .mh-each__row {
+    display: block;
+  }
+  .mh-each__row > .mh-yn {
+    margin-top: 8px;
+  }
+}
+
+/* ---- Questions as rows --------------------------------------------------- */
+/* A run of questions is a ruled list: the question on the left, its answer on the
+   right, and a hairline between one and the next. */
+.mh-ask + .mh-ask,
+.mh-sec__row + .mh-sec__row,
+.mh-sec__block + .mh-sec__block {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.mh-ask .mh-hint,
+.mh-sec > .mh-hint,
+.mh-sec__block > .mh-hint,
+.mh-bail > .mh-hint,
+.mh-conds > .mh-hint {
+  line-height: 1.6;
+}
+/* An answer chosen takes the colour of the part it belongs to. */
+.mh-yn__btn:hover {
+  border-color: var(--accent);
+}
+.mh-yn__btn--on {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.mh-yn__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Cards as boxes ------------------------------------------------------ */
+/* An offence — a charge, or the one a prior order was made for — is a box of its
+   own inside the step: a band for what it is, edged in the step's colour, and its
+   panels ruled off beneath it one under another. */
+.mh-step .mh-card {
+  margin-top: 16px;
+  padding: 0 18px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+}
+.mh-step .mh-card__head {
+  margin: 0 -18px;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 calc(var(--radius) - 1px) 0 0;
+}
+.mh-step .mh-card > .mh-ga {
+  margin: 0 -18px;
+  padding: 4px 18px;
+  border-top: 1px solid var(--border);
+}
+.mh-step .mh-card > .mh-card__head + .mh-ga,
+.mh-step .mh-card > .mh-ga:first-child {
+  border-top: 0;
+}
+.mh-step .mh-card > .mh-ga > .mh-ga__toggle {
+  width: 100%;
+  padding: 8px 0;
+}
+.mh-step .mh-card > .mh-notice,
+.mh-step .mh-card > .mh-outcome,
+.mh-step .mh-card > .mh-card__warning {
+  margin: 12px 0;
+}
+.mh-charge-badge {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+}
+/* The offence a prior order was made for is not a charge, and its badge says so by
+   being drawn rather than filled. */
+.mh-cd__entry .mh-charge-badge {
+  color: var(--accent-dark);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.mh-code-badge,
+.mh-mot,
+.mh-sugg-tag {
+  border-radius: var(--radius-sm);
+}
+.mh-code-badge {
+  background: var(--bg);
+}
+.mh-outcome {
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.mh-search .mh-input {
+  border-color: var(--accent);
+}
+/* The search that adds a charge, set off from the charges above it. */
+.mh-step__body > .mh-card ~ .mh-search {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+/* ---- Prior orders, side by side ----------------------------------------- */
+/* Three questions that do not depend on one another, so they are three boxes in a
+   row rather than three paragraphs in a column. One answered "yes" takes the whole
+   row, and opens to hold the order it is about. */
+.mh-priors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.mh-priors > .mh-prior {
+  flex: 1 1 250px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+/* A tile not yet opened stacks: its question, and the answers at its foot. */
+.mh-priors > .mh-prior:not(:has(> :not(.mh-ask))) > .mh-ask {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 4px;
+  height: 100%;
+}
+.mh-priors > .mh-prior:not(:has(> :not(.mh-ask))) > .mh-ask > * {
+  order: 0;
+  flex: 0 0 auto;
+}
+.mh-priors > .mh-prior:not(:has(> :not(.mh-ask))) > .mh-ask > .mh-yn {
+  justify-content: flex-start;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.mh-priors > .mh-prior:has(> :not(.mh-ask)) {
+  flex-basis: 100%;
+  background: var(--bg);
+  border-color: var(--accent);
+}
+.mh-priors > .mh-prior > :not(.mh-ask) {
+  margin-left: 0;
+}
+
+/* ---- Results -------------------------------------------------------------- */
+.mh-result {
+  border-radius: var(--radius);
+  /* A bar down its left edge, as an offence's card has: drawn inside the border, so
+     the box keeps its size and its place on the line. */
+  box-shadow: inset 5px 0 0 var(--result-rule), var(--panel-shadow);
+}
+/* The full result's tag is filled; the other two states only name themselves. */
+.mh-result:not(.mh-result--partial, .mh-result--waiting) .mh-result__tag {
+  align-self: flex-start;
+  padding: 4px 9px;
+  color: var(--on-accent);
+  background: var(--result-rule);
+  border-radius: var(--radius-sm);
+}
+.mh-result--partial {
+  box-shadow: var(--panel-shadow);
+}
+.mh-steps .mh-sep + .mh-result,
+.mh-sec > .mh-result {
+  margin-top: var(--step-gap);
+}
+/* What a result is waiting on is what the asterisks mark, and takes their red. */
+.mh-result--waiting {
+  --result-bg: var(--red-tint);
+  --result-rule: color-mix(in srgb, var(--red-text) 45%, transparent);
+  box-shadow: none;
+}
+.mh-result--waiting .mh-result__tag {
+  color: var(--red-text);
+}
+.mh-nsp__body {
+  margin-top: 0;
+}
+
+/* ---- Narrow screens ------------------------------------------------------- */
+/* The line moves out into the page's own margin, so the panels keep their width. */
+@media (max-width: 760px) {
+  .mh-main {
+    --node: 24px;
+    --node-gap: 8px;
+    --spine-x: calc(6px + var(--node) / 2);
+    --step-gap: 20px;
+    --node-drop: 24px;
+  }
+  .mh-steps {
+    margin-left: -26px;
+    margin-right: -20px;
+  }
+  .mh-step__node {
+    font-size: 13px;
+    box-shadow: 0 0 0 3px var(--canvas);
+  }
+  .mh-step__head {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 10px 14px;
+  }
+  .mh-step__title {
+    font-size: 17px;
+  }
+  .mh-step__body {
+    padding: 16px 14px 18px;
+  }
+  .mh-step .mh-card {
+    padding: 0 12px 6px;
+  }
+  .mh-step .mh-card__head,
+  .mh-step .mh-card > .mh-ga {
+    margin: 0 -12px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .mh-marks__mark {
+    left: calc(var(--spine-x) - 8px);
+    width: 16px;
+    height: 16px;
+    padding: 3px;
+  }
+}
+
+/* A hint that lists what it turns on, finishes its sentence, and may go on. */
+.mh-ask > .mh-ask__points + .mh-hint {
+  margin-top: 6px;
+}
+.mh-ask > .mh-hint + .mh-hint {
+  margin-top: 10px;
+}
+
+/* What opens a step's body sits at its top edge, whatever it would have left above
+   itself further down. */
+.mh-step__body > .mh-sec__block:first-child > :first-child,
+.mh-step__body > .mh-bail:first-child > .mh-notice:first-child {
+  margin-top: 0;
+}
+/* On a narrow screen an opened prior order stacks as every other question does. */
+@media (max-width: 760px) {
+  .mh-priors > .mh-prior {
+    padding: 14px;
+  }
+}
+
+/* ---- Remove, top right --------------------------------------------------- */
+/* The head is two things side by side: everything that says what the offence is,
+   which wraps as it needs to, and Remove, which stays in the top right corner
+   whatever that wrapping does. */
+.mh-card__head {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* One run: the badge, the title, then each chip in turn, every one following the
+   last on the same line until there is no room for it — and only then the next
+   line. The two groups the markup keeps them in are not boxes of their own here, or
+   the second would drop below the first as a block the moment it did not fit whole. */
+.mh-card__info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px 10px;
+  min-width: 0;
+}
+.mh-card__info > .mh-card__main,
+.mh-card__info > .mh-card__meta {
+  display: contents;
+}
+.mh-card__info .mh-card__title {
+  margin-right: 6px;
+}
+.mh-card__head > .mh-remove {
+  flex: none;
+}
+
+/* On a narrow screen a long badge or chip runs to a second line, and grows to hold
+   it rather than keeping the row's one height. */
+@media (max-width: 760px) {
+  .mh-card__head .mh-charge-badge,
+  .mh-card__head .mh-mot,
+  .mh-card__head .mh-guideline {
+    height: auto;
+    min-height: 28px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    line-height: 1.2;
+  }
+}
+
+/* ---- Text runs the width it has ------------------------------------------ */
+/* No passage of text is held narrower than the box it is in: a line ends where the
+   room ends, and nowhere short of it. So nothing here carries a measure of its own —
+   only controls (a slider, a text box) keep a width, since they are not read.
+
+   A question's answer sits beside the question itself, on its first row. Whatever
+   explains the question comes under both, across the whole width, rather than in a
+   column narrowed for buttons it is no longer beside. */
+.mh-lede,
+.mh-ask .mh-label,
+.mh-ask .mh-hint,
+.mh-ask__points,
+.mh-bail > .mh-hint,
+.mh-conds > .mh-hint,
+.mh-sec > .mh-hint,
+.mh-sec__block > .mh-hint,
+.mh-sec__list,
+.mh-quote,
+.mh-result__why,
+.mh-pron {
+  max-width: none;
+}
+/* A question and its answers are a run, as the chips of a card's head are: the
+   question takes the line it needs, the buttons follow it on that line where there
+   is room for them whole, and go under it only where there is not. Neither is given
+   a column that would break the other's line early. Everything else the question
+   has — what explains it, a slider, a list of ticks — comes beneath, full width. */
+@media (min-width: 761px) {
+  .mh-ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 40px;
+  }
+  .mh-ask > * {
+    order: 2;
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .mh-ask > .mh-label {
+    order: 0;
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin: 0;
+  }
+  .mh-ask > .mh-yn {
+    order: 1;
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin: 0;
+  }
+  /* Two answers — a Yes and a No, or a pair as short — always stand to the right of
+     their question. The question takes the rest of the line and turns only where it
+     meets them, so a long question does not push so small an answer underneath it. */
+  /* (Told by the second answer being the last: one :has may not sit inside another.) */
+  .mh-ask:has(> .mh-yn > :nth-child(2):last-child) > .mh-label {
+    flex: 1 1 0;
+  }
+  .mh-ask > .mh-yn:has(> :nth-child(2):last-child) {
+    flex: 0 0 auto;
+  }
+  /* Only a set of answer buttons goes beside a question. Where the answer is typed
+     or set — a text box, a date, a slider — the question has its line to itself and
+     the control comes under it, so every such question on the page reads alike. */
+  .mh-ask:not(:has(> .mh-yn)) > .mh-label {
+    flex: 0 0 100%;
+  }
+  /* Four answers or more never fit beside a question, and stay under what explains
+     it, as they always have. */
+  .mh-ask > .mh-yn--under,
+  .mh-ask > .mh-yn:has(> :nth-child(4)) {
+    order: 2;
+    flex: 0 0 100%;
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+}
+.mh-notice .mh-guide {
+  color: var(--notice-ink);
+  font-weight: 600;
+}
+
+/* ---- The line, between steps ---------------------------------------------- */
+/* A cleared step colours the line down to the next step — and so past whatever
+   lies between the two: a result, a notice, a panel. Each of those draws the stretch
+   beside itself, in the colour of the step it follows, so the line does not fall
+   back to grey for the length of a result box and pick up again after it. Up to five
+   things between two steps are followed; the run never holds as many. */
+.mh-step--clear + :not(.mh-step, :has(.mh-step)),
+.mh-step--clear + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--clear + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--clear + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--clear + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)) {
+  position: relative;
+}
+.mh-step--clear + :not(.mh-step, :has(.mh-step))::before,
+.mh-step--clear + :not(.mh-step) + :not(.mh-step, :has(.mh-step))::before,
+.mh-step--clear + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step))::before,
+.mh-step--clear + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step))::before,
+.mh-step--clear + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step))::before {
+  content: '';
+  position: absolute;
+  /* Measured from inside the box's own border, so the border's width is taken off
+     again: the stretch has to stand exactly on the line, whatever frames the box. */
+  left: calc(-1 * (var(--node) / 2 + var(--node-gap) + 1px + var(--edge, 0px)));
+  top: calc(-1 * (var(--step-gap) + var(--edge, 0px)));
+  bottom: calc(-1 * (var(--step-gap) + var(--node-drop) + var(--edge, 0px)));
+  width: 2px;
+  background: var(--line, var(--accent));
+}
+/* The width of the border each kind of box between steps is drawn with. */
+.mh-result {
+  --edge: 2px;
+}
+.mh-result--waiting {
+  --edge: 1px;
+}
+.mh-step--case + :not(.mh-step, :has(.mh-step)),
+.mh-step--case + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--case + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--case + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--case + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)) {
+  --line: var(--case);
+}
+.mh-step--sentence + :not(.mh-step, :has(.mh-step)),
+.mh-step--sentence + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--sentence + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--sentence + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--sentence + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)) {
+  --line: var(--sentence);
+}
+.mh-step--bail + :not(.mh-step, :has(.mh-step)),
+.mh-step--bail + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--bail + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--bail + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--bail + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)) {
+  --line: var(--bailhue);
+}
+.mh-step--final + :not(.mh-step, :has(.mh-step)),
+.mh-step--final + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--final + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--final + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)),
+.mh-step--final + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step) + :not(.mh-step, :has(.mh-step)) {
+  --line: var(--ink);
+}
+/* Nothing follows the last thing in the run, so its stretch ends with it. */
+.mh-steps > :last-child:not(.mh-step)::before {
+  bottom: calc(-1 * var(--edge, 0px));
+}
+
+/* ---- A guideline in a step's heading -------------------------------------- */
+/* The same chip an offence's card carries, at the same size, at the far end of the
+   heading band — before the count of what is outstanding, where there is one. */
+.mh-step__head .mh-guideline {
+  flex: none;
+  height: 28px;
+  margin: 0 0 0 auto;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 1;
+  background: var(--bg);
+}
+
+/* ---- The ladder on a narrow screen ----------------------------------------- */
+/* Fifteen cells do not fit the width of a phone, so there the ladder keeps a width
+   its cells can be read at and is scrolled sideways, its names and the guideline's
+   marks moving with it. */
+@media (max-width: 1250px) {
+  .mh-ladder {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .mh-ladder > * {
+    min-width: 920px;
+  }
+}
+
+/* A notice inside one of a card's panels is among that panel's own text, and is set
+   at its size: it does not speak louder than what it sits beside. */
+.mh-ga__body > .mh-notice,
+.mh-stage > .mh-notice {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+}
+.mh-ga__body > .mh-notice:last-child,
+.mh-stage > .mh-notice:last-child {
+  margin-bottom: 0;
+}
+.mh-sec__after > .mh-notice {
+  margin-bottom: 0;
+}
+/* What stands in the way of an answer, under it. */
+.mh-stage > .mh-ask + .mh-notice {
+  margin: 14px 0 0;
+}
+/* One thing to settle after another, each under what can or should be done about it. */
+.mh-stage + .mh-stage {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+/* The rest of a question that asks of several things at once: part of the question,
+   and so in its own type — nothing about it is a hint. */
+.mh-label__parts {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+.mh-label__parts li + li {
+  margin-top: 6px;
+}
+
+/* Where the question's sentence goes on after its parts. */
+.mh-label__ending {
+  margin-top: 8px;
+}
+
+/* In an upright tile the question is only as tall as its words. The rule that lets it
+   take the rest of the line beside a Yes and a No would here take the rest of the
+   tile's height, and part it from its own text. */
+.mh-priors > .mh-prior:not(:has(> :not(.mh-ask))) > .mh-ask:has(> .mh-yn) > .mh-label,
+.mh-priors > .mh-prior:not(:has(> :not(.mh-ask))) > .mh-ask:has(> .mh-yn > :nth-child(2):last-child) > .mh-label {
+  flex: 0 0 auto;
+}
+
+/* What a picked place comes to, close under the box it was picked in. */
+.mh-pick__settles {
+  margin: 10px 0 0;
+}
+
+.mh-pick__unknown {
+  display: block;
+  align-self: flex-start;
+  text-align: left;
+  margin: 6px 0 0;
+  padding-left: 0;
+}
+
+/* Two methods weighed against each other: one question, answered for each, set as one
+   block so that a Yes to either is seen to answer the other. */
+.mh-either {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px 4px;
+  margin: 18px 0;
+}
+.mh-either > .mh-label,
+.mh-either > .mh-hint {
+  margin: 0;
+}
+.mh-sec .mh-either > .mh-ask,
+.mh-either > .mh-ask:first-of-type,
+.mh-either > .mh-ask {
+  border-top: 1px solid var(--border);
+  margin: 0;
+  padding: 16px 0;
+}
+.mh-sec .mh-either > .mh-hint + .mh-ask {
+  margin-top: 14px;
+}
+.mh-either__name {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+
+/* A list within an instruction, lettered a), b), c). */
+.mh-letters {
+  list-style: none;
+  counter-reset: letter;
+  margin: 4px 0 2px;
+  padding: 0;
+}
+.mh-letters > li {
+  counter-increment: letter;
+  position: relative;
+  padding-left: 26px;
+  margin: 3px 0 0;
+}
+.mh-letters > li::before {
+  content: '(' counter(letter, lower-alpha) ')';
+  position: absolute;
+  left: 0;
+}
+
+/* A bulleted list within an instruction, whose sentence goes on after it. */
+.mh-sublist {
+  list-style: disc;
+  margin: 4px 0;
+  padding: 0 0 0 26px;
+}
+.mh-sublist > li {
+  margin: 3px 0 0;
+}
+
+/* ---- A section set close -------------------------------------------------- */
+/* Many short questions, each with its answer beside it where there is room, and no
+   rules between them. */
+.mh-sec--tight > .mh-ask,
+.mh-sec--tight > .mh-gridwrap,
+.mh-sec--tight .mh-ask + .mh-ask {
+  margin-top: 10px;
+  padding-top: 0;
+  border-top: 0;
+}
+.mh-sec--tight > .mh-ask:first-child {
+  margin-top: 0;
+}
+.mh-sec--tight .mh-sec__sub {
+  margin: 18px 0 6px;
+}
+/* Where it opens the section. */
+.mh-sec--tight > .mh-sec__sub:first-child {
+  margin-top: 0;
+}
+.mh-sec--tight .mh-grid th,
+.mh-sec--tight .mh-grid td {
+  padding: 6px 12px;
+}
+.mh-sec--tight .mh-money,
+.mh-sec--tight .mh-textline {
+  margin-top: 6px;
+}
+.mh-sec--tight .mh-money__box .mh-input,
+.mh-sec--tight .mh-textline {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.mh-sec--tight .mh-yn__btn {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+/* What explains a question is set in under it, there being no rule to part it from the next. */
+.mh-sec--tight .mh-ask > .mh-hint {
+  padding-left: 24px;
+}
+.mh-sec--tight .mh-said {
+  margin: 16px 0 0;
+}
+.mh-said__of {
+  margin-right: 12px;
+}
+.mh-sec--tight .mh-sec__total {
+  margin-top: 16px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  column-gap: 28px;
+}
+@media (min-width: 761px) {
+  .mh-sec--tight .mh-ask {
+    justify-content: flex-start;
+    gap: 4px 16px;
+  }
+  .mh-sec--tight .mh-ask > .mh-label,
+  .mh-sec--tight .mh-ask:not(:has(> .mh-yn)) > .mh-label,
+  .mh-sec--tight .mh-ask:has(> .mh-yn > :nth-child(2):last-child) > .mh-label {
+    flex: 0 1 auto;
+  }
+  .mh-sec--tight .mh-ask > .mh-yn,
+  .mh-sec--tight .mh-ask > .mh-yn:has(> :nth-child(4)),
+  .mh-sec--tight .mh-ask > .mh-money {
+    order: 1;
+    flex: 0 1 auto;
+    margin-top: 0;
+  }
+  .mh-sec--tight .mh-ask > .mh-textline {
+    order: 1;
+    flex: 1 1 280px;
+    width: auto;
+    margin-top: 0;
+  }
+  /* The sums stand in line, after the longest of the offences they are for. */
+  .mh-comp {
+    display: grid;
+    grid-template-columns: fit-content(60%) auto minmax(0, 1fr);
+    gap: 6px 16px;
+  }
+  .mh-sec--tight .mh-comp > .mh-ask {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    margin-top: 0;
+  }
+  .mh-sec--tight .mh-comp > .mh-ask > * {
+    grid-column: auto;
+  }
+}
+
+/* ---- About ---------------------------------------------------------------- */
+.mh-about {
+  padding: 22px 24px;
+}
+@media (max-width: 760px) {
+  .mh-about {
+    padding: 16px 14px;
+  }
+}
+.mh-about p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.mh-about p + p {
+  margin-top: 16px;
+}
+.mh-about a {
+  overflow-wrap: anywhere;
+}
+/* A link to one of the tools, which opens it here. */
+.mh-about__link {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--accent-dark);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}

@@ -1,0 +1,538 @@
+{
+ "Public counter open ad hoc 7am-1am (when officers are not out on patrol)": {
+  "status": "Ad hoc, when officers are not out on patrol",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 7am to 1am"
+   }
+  ]
+ },
+ "8am to Midnight; opening hours dependent on officer availability": {
+  "status": "Depends on officer availability",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 8am to midnight"
+   }
+  ]
+ },
+ "Open 24 hours. Front office open from 9am to 5pm": {
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 9am to 5pm"
+   }
+  ]
+ },
+ "Monday to Sunday: opening times vary": {
+  "weeks": [
+   {
+    "says": "Monday to Sunday [Times vary]"
+   }
+  ]
+ },
+ "Monday: 9am/1pm & 3pm/6pm; Wednesday: 9am/1pm & 3pm/6pm; Friday and Saturday: 9am/1pm & 3pm/6pm": {
+  "weeks": [
+   {
+    "says": "Monday, Wednesday, Friday and Saturday: 9am to 1pm and 3pm to 6pm"
+   }
+  ]
+ },
+ "Public-facing counter available 6:30am to 5:30pm weekdays. Office open 24hrs.": {
+  "weeks": [
+   {
+    "says": "Monday to Friday: 6:30am to 5:30pm"
+   }
+  ]
+ },
+ "Open Mon, Tue, Thur, Fri 9:30am to 2:30pm. Outside these times dependent on officer availability.": {
+  "weeks": [
+   {
+    "says": "Monday, Tuesday, Thursday and Friday: 9:30am to 2:30pm"
+   }
+  ],
+  "notes": [
+   "Outside these times, depends on officer availability"
+  ]
+ },
+ "This station follows a 2-week pattern. Week 1: Monday and Tuesday: 8am to 6pm (closed 12:30pm to 1:30pm) Wednesday: 8am to 6pm (closed 12:30pm to 1:30pm) Thursday and Friday: closed Saturday and Sunday: 8am to 6pm (closed 12:30pm to 1:30pm) Week 2: Monday and Tuesday: closed Wednesday: 10am to 6pm (closed 12:30pm to 1:30pm) Thursday and Friday: 8am to 6pm (closed 12:30pm to 1:30pm) Saturday and Sunday: closed": {
+  "weeks": [
+   {
+    "title": "Week 1",
+    "says": "Monday to Wednesday: 8am to 6pm (closed 12:30pm to 1:30pm); Thursday and Friday: closed; Saturday and Sunday: 8am to 6pm (closed 12:30pm to 1:30pm)"
+   },
+   {
+    "title": "Week 2",
+    "says": "Monday and Tuesday: closed; Wednesday: 10am to 6pm (closed 12:30pm to 1:30pm); Thursday and Friday: 8am to 6pm (closed 12:30pm to 1:30pm); Saturday and Sunday: closed"
+   }
+  ],
+  "notes": [
+   "This station follows a 2-week pattern"
+  ]
+ },
+ "WEEK COMMENCING 21st December; Monday and Tuesday: 08:00 - 16:30; Wednesday: 11:00 - 20:00; Thursday: 11:00 - 16:30; Friday and Saturday: closed; WEEK COMMENCING 28th December; Monday and Tuesday: 08:00 - 20:00; Wednesday and Thursday: 08:00 - 16:30; Friday and Saturday: 08:00 - 20:00; Due to operational reasons there may be occasions this office is not open.": {
+  "weeks": [
+   {
+    "title": "Week commencing 21 December",
+    "says": "Monday and Tuesday: 08:00 - 16:30; Wednesday: 11:00 - 20:00; Thursday: 11:00 - 16:30; Friday and Saturday: closed"
+   },
+   {
+    "title": "Week commencing 28 December",
+    "says": "Monday and Tuesday: 08:00 - 20:00; Wednesday and Thursday: 08:00 - 16:30; Friday and Saturday: 08:00 - 20:00"
+   }
+  ],
+  "notes": [
+   "Due to operational reasons there may be occasions this office is not open"
+  ]
+ },
+ "Opening hours dependent on officer availability": {
+  "status": "Depends on officer availability"
+ },
+ "WEEK COMMENCING 21st December; Monday and Tuesday: 08:00 - 20:00; Wednesday: 08:00-20:00; Thursday: 08:00 - 16:30; Friday: closed; Saturday: 08:00 - 16:30; WEEK COMMENCING 28th December; Monday to Saturday: 08:00 - 16:30; Due to operational reasons there may be occasions this office is closed.": {
+  "weeks": [
+   {
+    "title": "Week commencing 21 December",
+    "says": "Monday to Wednesday: 08:00 - 20:00; Thursday: 08:00 - 16:30; Friday: closed; Saturday: 08:00 - 16:30"
+   },
+   {
+    "title": "Week commencing 28 December",
+    "says": "Monday to Saturday: 08:00 - 16:30"
+   }
+  ],
+  "notes": [
+   "Due to operational reasons there may be occasions this office is not open"
+  ]
+ },
+ "opening hours vary – call 101 before you visit; between 7am and 12am; 7 days a week": {
+  "status": "Opening times vary between these hours",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 7am to midnight"
+   }
+  ],
+  "notes": [
+   "Call 101 before you visit"
+  ]
+ },
+ "times vary, call 101 for opening hours": {
+  "status": "Opening times vary",
+  "notes": [
+   "Call 101 for opening hours"
+  ]
+ },
+ "Monday and Wednesday 9am to 4pm. Outside of these hours dependent on officer availability, usually 7am to 1am": {
+  "weeks": [
+   {
+    "says": "Monday and Wednesday: 9am to 4pm"
+   }
+  ],
+  "notes": [
+   "Outside these times, depends on officer availability, usually 7am to 1am"
+  ]
+ },
+ "Non guaranteed opening hours": {
+  "status": "Opening hours not guaranteed"
+ },
+ "Opening hours dependent on officer availability, usually 8am to Midnight": {
+  "status": "Usually these hours, depending on officer availability",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 8am to midnight"
+   }
+  ]
+ },
+ "Monday to Sunday: 8am to 10pm (opening hours vary, call 101 for times)": {
+  "status": "Opening times vary",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 8am to 10pm"
+   }
+  ],
+  "notes": [
+   "Call 101 for times"
+  ]
+ },
+ "Elmbridge Civic Centre, and the police front counter, is open Monday to Friday 09:00-17:00 and closed on bank holidays.; Please note that the Elmbridge Civic Centre may not be open for visitors to Elmbridge Borough Council without an appointment. For up to date information on contacting the council, please visit; https://www.elmbridge.gov.uk/": {
+  "weeks": [
+   {
+    "says": "Monday to Friday: 9am to 5pm; closed bank holidays"
+   }
+  ],
+  "notes": [
+   "The front counter is in Elmbridge Civic Centre, which may not be open for visitors to Elmbridge Borough Council without an appointment"
+  ]
+ },
+ "Open 7am to 11pm depending on when officers are on duty. Public counter open for general enquiries 8am to 4pm, however it is not staffed and is dependent on availability of officers and staff.": {
+  "status": "Depends on officer availability",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 8am to 4pm"
+   }
+  ],
+  "notes": [
+   "The public counter is not staffed"
+  ]
+ },
+ "7am to Midnight. Opening hours dependent on officer availability": {
+  "status": "Depends on officer availability",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 7am to midnight"
+   }
+  ]
+ },
+ "With effect from 26 October 2026,; Falmouth Enquiry Office will open on Monday, Tuesday and Wednesday weekly from 10am to 3 pm daily.; Closed from Thursday to Saturday.; The office will be closed on Wednesday 23rd December.; Please use the blue wall phone, call 101 or report online. We apologise for any inconvenience.": {
+  "weeks": [
+   {
+    "says": "Monday to Wednesday: 10am to 3pm; Thursday to Saturday: closed"
+   }
+  ],
+  "notes": [
+   "With effect from 26 October 2026",
+   "Closed on Wednesday 23 December",
+   "Use the blue wall phone, call 101 or report online"
+  ]
+ },
+ "WEEK COMMENCING 21st December; Monday: 08:00 - 18:30; Tuesday: 08:00 - 20:00; Wednesday: 08:00 -19:00; Thursday: 08:00 - 17:30; Friday and Saturday: closed; WEEK COMMENCING 28th December; Monday and Tuesday: 08:00 - 16:30; Wednesday and Thursday: 08:00 - 18:30; Friday: 08:00 - 16:30; Saturday: 08:00 - 20:00": {
+  "weeks": [
+   {
+    "title": "Week commencing 21 December",
+    "says": "Monday: 08:00 - 18:30; Tuesday: 08:00 - 20:00; Wednesday: 08:00 - 19:00; Thursday: 08:00 - 17:30; Friday and Saturday: closed"
+   },
+   {
+    "title": "Week commencing 28 December",
+    "says": "Monday and Tuesday: 08:00 - 16:30; Wednesday and Thursday: 08:00 - 18:30; Friday: 08:00 - 16:30; Saturday: 08:00 - 20:00"
+   }
+  ]
+ },
+ "Monday to Friday: opening times vary; Saturday and Sunday: closed": {
+  "weeks": [
+   {
+    "says": "Monday to Friday [Times vary]; Saturday and Sunday: closed"
+   }
+  ]
+ },
+ "Monday to Sunday: opening times vary (between 9am and midnight)": {
+  "status": "Opening times vary between these hours",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 9am to midnight"
+   }
+  ]
+ },
+ "WEEK COMMENCING 21st December; Monday to Thursday: 08:00 - 16:30; Friday: closed; Saturday: 08:00 - 16:30; WEEK COMMENCING 28th December; Monday to Thursday: 08:00 - 16:30; Friday and Saturday: 08:00 - 20:00": {
+  "weeks": [
+   {
+    "title": "Week commencing 21 December",
+    "says": "Monday to Thursday: 08:00 - 16:30; Friday: closed; Saturday: 08:00 - 16:30"
+   },
+   {
+    "title": "Week commencing 28 December",
+    "says": "Monday to Thursday: 08:00 - 16:30; Friday and Saturday: 08:00 - 20:00"
+   }
+  ]
+ },
+ "opening hours vary – call 101 before you visit": {
+  "status": "Opening times vary",
+  "notes": [
+   "Call 101 before you visit"
+  ]
+ },
+ "Tues and Wed 9:30am to 2:30pm; Thurs 9:30am to 1:30pm.; Outside these hours dependent on officer availability, usually 8am to 1am": {
+  "weeks": [
+   {
+    "says": "Tuesday and Wednesday: 9:30am to 2:30pm; Thursday: 9:30am to 1:30pm"
+   }
+  ],
+  "notes": [
+   "Outside these times, depends on officer availability, usually 8am to 1am"
+  ]
+ },
+ "From week commencing Monday 19th October, the office will be open on; Tuesdays, Thursdays and Fridays from 10 am to 3 pm until further notice.; The Enquiry Office will be closed on Monday 14th December 2026. We apologise for the inconvenience and please make any non-urgent reports online, via 101 or by using the blue wallphone outside the station.": {
+  "weeks": [
+   {
+    "says": "Tuesday, Thursday and Friday: 10am to 3pm"
+   }
+  ],
+  "notes": [
+   "From the week commencing Monday 19 October, until further notice",
+   "Closed on Monday 14 December 2026",
+   "Make non-urgent reports online, via 101 or by using the blue wall phone outside the station"
+  ]
+ },
+ "The station will be open if officers are on site. If not, please use the blue wall phone to call for assistance.": {
+  "status": "Open if officers are on site",
+  "notes": [
+   "If not, use the blue wall phone to call for assistance"
+  ]
+ },
+ "Monday to Sunday: 7am to midnight; opening hours can vary, call 101 before you visit": {
+  "status": "Opening hours can vary",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 7am to midnight"
+   }
+  ],
+  "notes": [
+   "Call 101 before you visit"
+  ]
+ },
+ "Tuesday: 10am – 2pm; Thursday: 10am – 2pm; Saturday: 10am – 2pm; Closed on Public and Bank Holidays; This location no longer accepts Section 165 seized vehicle releases.": {
+  "weeks": [
+   {
+    "says": "Tuesday, Thursday and Saturday: 10am to 2pm; closed bank holidays"
+   }
+  ],
+  "notes": [
+   "This location no longer accepts Section 165 seized vehicle releases"
+  ]
+ },
+ "Opening hours dependent on officer availability, usually 7am to Midnight": {
+  "status": "Usually these hours, depending on officer availability",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 7am to midnight"
+   }
+  ]
+ },
+ "Monday to Friday: 9am to 5pm (closed every second Monday); Saturday and Sunday: closed": {
+  "weeks": [
+   {
+    "says": "Monday: 9am to 5pm [Closed every second Monday]; Tuesday to Friday: 9am to 5pm; Saturday and Sunday: closed"
+   }
+  ]
+ },
+ "Monday: 8am to 5pm; Tuesday and Wednesday: 8am to 5pm (closed every second week); Thursday and Friday: closed; Saturday and Sunday: 8am to 5pm (closed every second week)": {
+  "weeks": [
+   {
+    "says": "Monday: 8am to 5pm; Tuesday and Wednesday: 8am to 5pm [Closed every second week]; Thursday and Friday: closed; Saturday and Sunday: 8am to 5pm [Closed every second week]"
+   }
+  ]
+ },
+ "Mon to Thurs 8:30am to 4:30pm; Fri 08.30am to 4pm; Officer presence 24/7, but dependent on availability": {
+  "weeks": [
+   {
+    "says": "Monday to Thursday: 8:30am to 4:30pm; Friday: 8:30am to 4pm"
+   }
+  ],
+  "notes": [
+   "Officer presence 24/7, but dependent on availability"
+  ]
+ },
+ "Mon to Thurs 9am to 5pm; Friday: 9am to 2:30pm; Officer presence 24/7, but dependent on availability": {
+  "weeks": [
+   {
+    "says": "Monday to Thursday: 9am to 5pm; Friday: 9am to 2:30pm"
+   }
+  ],
+  "notes": [
+   "Officer presence 24/7, but dependent on availability"
+  ]
+ },
+ "Open 24/7 depending on officer availability": {
+  "status": "Depends on officer availability",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 24 hours"
+   }
+  ]
+ },
+ "Office open 7am-midnight with officers either in the office or patrolling nearby.": {
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 7am to midnight"
+   }
+  ],
+  "notes": [
+   "Officers are either in the office or patrolling nearby"
+  ]
+ },
+ "Open Monday to Friday 9am-5pm. Outside of these hours dependent on officer availability": {
+  "weeks": [
+   {
+    "says": "Monday to Friday: 9am to 5pm"
+   }
+  ],
+  "notes": [
+   "Outside these times, depends on officer availability"
+  ]
+ },
+ "8am to Midnight. Opening hours dependent on officer availability": {
+  "status": "Depends on officer availability",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 8am to midnight"
+   }
+  ]
+ },
+ "Dependent on officer availability, usually 7am to 1am.": {
+  "status": "Usually these hours, depending on officer availability",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 7am to 1am"
+   }
+  ]
+ },
+ "Office open 7am-midnight with officers either in the office or patrolling nearby": {
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 7am to midnight"
+   }
+  ],
+  "notes": [
+   "Officers are either in the office or patrolling nearby"
+  ]
+ },
+ "Monday to Sunday: opening times vary (between 7am to 11pm)": {
+  "status": "Opening times vary between these hours",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 7am to 11pm"
+   }
+  ]
+ },
+ "WEEK COMMENCING 21st December; MON-WED 10:00 -14:00; THURS/FRI - CLOSED; WEEK COMMENCING 28th DECEMBER; CLOSED": {
+  "weeks": [
+   {
+    "title": "Week commencing 21 December",
+    "says": "Monday to Wednesday: 10:00 - 14:00; Thursday and Friday: closed"
+   },
+   {
+    "title": "Week commencing 28 December",
+    "says": "Monday to Sunday: closed"
+   }
+  ]
+ },
+ "Monday to Friday: 9am - 4pm; Please check Leamington front desk opening hours for additional availability.": {
+  "weeks": [
+   {
+    "says": "Monday to Friday: 9am to 4pm"
+   }
+  ],
+  "notes": [
+   "Check Leamington front desk opening hours for additional availability"
+  ]
+ },
+ "WEEK COMMENCING 21st December; Monday: 08:00 - 16:30; Tuesday: closed; Wednesday and Thursday: 08:00 - 16:30; Friday: closed; Saturday: 08:00 - 16:30; WEEK COMMENCING 28th December; Monday to Thursday: 08:00 - 16:30; Friday and Saturday: 08:00 - 20:00": {
+  "weeks": [
+   {
+    "title": "Week commencing 21 December",
+    "says": "Monday: 08:00 - 16:30; Tuesday: closed; Wednesday and Thursday: 08:00 - 16:30; Friday: closed; Saturday: 08:00 - 16:30"
+   },
+   {
+    "title": "Week commencing 28 December",
+    "says": "Monday to Thursday: 08:00 - 16:30; Friday and Saturday: 08:00 - 20:00"
+   }
+  ]
+ },
+ "Mon to Fri, 4 days a week, 8am to 4pm.; Outside these times dependent on officer availability, usually 8am to 1am.": {
+  "status": "Open 4 of these days a week",
+  "weeks": [
+   {
+    "says": "Monday to Friday: 8am to 4pm"
+   }
+  ],
+  "notes": [
+   "Outside these times, depends on officer availability, usually 8am to 1am"
+  ]
+ },
+ "7 days a week 8am-10pm; This station will close at 8pm every day until March 31, 2027.; Opening times December 29, 30, 31: 8am-6pm": {
+  "weeks": [
+   {
+    "title": "Until 31 March 2027",
+    "says": "Monday to Sunday: 8am to 8pm"
+   },
+   {
+    "title": "Afterwards",
+    "says": "Monday to Sunday: 8am to 10pm"
+   }
+  ],
+  "notes": [
+   "29, 30 and 31 December: 8am to 6pm"
+  ]
+ },
+ "Sun to Tues 8am to Midnight; Wed to Fri 8am to 5am; Sat 8am to 2pm (dependent on officer availability)": {
+  "status": "Depends on officer availability",
+  "weeks": [
+   {
+    "says": "Sunday to Tuesday: 8am to midnight; Wednesday to Friday: 8am to 5am; Saturday: 8am to 2pm"
+   }
+  ]
+ },
+ "Week commencing 21st December; Closed.; Week commencing 28th December; Close": {
+  "weeks": [
+   {
+    "title": "Week commencing 21 December",
+    "says": "Monday to Sunday: closed"
+   },
+   {
+    "title": "Week commencing 28 December",
+    "says": "Monday to Sunday: closed"
+   }
+  ]
+ },
+ "Opening times not published; call 101 before you visit": {
+  "status": "Opening times not published",
+  "notes": [
+   "Call 101 before you visit"
+  ]
+ },
+ "Monday: closed; Tuesday: opening times vary; Wednesday: closed; Thursday: opening times vary; Friday to Sunday: closed": {
+  "weeks": [
+   {
+    "says": "Monday: closed; Tuesday [Times vary]; Wednesday: closed; Thursday [Times vary]; Friday to Sunday: closed"
+   }
+  ]
+ },
+ "Monday to Friday: 9am to 5pm (closing times vary, call 101); Saturday and Sunday: closed": {
+  "status": "Closing times vary",
+  "weeks": [
+   {
+    "says": "Monday to Friday: 9am to 5pm; Saturday and Sunday: closed"
+   }
+  ],
+  "notes": [
+   "Call 101"
+  ]
+ },
+ "Open 24 hours. Front desk open for general enquires between 9am to 5pm but is not manned and depends on availability of Officers and Staff present.": {
+  "status": "Depends on officer availability",
+  "weeks": [
+   {
+    "says": "Monday to Sunday: 9am to 5pm"
+   }
+  ],
+  "notes": [
+   "The front desk is not staffed"
+  ]
+ },
+ "Note: Until further notice the Public Enquiry Office will be closed every Saturday and Sunday. Opening hours will be 0800-1800Hrs Monday to Friday only; Monday to Friday: 8am - 6pm; Saturday and Sunday: Closed; Bank Holidays: 10am to 6pm – except Christmas Day: Closed": {
+  "weeks": [
+   {
+    "says": "Monday to Friday: 8am to 6pm; Saturday and Sunday: closed; bank holidays: 10am to 6pm; Christmas Day closed"
+   }
+  ],
+  "notes": [
+   "Closed every Saturday and Sunday until further notice"
+  ]
+ },
+ "Temporary closure : The public counter at Banchory will be closed from Thursday, 3 December, 2026. It will re-open at 8.00am on Thursday, 14 January, 2027 (week 2 shift pattern). This station follows a 2-week pattern. Week 1: Monday to Wednesday: 8am to 5pm Thursday and Friday: closed Saturday and Sunday: 8am to 5pm Week 2: Monday: 8am to 4pm Tuesday: closed Wednesday and Thursday: 8am to 5pm Friday: 8am to 4pm Saturday and Sunday: closed": {
+  "weeks": [
+   {
+    "title": "Week 1, from 14 January 2027",
+    "says": "Monday to Wednesday: 8am to 5pm; Thursday and Friday: closed; Saturday and Sunday: 8am to 5pm"
+   },
+   {
+    "title": "Week 2, from 14 January 2027",
+    "says": "Monday: 8am to 4pm; Tuesday: closed; Wednesday and Thursday: 8am to 5pm; Friday: 8am to 4pm; Saturday and Sunday: closed"
+   }
+  ],
+  "notes": [
+   "The public counter is closed from Thursday 3 December 2026 and re-opens at 8am on Thursday 14 January 2027, in week 2",
+   "This station follows a 2-week pattern"
+  ]
+ },
+ "From 06.10.25 our front counter service provision will be transferred to three stations: Weymouth, Bournemouth and Blandford. The nearest front counter is Weymouth.; Please note: all stations will remain as operational buildings used by officers, staff and volunteers.; Our neighbourhood policing teams will continue to provide a visible policing presence in the areas and will be available in person via our Community Contact Points, which you find here:; Dorset Police Contact Points; , or you can visit our Mobile Police Stations. To find out locations and times, please visit:; Mobile Police Station | Dorset Police; Alternative contact is via the online reporting services on our website.; When life or safety is at risk always dial 999.": {
+  "notes": [
+   "The nearest front counter is Weymouth"
+  ]
+ }
+}

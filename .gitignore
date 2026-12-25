@@ -1,0 +1,18 @@
+# Installed or built, and made again from what is here
+node_modules/
+dist/
+__pycache__/
+*.tmp
+
+# What build_data.py last read of each guideline, in case one cannot be read again
+backend/guidelines_read.json
+
+# What postcodes.bin is packed from, which holds all that is in it
+backend/postcodes/
+
+# Kept on this computer only: copies of other websites, old versions, notes
+/saved_pages/
+/.backup/
+/server.py
+/static/
+/todo.txt
