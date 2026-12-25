@@ -743,17 +743,20 @@ export default function SentencingTab() {
   // Everything before the court, counted for the summary line: the charges, then the
   // prior matters that sit alongside them. Counted by the names their cards carry, so
   // the summary and the badges below it agree. Each count drops out entirely where
-  // there is none of it, so the line reads whether the case is charges, prior matters
-  // or both — and there is no line at all until there is something to name.
-  const summary = [
-    ...counted(entries.length, 'charge', 'charges'),
-    ...during(ssos.length > 0, SSO_LABEL),
-    ...during(cos.length > 0, CO_LABEL),
-    ...during(
-      discharges.length > 0,
-      discharges.length > 1 ? `Conviction during ${discharges.length} CDs` : discharges[0]?.label,
-    ),
-  ]
+  // there is none of it, and there is no line at all until there is a charge: with none
+  // the prior matters are not on the page either, though they are kept with the case.
+  const summary =
+    entries.length === 0
+      ? []
+      : [
+          ...counted(entries.length, 'charge', 'charges'),
+          ...during(ssos.length > 0, SSO_LABEL),
+          ...during(cos.length > 0, CO_LABEL),
+          ...during(
+            discharges.length > 0,
+            discharges.length > 1 ? `Conviction during ${discharges.length} CDs` : discharges[0]?.label,
+          ),
+        ]
 
   // The case counts as in progress once anything has been entered or answered, which
   // is what the switcher marks it by.
