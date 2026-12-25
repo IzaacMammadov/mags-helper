@@ -1,15 +1,19 @@
-# Everything about the server but the site itself, which deploy.sh puts in /srv/magshelper.
+# Everything about the server but the site itself, which is in /srv/magshelper: put there each
+# night from GitHub, or at once by deploy.sh.
 { self, lib, pkgs, ... }:
 
 let
   site = "/srv/magshelper";
+  # The one script written into index.html itself, which sets the theme before the page is drawn.
+  theme = "pxBmP8wpTP7sOHw3YbE/V5Mh2SlnJUIMM0kdZBfBkZY=";
+
   python = pkgs.python3.withPackages (ps: with ps; [ fastapi rapidfuzz beautifulsoup4 ]);
 
   # A page may ask for nothing but this site's own files, and send nothing anywhere: the browser
   # itself holds it to that. The script named by its hash is the one in index.html.
   policy = lib.concatStringsSep "; " [
     "default-src 'none'"
-    "script-src 'self' 'sha256-pxBmP8wpTP7sOHw3YbE/V5Mh2SlnJUIMM0kdZBfBkZY='"
+    "script-src 'self' 'sha256-${theme}'"
     "style-src 'self' 'unsafe-inline'"
     "img-src 'self' data:"
     "font-src 'self' data:"
@@ -92,6 +96,48 @@ in
       extraConfig = "redir https://magshelper.co.uk{uri} permanent";
     };
   };
+
+  # ---- What is on GitHub, published each night ----
+  # Built by a user who can write to its own folder and nowhere else, and only what builds is
+  # published. deploy.sh does not wait for this.
+  systemd.services.magshelper-site = let
+    script = name: pkgs.writeShellApplication {
+      inherit name;
+      runtimeInputs = with pkgs; [ bash git nodejs python3 diffutils ];
+      text = builtins.readFile (./. + "/${name}.sh");
+    };
+  in {
+    description = "Publish the site as it is on GitHub";
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    environment = {
+      REPO = "https://github.com/IzaacMammadov/mags-helper.git";
+      WORK = "/var/lib/magshelper-site";
+      HOME = "/var/lib/magshelper-site";
+      SITE = site;
+      THEME = theme;
+      OWNER = "magshelper:magshelper";
+    };
+    serviceConfig = {
+      Type = "oneshot";
+      User = "magshelper-site";
+      StateDirectory = "magshelper-site";
+      ExecStart = lib.getExe (script "build");
+      ExecStartPost = "+${lib.getExe (script "publish")}";
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      PrivateTmp = true;
+      NoNewPrivileges = true;
+      MemoryMax = "1500M";
+      TimeoutStartSec = "20min";
+    };
+  };
+  systemd.timers.magshelper-site = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnCalendar = "*-*-* 03:45"; Persistent = true; };
+  };
+  users.users.magshelper-site = { isSystemUser = true; group = "magshelper-site"; };
+  users.groups.magshelper-site = { };
 
   # ---- The offences and guidelines, looked for afresh each night ----
   users.users.magshelper = { isSystemUser = true; group = "magshelper"; };

@@ -24,8 +24,8 @@ script, = re.findall(r"<script>(.*?)</script>", open(sys.argv[1], encoding="utf-
 print(base64.b64encode(hashlib.sha256(script.encode()).digest()).decode())
 P
 )"
-grep -qF "sha256-$hash" "$ROOT/server/configuration.nix" || {
-  echo "The script in index.html has changed: put sha256-$hash in server/configuration.nix first." >&2
+grep -qF "\"$hash\"" "$ROOT/server/configuration.nix" || {
+  echo "The script in index.html has changed: make theme \"$hash\" in server/configuration.nix first." >&2
   exit 1
 }
 

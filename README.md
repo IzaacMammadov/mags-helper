@@ -34,10 +34,13 @@ about the server is in `server/`:
 |---|---|
 | `configuration.nix` | The web server, HTTPS, firewall, who can log in, and the nightly jobs |
 | `disk.nix`, `flake.nix` | How its disk is laid out, and which NixOS it runs |
-| `deploy.sh` | Builds the site and puts it on the server, for everyone |
+| `build.sh`, `publish.sh` | What the server does each night: builds what is on GitHub and publishes it |
+| `deploy.sh` | Publishes the site as it is in this folder at once, without waiting for the night |
 
-Each night the server brings its own offences and guidelines up to date with
-`backend/build_data.py`, and itself with the latest NixOS. No visit is written down.
+Each night, at 3.45, the server publishes whatever is new on the `main` branch here. What
+does not build is not published, and the site stays as it was. It also brings its own offences
+and guidelines up to date with `backend/build_data.py`, and itself with the latest NixOS. No
+visit is written down.
 
 The site is plain files, so any web host will do: `npm run build` in `frontend/` gives them in
 `frontend/dist/`. `run.sh` brings the offences and guidelines here up to date each time it is
