@@ -116,9 +116,9 @@ COUNCILS = ("bands.", "incomes.")
 #   a fine level        Section 122(2) of the Sentencing Act 2020
 #   the general limit   Paragraph 14A(2) of Schedule 23 to that Act
 FOR = {
-    "surcharge.": "only where every offence was committed on or after",
-    "fineLevels.": "only for offences committed on or after",
-    "limitMonths.eitherWay": "only for convictions on or after",
+    "surcharge.": "but only where every offence was committed on or after",
+    "fineLevels.": "but only for offences committed on or after",
+    "limitMonths.eitherWay": "but only for convictions on or after",
 }
 
 
@@ -138,7 +138,7 @@ def who_for(name: str, day: str | None) -> str:
     for start, cases in FOR.items():
         if name.startswith(start):
             return f"{cases} {said_day}"
-    return f"from {said_day}: see which cases it is for"
+    return f"from {said_day}. Please check which cases that is for"
 
 
 def nested(flat: dict[str, int]) -> dict:
@@ -205,11 +205,11 @@ def take(told: Report, everything: bool = False) -> None:
         except (KeyError, Refused) as e:
             why = "it has not been read" if isinstance(e, KeyError) else e
             still = said(name, held[name]) if name in held else "what is built in"
-            told.problem(f"Could not be sure of {what} ({why}). The site still uses {still}")
+            told.problem(f"Could not read {what} from the law or guidance. The reason: {why}. MagsHelper still uses {still}.")
     changed = [name for name in FIGURES if now.get(name) != held.get(name)]
     wrong = in_order(now) if set(FIGURES) <= set(now) else "a figure missing"
     if changed and wrong:
-        told.problem(f"The new figures do not make sense together ({wrong}): {', '.join(FIGURES[n][0] for n in changed)}. None was taken")
+        told.problem(f"Some amounts seem to have changed, but the new ones contradict each other, so none has been used: {', '.join(FIGURES[n][0] for n in changed)}.")
         return
     known = keep.read_json(keep.held(WAITING)) or {}
     waiting = {}
@@ -217,17 +217,17 @@ def take(told: Report, everything: bool = False) -> None:
         what = FIGURES[name][0]
         line = f"{what[0].upper()}{what[1:]} is now {said(name, now[name])}"
         if everything or name not in held or name.startswith(COUNCILS):
-            told.change(f"{line}, and was {said(name, held[name]) if name in held else 'not held'}. The site uses it")
+            told.change(f"{line}.{f' It was {said(name, held[name])}.' if name in held else ''} MagsHelper now uses the new figure.")
             continue
         waiting[name] = now[name]
-        line += f", {who_for(name, since(name, now[name], texts))}. The site still uses {said(name, held[name])}"
-        (told.wait if known.get(name) == now[name] else told.change)(line)
+        line += f", {who_for(name, since(name, now[name], texts))}. MagsHelper still uses {said(name, held[name])}, and needs changing by hand."
+        (told.wait if known.get(name) == now[name] else told.check)(line)
         now[name] = held[name]
     if waiting != known:
         keep.write_json(keep.held(WAITING), waiting, lines=True)
     if now != held:
         keep.write_json(path, nested(now), lines=True)
-    told.found = f"{len(FIGURES)} figures"
+    told.found = f"{len(FIGURES)} figures, such as fine levels and the surcharge, were compared with the law and the guidance."
 
 
 def main() -> None:

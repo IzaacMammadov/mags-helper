@@ -214,45 +214,70 @@ class Email(Night):
 
     def test_all_up_to_date(self):
         subject, body = self.write()
-        self.assertEqual(subject, "MagsHelper: all up to date")
-        self.assertEqual(
-            [line.split(":")[0] for line in body.splitlines()],
-            ["Site", "Offences", "Guidelines", "Law", "Figures", "Postcodes", "Lists", "Server"],
-        )
-        self.assertIn("Server: nothing new; disk 30% full; certificate until ", body)
+        self.assertEqual(subject, "MagsHelper: all well, nothing new")
+        self.assertTrue(body.startswith("MagsHelper is working. There is nothing for you to do.\n\n\nEVERYTHING THAT WAS LOOKED AT\n"))
+        for name in ("Website", *(name for name, *_ in daily_email.THINGS), "Server"):
+            self.assertRegex(body, rf"(?m)^{name}  +\S")
+        self.assertRegex(body, r"Its disk is\s+30% full\.")
+        self.assertLessEqual(max(map(len, body.splitlines())), daily_email.WIDTH)
 
     def test_what_changed(self):
         self.note("site", "success", ["Building 0123", "Published 0123456789abcdef"])
         with keep.Report("law") as told:
-            told.change("Section 224 has changed (custody)\n  was: 12\n  now: 6")
+            told.change("Something is up to date.\nBefore: 12\nNow: 6")
         subject, body = self.write()
-        self.assertEqual(subject, "MagsHelper: 2 things changed")
-        self.assertIn("Site: at 0123456\n  - New version published (0123456)\n", body)
-        self.assertIn("\n  - Section 224 has changed (custody)\n    was: 12\n    now: 6\n", body)
+        self.assertEqual(subject, "MagsHelper: all well, 2 things updated")
+        self.assertIn("nothing for you to do", body)
+        self.assertIn("UPDATED ON MAGSHELPER\n---------------------\n\n* The new version of MagsHelper on GitHub is now on the website (0123456).\n\n", body)
+        self.assertIn("\n\n* Something is up to date.\n  Before: 12\n  Now: 6\n\n", body)
+
+    def test_what_is_to_be_checked_comes_first_and_what_is_to_come_after(self):
+        with keep.Report("law") as told:
+            told.come("Section 80 will change.")
+        subject, body = self.write()
+        self.assertEqual(subject, "MagsHelper: all well, and 1 change in the law coming up")
+        self.assertIn("COMING UP\n---------\n\n* Section 80 will change.\n", body)
+        with keep.Report("law") as told:
+            told.change("It was updated.")
+            told.come("Section 80 will change.")
+            told.check("Section 224 has changed.\nRead it: https://www.legislation.gov.uk/" + "x" * 90)
+        subject, body = self.write()
+        self.assertEqual(subject, "MagsHelper: 1 thing for you to check")
+        self.assertIn("There is 1 thing for you to check.", body)
+        places = [body.index(title) for title in ("FOR YOU TO CHECK", "COMING UP", "UPDATED ON MAGSHELPER", "EVERYTHING")]
+        self.assertEqual(places, sorted(places))
+        self.assertIn("https://www.legislation.gov.uk/" + "x" * 90 + "\n", body)
+
+    def test_a_report_from_before_there_were_these(self):
+        its = self.report("courts")
+        keep.write_json(os.path.join(keep.REPORTS, "courts.json"), {k: v for k, v in its.items() if k not in ("look", "coming")})
+        self.assertEqual(self.write()[0], "MagsHelper: all well, nothing new")
 
     def test_a_great_many_changes_are_counted(self):
         with keep.Report("guidelines") as told:
             for n in range(40):
                 told.change(f"Guideline {n}: the steps")
         subject, body = self.write()
-        self.assertEqual(subject, "MagsHelper: 40 things changed")
-        self.assertIn(f"  - and {40 - daily_email.MOST} more\n", body)
+        self.assertEqual(subject, "MagsHelper: all well, 40 things updated")
+        self.assertIn(f"* And {40 - daily_email.MOST} more like this (Guidelines).\n", body)
 
     def test_problems(self):
         self.note("site", "exit-code", ["Building 0123", "npm error", "src/App.tsx(3,1): error TS1005"])
         subject, body = self.write()
-        self.assertEqual(subject, "MagsHelper: PROBLEM, the site was not updated")
+        self.assertEqual(subject, "MagsHelper: PROBLEM, the new version was not put on the website")
+        self.assertTrue(body.startswith("Something went wrong. It is explained below."))
         self.assertIn("error TS1005", body)
         with keep.Report("areas") as told:
             raise keep.Refused("the Directory came only in part")
-        self.assertEqual(self.write()[0], "MagsHelper: PROBLEM, the site was not updated, and 1 more")
+        self.assertEqual(self.write()[0], "MagsHelper: PROBLEM, the new version was not put on the website, and 1 more")
+        self.assertIn("  The reason: the Directory came only in part\n", self.write()[1])
         self.note("site", "success", [])
         self.assertEqual(self.write()[0], "MagsHelper: PROBLEM, the postcodes were not updated")
         with keep.Report("areas"):
             pass
         with keep.Report("stations") as told:
             told.problem("Police Scotland's opening times were left as they are")
-        self.assertEqual(self.write()[0], "MagsHelper: PROBLEM with the lists")
+        self.assertEqual(self.write()[0], "MagsHelper: PROBLEM with the police stations")
 
     def test_a_job_that_was_never_run(self):
         os.remove(os.path.join(keep.REPORTS, "law.json"))
@@ -261,24 +286,24 @@ class Email(Night):
             pass
         path = os.path.join(keep.REPORTS, "law.json")
         keep.write_json(path, self.report("law") | {"at": self.now - 3 * 86400})
-        self.assertIn("PROBLEM: not done since", self.write()[1])
+        self.assertIn("The law was not checked. It was last done on ", self.write()[1])
         self.note("upgrade", "success", [], self.now - 4 * 86400)
-        self.assertIn("it has not looked for updates since", self.write()[1])
+        self.assertIn("The server has not updated its own software since", self.write()[1])
 
     def test_old_news_is_not_told_again(self):
         with keep.Report("areas") as told:
             told.change("Postcodes: February 2027")
         path = os.path.join(keep.REPORTS, "areas.json")
         keep.write_json(path, self.report("areas") | {"at": self.now - 9 * 86400})
-        self.assertEqual(self.write()[0], "MagsHelper: all up to date")
+        self.assertEqual(self.write()[0], "MagsHelper: all well, nothing new")
 
     def test_what_is_new_on_the_server_is_not_used_up_by_looking(self):
         self.write()
         keep.write_json(keep.held(daily_email.SEEN), {"system": "/nix/store/older", "started": 1})
         for _ in range(2):
-            self.assertIn("Server: updated and restarted", daily_email.written(self.now, keeping=False)[1])
-        self.assertIn("Server: updated and restarted", self.write()[1])
-        self.assertIn("Server: nothing new", self.write()[1])
+            self.assertRegex(daily_email.written(self.now, keeping=False)[1], "Server +Its software was updated. It was restarted.")
+        self.assertRegex(self.write()[1], "Server +Its software was updated. It was restarted.")
+        self.assertRegex(self.write()[1], "Server +Running, with nothing new.")
 
     def test_the_server(self):
         daily_email.certificate = lambda host: (datetime.date.today() + datetime.timedelta(5), 200)
@@ -289,20 +314,20 @@ class Email(Night):
 
         daily_email.certificate = refused
         self.assertEqual(self.write()[0], "MagsHelper: PROBLEM, the site is not answering")
-        self.assertIn("Server:", self.write()[1])
+        self.assertRegex(self.write()[1], "Server +")
 
     def test_a_part_that_breaks_does_not_stop_it(self):
         keep.write_json(os.path.join(self.notes, "site.json"), {"at": "yesterday"})
         subject, body = self.write()
         self.assertEqual(subject, "MagsHelper: PROBLEM, the email could not be written in full")
-        self.assertIn("Law: ", body)
+        self.assertRegex(body, "Law +all the law")
 
     def test_what_waits_for_a_person_is_said_on_mondays(self):
         with keep.Report("law") as told:
-            told.wait("Changed since the site was last checked against it: Section 224")
+            told.wait("This has changed: Section 224")
         lines = daily_email.jobs(self.now)
-        self.assertNotIn("To do", daily_email.compose(lines, datetime.date(2026, 12, 27))[1])
-        self.assertIn("  - To do: Changed since", daily_email.compose(lines, datetime.date(2026, 12, 28))[1])
+        self.assertNotIn("Section 224", daily_email.compose(lines, datetime.date(2026, 12, 27))[1])
+        self.assertIn("STILL WAITING FOR YOU\n---------------------\n\n* This has changed", daily_email.compose(lines, datetime.date(2026, 12, 28))[1])
 
     def test_sending(self):
         """What sendmail is given."""
@@ -318,5 +343,5 @@ class Email(Night):
             sys.argv = argv
         self.assertEqual(sent["command"], ["sendmail", "-t", "-f", "site@magshelper.co.uk"])
         text = sent["input"].decode("ascii")
-        for head in ("To: somebody@example.org\n", "From: MagsHelper <site@magshelper.co.uk>\n", "Subject: MagsHelper: all up to date\n"):
+        for head in ("To: somebody@example.org\n", "From: MagsHelper <site@magshelper.co.uk>\n", "Subject: MagsHelper: all well, nothing new\n"):
             self.assertIn(head, text)

@@ -50,7 +50,7 @@ class Watching(Night):
 
     def test_nothing_new(self):
         self.watch()
-        self.assertEqual(self.quiet("law")["found"], "3 provisions and pages compared")
+        self.assertEqual(self.quiet("law")["found"], "3 sections of Acts and pages of guidance were read, and compared with the night before.")
 
     def test_the_day_a_provision_began_to_read_as_it_does(self):
         self.assertRegex(keep.read_json(law.BASE)[SECTION]["since"], r"^20\d\d-\d\d-\d\d$")
@@ -58,16 +58,19 @@ class Watching(Night):
     def test_a_figure_changed_is_told_once_and_then_waits(self):
         self.alter(XML[SECTION], ">12 months<", ">6 months<")
         told = self.watch()
-        self.assertEqual(len(told["changed"]), 1)
-        self.assertIn("Section 224 of the Sentencing Act 2020 has changed (the most custody)", told["changed"][0])
-        self.assertRegex(told["changed"][0], r"was: .*12 months.*\n  now: .*6 months")
+        self.assertEqual((len(told["look"]), told["changed"], told["coming"]), (1, [], []))
+        self.assertIn("Section 224 of the Sentencing Act 2020 has changed. Please check", told["look"][0])
+        self.assertRegex(told["look"][0], r"\nBefore: .*12 months.*\nNow: .*6 months")
+        self.assertIn(f"\nMagsHelper uses it for: the most custody.\nRead it: {law.LEGISLATION}{SECTION}", told["look"][0])
         told = self.watch()
-        self.assertEqual(told["changed"], [])
+        self.assertEqual(told["look"], [])
         self.assertIn("Section 224 of the Sentencing Act 2020", told["waiting"][0])
 
     def test_coming_into_force(self):
         self.alter(XML[LATER], 'Status="Prospective"', "")
-        self.assertEqual(self.watch()["changed"], ["Section 47 of the Crime and Policing Act 2026 is now in force (theft from a shop)"])
+        told = self.watch()["look"]
+        self.assertEqual(len(told), 1)
+        self.assertTrue(told[0].startswith("Section 47 of the Crime and Policing Act 2026 is now in force. "))
 
     def test_an_amendment_given_a_day(self):
         base = keep.read_json(law.BASE)
@@ -75,10 +78,11 @@ class Watching(Night):
             self.assertIsNone(its["on"])
         keep.write_json(law.BASE, base)
         read = dict(base[SECTION], coming={k: v | {"on": "2027-05-04"} for k, v in base[SECTION]["coming"].items()})
-        self.assertEqual(
-            law.compare(base[SECTION], read, "Section 224", "custody"),
-            ["Paragraph 42 of Schedule 22 of the Sentencing Act 2020 changes Section 224 on 4 May 2027 (custody)"],
-        )
+        [(kind, line)] = law.compare(base[SECTION], read, "Section 224", "custody", words=lambda made: "leave out “6”.")
+        self.assertEqual(kind, "come")
+        self.assertTrue(line.startswith("A law that MagsHelper uses is going to change on 4 May 2027.\nThe law that changes: Section 224\n"), line)
+        self.assertIn("\nThe new law that changes it: Paragraph 42 of Schedule 22 of the Sentencing Act 2020\nWhat the new law says: “leave out “6”.”\nWhat to do: ", line)
+        self.assertIn("\nRead it: " + law.LEGISLATION, line)
         told: list[str] = []
         day = datetime.date
         self.assertEqual(law.soon({SECTION: read}, told, day(2027, 3, 1)), [])
@@ -87,16 +91,28 @@ class Watching(Night):
         self.assertEqual(len(law.soon({SECTION: read}, told, day(2027, 5, 4))), 1)
         self.assertEqual(law.soon({SECTION: read}, told, day(2027, 5, 5)), [])
 
+    def test_what_an_amendment_says(self):
+        made = "ukpga/2026/20/section/227/10"
+        xml = (
+            '<L><P2 IdURI="http://x/id/ukpga/2026/20/section/227/10"><Pnumber>10</Pnumber><P2para><Text>In section 80(3), after (g) insert—</Text>'
+            '<BlockAmendment><P3><Pnumber>h</Pnumber><P3para><Text>section 227(5) of that Act.</Text></P3para></P3></BlockAmendment></P2para></P2></L>'
+        )
+        web = Web({law.address(made) + "/data.xml": xml.encode()})
+        self.assertEqual(law.address(made), law.LEGISLATION + "ukpga/2026/20/section/227")
+        self.assertEqual(law.words_of(made, web), "In section 80(3), after (g) insert— (h) section 227(5) of that Act.")
+        self.assertEqual(law.words_of("ukpga/2026/20/section/9/1", web), "")
+        self.assertEqual(law.words_of("", web), "")
+
     def test_a_page_moved_or_half_there_is_kept_as_it_was(self):
         self.watch()
         before = keep.read_json(keep.held(law.NOW))
         whole = self.web.pages[law.COUNCIL + FINES]
         self.web.pages[law.COUNCIL + FINES] = whole[: len(whole) // 2]
         told = self.watch()
-        self.assertEqual(told["changed"], [])
-        self.assertEqual(told["problems"], ["Could not be read (it is not a whole page): the approach to fines"])
+        self.assertEqual((told["changed"], told["look"]), ([], []))
+        self.assertEqual(told["problems"], ["Could not read the approach to fines. The reason: it is not a whole page. It will be tried again tonight."])
         del self.web.pages[law.COUNCIL + FINES]
-        self.assertEqual(self.watch()["problems"], ["Could not be read (the page is no longer there): the approach to fines"])
+        self.assertEqual(self.watch()["problems"], ["Could not read the approach to fines. The reason: the page is no longer there. It will be tried again tonight."])
         self.assertEqual(keep.read_json(keep.held(law.NOW)), before)
 
     def test_half_a_provision(self):
@@ -162,35 +178,35 @@ class Figures(Night):
 
     def test_nothing_new(self):
         self.take()
-        self.assertEqual(self.quiet("figures")["found"], f"{len(figures.FIGURES)} figures")
+        self.assertEqual(self.quiet("figures")["found"], f"{len(figures.FIGURES)} figures, such as fine levels and the surcharge, were compared with the law and the guidance.")
         self.assertEqual(self.data("figures.json"), self.before)
 
     def test_a_new_surcharge_waits_for_a_person(self):
         """It is only for offences committed from the day it starts."""
         self.alter(figures.SURCHARGE, "£114", "£120")
         self.texts[figures.SURCHARGE]["since"] = "2027-06-16"
-        line = "The surcharge on a community order is now £120, only where every offence was committed on or after 16 June 2027. The site still uses £114"
-        self.assertEqual(self.take()["changed"], [line])
+        line = "The surcharge on a community order is now £120, but only where every offence was committed on or after 16 June 2027. MagsHelper still uses £114, and needs changing by hand."
+        self.assertEqual(self.take()["look"], [line])
         self.assertEqual(self.data("figures.json"), self.before)
         # Said as news once, and then as something to do.
         told = self.take()
-        self.assertEqual((told["changed"], told["waiting"]), ([], [line]))
+        self.assertEqual((told["look"], told["waiting"]), ([], [line]))
         # Another after it is news again.
         self.alter(figures.SURCHARGE, "£120", "£125")
-        self.assertIn("is now £125", self.take()["changed"][0])
+        self.assertIn("is now £125", self.take()["look"][0])
         self.assertEqual(self.data("figures.json"), self.before)
-        self.assertEqual(self.take(everything=True)["changed"], ["The surcharge on a community order is now £125, and was £114. The site uses it"])
+        self.assertEqual(self.take(everything=True)["changed"], ["The surcharge on a community order is now £125. It was £114. MagsHelper now uses the new figure."])
         self.assertEqual(self.now()["surcharge"]["community"], 125)
         self.take()
         self.assertEqual(self.quiet("figures")["waiting"], [])
 
     def test_a_new_fine_level_waits_for_a_person(self):
         self.alter(figures.FINES, "£1,000", "£1,500")
-        self.assertEqual(self.take()["changed"], ["A level 3 fine is now £1,500, only for offences committed on or after the day it changed. The site still uses £1,000"])
+        self.assertEqual(self.take()["look"], ["A level 3 fine is now £1,500, but only for offences committed on or after the day it changed. MagsHelper still uses £1,000, and needs changing by hand."])
         scale = self.texts[figures.CODE + "section/122"]
         scale["text"] = [f"{line} | £1,500" if line.startswith("| 3 |") else line for line in scale["text"]]
         scale["since"] = "2027-04-01"
-        self.assertIn("on or after 1 April 2027. The site still uses £1,000", self.take()["waiting"][0])
+        self.assertIn("on or after 1 April 2027. MagsHelper still uses £1,000", self.take()["waiting"][0])
         self.assertEqual(self.data("figures.json"), self.before)
 
     def test_a_new_general_limit_waits_for_a_person(self):
@@ -200,31 +216,31 @@ class Figures(Night):
         told = self.take()
         self.assertEqual(told["problems"], [])
         self.assertEqual(
-            told["changed"],
-            ["The most custody for one either-way offence is now 6 months, only for convictions on or after 30 March 2027. The site still uses 12 months"],
+            told["look"],
+            ["The most custody for one either-way offence is now 6 months, but only for convictions on or after 30 March 2027. MagsHelper still uses 12 months, and needs changing by hand."],
         )
         self.assertEqual(self.data("figures.json"), self.before)
 
     def test_the_councils_own_are_used_at_once(self):
         self.alter(figures.FINES, "deemed to be £120", "deemed to be £130")
         self.alter(figures.SURCHARGE, "£114", "£120")
-        self.assertIn("The weekly income taken for someone on benefits is now £130, and was £120. The site uses it", self.take()["changed"])
+        self.assertIn("The weekly income taken for someone on benefits is now £130. It was £120. MagsHelper now uses the new figure.", self.take()["changed"])
         now = self.now()
         self.assertEqual((now["incomes"]["low"], now["surcharge"]["community"]), (130, 114))
 
     def test_one_out_of_the_way_is_not_believed(self):
         self.alter(figures.SURCHARGE, "£114", "£11400")
-        self.assertIn("(it says £11,400). The site still uses £114", self.take()["problems"][0])
+        self.assertIn("it says £11,400. MagsHelper still uses £114", self.take()["problems"][0])
         self.assertEqual(self.data("figures.json"), self.before)
 
     def test_words_altered_are_not_guessed_at(self):
         self.alter(figures.CODE + "section/277", "at least 14 days, but", "not less than 28 days, but")
-        self.assertEqual(self.take()["problems"], ["Could not be sure of the least term that can be suspended (the words it is in have changed). The site still uses 14 days"])
+        self.assertEqual(self.take()["problems"], ["Could not read the least term that can be suspended from the law or guidance. The reason: the words it is in have changed. MagsHelper still uses 14 days."])
         self.assertEqual(self.data("figures.json"), self.before)
 
     def test_figures_which_make_no_sense_together(self):
         self.alter(figures.SURCHARGE, "£114", "£190")
-        self.assertIn("do not make sense together (surcharge)", self.take()["problems"][0])
+        self.assertIn("contradict each other, so none has been used", self.take()["problems"][0])
         self.assertEqual(self.data("figures.json"), self.before)
 
     def test_what_is_not_in_force_is_not_taken(self):

@@ -46,7 +46,7 @@ class Holidays(Night):
     def test_one_proclaimed(self):
         year = datetime.date.today().year
         self.put([*self.events(), {"title": "Bank holiday for the final", "date": f"{year}-07-21"}])
-        self.assertEqual(self.run_it()["changed"], [f"Bank holiday added: 21 July {year} (Bank holiday for the final)"])
+        self.assertEqual(self.run_it()["changed"], [f"21 July {year} (Bank holiday for the final) is now a bank holiday. MagsHelper has been updated."])
         self.assertIn(f"{year}-07-21", json.loads(self.data("bank_holidays.json"))[str(year)])
 
     def test_bad_ones(self):
@@ -99,9 +99,10 @@ class Stations(Night):
         day = lambda n: self.today + datetime.timedelta(n)  # noqa: E731
         for n in (0, 7, 13):
             told = self.run_it(today=day(n))
-            self.assertIn("1 with new times to be used if they last 14 days", told["found"])
+            self.assertIn("1 of them has different opening times on the police website", told["found"])
             self.assertEqual(self.bath()["hours"], usual)
-        self.assertIn("New opening times: Bath Police Station", self.run_it(today=day(14))["changed"])
+        told = [line for line in self.run_it(today=day(14))["changed"] if line.startswith("Bath")]
+        self.assertRegex(told[0], r"^Bath Police Station has new opening times\. MagsHelper now shows them\.\nBefore: .*9am.*\nNow: .*10:30am")
         self.assertTrue(self.bath()["hours"].startswith("Monday to Wednesday: 10:30am to 5pm"))
         self.assertNotIn("new", self.bath())
 
@@ -116,8 +117,17 @@ class Stations(Night):
 
     def test_one_that_shuts(self):
         self.web.pages[BATH] = b"<html><main><h1>Bath Police Station (closed)</h1></main></html>"
-        self.assertEqual(self.run_it()["changed"], ["New opening times: Bath Police Station"])
+        told = self.run_it()["changed"]
+        self.assertEqual(len(told), 1)
+        self.assertTrue(told[0].startswith("Bath Police Station is now closed to the public. MagsHelper now shows it as closed.\nBefore: "))
         self.assertTrue(self.bath()["shut"])
+
+    def test_what_is_said_of_new_times(self):
+        """The police put off the day a counter opens again."""
+        was, now = (f"Temporary closure: it will re-open on {day} January" for day in ("Thursday, 14", "Saturday, 16"))
+        self.assertRegex(lists.new_times("Banchory", was, now, True, True), r"^Banchory is still closed to the public.*\nBefore: .*Thursday, 14.*\nNow: .*Saturday, 16")
+        self.assertIn("is open to the public again", lists.new_times("Banchory", was, "9am to 5pm", True, False))
+        self.assertTrue(lists.new_times("Banchory", "", "9am to 5pm", False, False).endswith("\nNow: 9am to 5pm"))
 
     def test_a_page_moved_half_there_or_laid_out_anew(self):
         half = self.web.pages[lists.SCOTLAND]
@@ -131,16 +141,16 @@ class Stations(Night):
     def test_weeks_gone_by_are_taken_off(self):
         told = self.run_it(today=datetime.date(2027, 1, 4))
         self.assertEqual(len(told["changed"]), 1)
-        self.assertRegex(told["changed"][0], "^Opening times for weeks now past, taken off: ")
+        self.assertRegex(told["changed"][0], "^These police stations had only given opening times for weeks which are now over")
         now = {s["name"]: s["hours"] for s in json.loads(self.data("stations.json"))["stations"]}
-        for name in told["changed"][0].split(": ")[1].split(", "):
+        for name in told["changed"][0].removesuffix(".").split(": ")[1].split(", "):
             self.assertEqual(now[name], "")
         # And said once.
         self.assertEqual(self.run_it(today=datetime.date(2027, 1, 5))["changed"], [])
 
     def test_the_rest_are_for_a_person(self):
         self.assertEqual(self.run_it()["waiting"], [])
-        self.assertIn("last taken by hand on 23 December 2026", self.run_it(today=datetime.date(2027, 3, 1))["waiting"][-1])
+        self.assertIn("last done on 23 December 2026", self.run_it(today=datetime.date(2027, 3, 1))["waiting"][-1])
 
 
 class Courts(Night):
@@ -162,14 +172,14 @@ class Courts(Night):
 
     def test_nothing_new(self):
         self.run_it()
-        self.assertEqual(self.quiet("courts")["found"], "21 Crown Courts")
+        self.assertEqual(self.quiet("courts")["found"], "HMCTS lists 21.")
 
     def test_one_new_and_one_gone(self):
         self.web.pages[f"{lists.COURTS}/courts/place-9"] = b"<main>Crown court code 500</main>"
         self.web.pages[f"{lists.COURTS}/courts/place-7"] = b"<main>Closed</main>"
-        told = self.run_it()["changed"]
+        told = self.run_it()["look"]
         self.assertEqual([re.sub(" a Crown.*", "", line) for line in told], ["HMCTS now lists", "HMCTS no longer lists"])
-        self.assertEqual(self.run_it()["changed"], [])
+        self.assertEqual(self.run_it()["look"], [])
 
     def test_a_list_cut_short(self):
         before = keep.read_json(keep.held("courts_read.json"))

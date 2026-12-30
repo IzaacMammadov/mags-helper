@@ -24,6 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from bs4 import BeautifulSoup
 
 import keep
+import law
 from keep import Refused, Report
 
 HOLIDAYS = "https://www.gov.uk/bank-holidays.json"
@@ -63,9 +64,9 @@ def holidays(told: Report, fetch=keep.fetch) -> None:
             title = are.get(day) or was[day]
             # A year listed for the first time is no news, but a day of its own is.
             if day in was or day[:4] in before or not re.search(usual, title):
-                told.change(f"Bank holiday {'added' if day in are else 'removed'}: {keep.said_date(day)} ({title})")
+                told.change(f"{keep.said_date(day)} ({title}) {'is now' if day in are else 'is no longer'} a bank holiday. MagsHelper has been updated.")
         keep.write_json(path, now, lines=True)
-    told.found = f"bank holidays to {max(now)}"
+    told.found = f"Known up to the end of {max(now)}."
 
 
 # ---- Police stations -------------------------------------------------------------------------------
@@ -158,6 +159,19 @@ def over(hours: str, held: dict, today: datetime.date) -> bool:
 STOOD = 14
 
 
+def new_times(name: str, was: str, now: str, was_shut: bool, shut: bool) -> str:
+    """What is told of a police station whose opening times are changed on the site."""
+    if shut and was_shut:
+        line = f"{name} is still closed to the public, but the police have changed what they say about it. MagsHelper now shows the new wording."
+    elif shut:
+        line = f"{name} is now closed to the public. MagsHelper now shows it as closed."
+    elif was_shut:
+        line = f"{name} is open to the public again. MagsHelper now shows its opening times."
+    else:
+        line = f"{name} has new opening times. MagsHelper now shows them."
+    return line + (law.extract([was], [now]) if was else f"\nNow: {law.shortened(now.split())}")
+
+
 def stations(told: Report, fetch=keep.fetch, today: datetime.date | None = None) -> None:
     today = today or datetime.date.today()
     path = os.path.join(keep.DATA, "stations.json")
@@ -169,13 +183,13 @@ def stations(told: Report, fetch=keep.fetch, today: datetime.date | None = None)
         for name, hours in scotland(fetch(SCOTLAND)).items():
             read[f"scotland {name}"] = hours
     except Exception as e:
-        told.problem(f"Police Scotland's opening times were left as they are ({keep.reason(e)})")
+        told.problem(f"Could not read Police Scotland's opening times, so they were left as they were. The reason: {keep.reason(e)}.")
     for s in held["stations"]:
         if s.get("from", "").startswith(AVON):
             try:
                 read[s["from"]] = avon(fetch(s["from"]))
             except Exception as e:
-                told.problem(f"{s['name']}'s opening times were left as they are ({keep.reason(e)})")
+                told.problem(f"Could not read the opening times of {s['name']}, so they were left as they were. The reason: {keep.reason(e)}.")
     before = json.dumps(held)
     changed, standing = [], 0
     for s in held["stations"]:
@@ -193,29 +207,35 @@ def stations(told: Report, fetch=keep.fetch, today: datetime.date | None = None)
             if (today - datetime.date.fromisoformat(s["new"][1])).days < STOOD:
                 standing += 1
                 continue
-        changed.append(s["name"])
+        changed.append(new_times(s["name"], s["hours"], hours, bool(s.get("shut")), shut))
         s["hours"] = hours
         for said in ("new", "shut"):
             s.pop(said, None)
         if shut:
             s["shut"] = True
-    if changed:
-        told.change(f"New opening times: {', '.join(changed)}")
+    for line in changed:
+        told.change(line)
     known = {s.get("from") for s in held["stations"]}
     new = [name.removeprefix("scotland ") for name in read if name not in known and name not in held["unlisted"]]
     past = [s for s in held["stations"] if over(s["hours"], held, today)]
     for s in past:
         s["hours"] = ""
     if past:
-        told.change(f"Opening times for weeks now past, taken off: {', '.join(s['name'] for s in past)}")
+        told.change(f"These police stations had only given opening times for weeks which are now over, so MagsHelper no longer shows any for them: {', '.join(s['name'] for s in past)}.")
     if json.dumps(held) != before:
         keep.write_json(path, held)
     if new:
-        told.wait(f"Police Scotland lists stations the site does not have: {', '.join(new)}")
-    told.found = f"{len(held['stations'])} police stations" + (f", {standing} with new times to be used if they last {STOOD} days" if standing else "")
+        told.wait(f"Police Scotland lists police stations which MagsHelper does not have: {', '.join(new)}. Should they be added?")
+    told.found = f"{len(held['stations'])} are listed."
+    if standing:
+        one = standing == 1
+        told.found += (
+            f" {standing} of them {'has' if one else 'have'} different opening times on the police website, which may only be for a holiday. "
+            f"MagsHelper will show the new times if they are still there after {STOOD} days."
+        )
     age = (today - datetime.date.fromisoformat(held["taken"])).days
     if age > 60:
-        told.wait(f"The other police stations' opening times were last taken by hand on {keep.said_date(held['taken'])}")
+        told.wait(f"Most police stations' opening times have to be collected by hand. That was last done on {keep.said_date(held['taken'])}, so it is time to do it again.")
 
 
 # ---- Crown Courts ----------------------------------------------------------------------------------
@@ -241,12 +261,12 @@ def courts(told: Report, fetch=keep.fetch) -> None:
         raise Refused(f"only {len(now)} Crown Courts were found where there were {len(before)}")
     if before:
         for slug in sorted(set(now) - set(before)):
-            told.change(f"HMCTS now lists a Crown Court at {now[slug]}: should the site have it?")
+            told.check(f"HMCTS now lists a Crown Court at {now[slug]}. Should MagsHelper have it?")
         for slug in sorted(set(before) - set(now)):
-            told.change(f"HMCTS no longer lists a Crown Court at {before[slug]}: should the site still have it?")
+            told.check(f"HMCTS no longer lists a Crown Court at {before[slug]}. Should MagsHelper still have it?")
     if now != before:
         keep.write_json(keep.held("courts_read.json"), dict(sorted(now.items())), lines=True)
-    told.found = f"{len(now)} Crown Courts"
+    told.found = f"HMCTS lists {len(now)}."
 
 
 JOBS = {"holidays": holidays, "stations": stations, "courts": courts}

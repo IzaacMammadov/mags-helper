@@ -224,7 +224,7 @@ def _named(entries: list[dict], start: str) -> dict | None:
     exact = [e for e in found if e["name"].strip().lower() == start.lower()]
     found = exact or found
     if len(found) != 1:
-        problem(f"the Council's index has {len(found)} guidelines called “{start}…”, where one is looked for")
+        problem(f"The Sentencing Council's list has {len(found)} guidelines called “{start}…”, where there should be one.")
         return None
     return found[0]
 
@@ -266,7 +266,7 @@ def choose(offences: dict[str, Any], tagged: dict[str, list[dict]], entries: lis
         title = o.title.lower()
         kept = [e for e in found if all(fits(title) for name, fits in APART if re.search(name, e["name"], re.I))]
         if found and not kept:
-            problem(f"{code} fits none of the guidelines it is listed on")
+            problem(f"The offence {code} is listed under more than one guideline, and does not seem to fit any of them.")
         kept = kept or found
         return list({e["url"]: e for e in kept}.values())
 
@@ -496,7 +496,7 @@ def column_for(name: str, columns: list[str], offence: Any) -> int | None:
     """The column of a sentence table which the charge settles, or None where it is to be asked."""
     done = _DONE_WITH_IMAGES.get(offence.code) if name.startswith("Possession of indecent photograph") else None
     if done and done not in columns:
-        problem(f"“{name}” has no column headed “{done}”: the bench is asked")
+        problem(f"The guideline “{name}” no longer has a column headed “{done}”. MagsHelper asks the user which column applies instead.")
         return None
     return columns.index(done) if done else None
 
@@ -510,7 +510,7 @@ def rows_for(name: str, harms: list[str], offence: Any) -> list[int] | None:
     if not amount:
         return None
     if harms != ["Category 1", "Category 2", "Category 3"]:
-        problem(f"the categories of harm of “{name}” are not as they were: all of them are offered")
+        problem(f"The categories of harm in the guideline “{name}” have changed. MagsHelper offers all of them instead of choosing by the charge.")
         return None
     return [2] if (amount.group(1) or "").lower() == "under" else [0, 1]
 
@@ -534,7 +534,7 @@ def relied_on(name: str, data: dict) -> None:
     for start, key, words in _RELIED_ON:
         whole = re.sub(r"\s*[–-]\s*goods vehicle \(over 3\.5 tonnes\)$", "", name)
         if whole == start and key in data and not data[key]:
-            problem(f"“{name}” no longer says {words}")
+            problem(f"The guideline “{name}” no longer says {words}.")
 
 
 def by_intent(offence: Any, whole: Any, data: dict) -> bool:
@@ -551,14 +551,14 @@ def table_for(name: str, variants: list[dict], offence: Any) -> tuple[int | None
     offered = [v["title"] or f"Table {i + 1}" for i, v in enumerate(variants)]
     rule = next((t for t in TABLES if re.search(t.guideline, name, re.I)), None)
     if rule is None:
-        problem(f"“{name}” has {len(variants)} tables and nothing says which is for what: the bench is asked")
+        problem(f"The guideline “{name}” has {len(variants)} tables of sentences, and MagsHelper cannot tell which is for which offence. It asks the user instead.")
         return None, ASK, offered
     places = []
     for heading, _ in rule.apart:
         hits = [i for i, v in enumerate(variants) if re.search(heading, v["title"], re.I) or re.search(heading, v["over"], re.I)]
         places.append(hits[0] if len(hits) == 1 else None)
     if None in places or len(set(places)) != len(variants):
-        problem(f"the tables of “{name}” are not headed as they were: the bench is asked which applies")
+        problem(f"The headings of the tables in the guideline “{name}” have changed. MagsHelper asks the user which table applies instead.")
         return None, ASK, offered
     for place, label in zip(places, rule.labels):
         offered[place] = label

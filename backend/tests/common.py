@@ -71,5 +71,5 @@ class Night(unittest.TestCase):
     def quiet(self, job: str) -> dict:
         """The report of a job that has gone through with nothing to tell."""
         told = self.report(job)
-        self.assertEqual((told["failed"], told["changed"], told["problems"]), (False, [], []))
+        self.assertEqual((told["failed"], *(told[k] for k in ("changed", "look", "coming", "problems"))), (False, [], [], [], []))
         return told

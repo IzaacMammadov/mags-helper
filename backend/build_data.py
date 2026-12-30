@@ -85,7 +85,8 @@ def refresh_offences(told: Report) -> None:
     """Takes the latest Offence Index, where it is not the one held. One that does not look like the
     index, or that is missing a good many of the offences there were, is not taken."""
     held = keep.read_json(INDEX_HELD) or {}
-    told.found = held.get("title", "")
+    in_use = "The list in use is the {}."
+    told.found = in_use.format(held["title"]) if held.get("title") else ""
     try:
         listed = json.loads(keep.fetch(INDEX_PAGE))["details"]["attachments"]
         latest = next(a for a in listed if a["title"].startswith("CJS Offence Index") and a["url"].endswith(".csv"))
@@ -101,9 +102,9 @@ def refresh_offences(told: Report) -> None:
         raise Refused(f"{len(before - after)} of the {len(before)} offences held are not in it")
     keep.write_bytes(main.CSV_PATH, text.encode("cp1252"))
     write(INDEX_HELD, {"title": latest["title"], "url": latest["url"]})
-    told.found = latest["title"]
+    told.found = in_use.format(latest["title"])
     new = len(after - before)
-    told.change(f"{latest['title']}: {new:,} offence{'' if new == 1 else 's'} new, {len(before - after):,} gone")
+    told.change(f"A new list of offences has come out, and MagsHelper now uses it: {latest['title']}. Offences added: {new:,}. Offences taken out: {len(before - after):,}.")
 
 
 def refresh_guideline_map(told: Report) -> None:
@@ -117,7 +118,7 @@ def refresh_guideline_map(told: Report) -> None:
         if len(gone) > len(held) / 20:
             raise Refused(f"{len(gone)} of the {len(held)} offences with a guideline are not in the Council's list")
     except Exception as e:
-        told.problem(f"Which guideline each offence has was left as it was: {keep.reason(e)}")
+        told.problem(f"Could not read which guideline goes with which offence, so that was left as it was. The reason: {keep.reason(e)}.")
         return
     main.GUIDELINE_MAP = fresh
     main.write_json_cache(main.GUIDELINE_MAP_PATH, fresh)
@@ -125,13 +126,13 @@ def refresh_guideline_map(told: Report) -> None:
         return
     was, now = ({c["name"] for g in each.values() for c in g.get("choices") or [g]} for each in (held, fresh))
     for name in sorted(now - was):
-        told.change(f"A guideline for more offences: {name}")
+        told.change(f"The guideline “{name}” is now used for at least one offence. Before, it was used for none.")
     for name in sorted(was - now):
-        told.change(f"No longer the guideline for any offence: {name}")
+        told.change(f"The guideline “{name}” is no longer used for any offence.")
     moved = [code for code in fresh if code in held and fresh[code]["url"] != held[code]["url"]]
     new = [code for code in fresh if code not in held]
     if (gone or new or moved) and now == was:
-        told.change(f"Offences with a guideline: {len(new)} more, {len(gone)} fewer, {len(moved)} with another")
+        told.change(f"The Sentencing Council has changed which guideline goes with which offence, and MagsHelper now follows it. Offences which now have a guideline: {len(new)}. Offences which no longer have one: {len(gone)}. Offences which now have a different one: {len(moved)}.")
 
 
 def fine_levels() -> dict[str, str]:
@@ -242,7 +243,7 @@ def build(told: Report, take: list[str]) -> None:
         write(os.path.join(OUT, "words.json"), main.GUIDELINE_WORDS)
     named = {g["url"]: g["name"] for g in guidelines}
     for url, parts in changed.items():
-        told.change(f"{named.get(url, 'The General guideline')}: {', '.join(parts)}")
+        told.change(f"The guideline “{named.get(url, 'General guideline')}” has changed, and MagsHelper now shows the new version.\nWhat changed: {', '.join(parts)}.\nRead it: {url}")
     # A rule that no longer fits the page it is for is not applied, and the bench is asked instead.
     for said in main.rules.problems:
         told.problem(said)
@@ -252,8 +253,8 @@ def build(told: Report, take: list[str]) -> None:
     for said in check_driving.check():
         told.wait(said)
     for code in notification.unplaced(keep.read_json(notification.LISTED) or [], set(main.OFFENCES)):
-        told.wait(f"{code} is not in notification.json: see which paragraph of Schedule 3 it falls in, if any")
-    told.found = f"{len(guidelines)} guidelines" + (f", {len(kept)} left as {'it was' if len(kept) == 1 else 'they were'}" if kept else "")
+        told.wait(f"The offence {code} ({main.OFFENCES[code].title}) is not in MagsHelper's list for sexual offences notification. Please check whether it is in Schedule 3 to the Sexual Offences Act 2003, and add it to backend/notification.json.")
+    told.found = f"{len(guidelines)} are in use." + (f" {len(kept)} could not be updated, and {'was left as it was' if len(kept) == 1 else 'were left as they were'}." if kept else "")
     print(f"{len(rows)} offences, {len(guidelines)} guidelines, {len(blocks)} explanations; {len(kept)} not taken anew")
 
 

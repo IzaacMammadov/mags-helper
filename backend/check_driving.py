@@ -50,17 +50,17 @@ def faults(offences: dict[str, tuple[str, str]], listed: dict) -> list[str]:
         found += sense(rule, rule["provision"])
         for code, title in rule["codes"].items():
             if code in rules:
-                found.append(f"{code} is in the driving rules twice")
+                found.append(f"The offence {code} is in the driving rules twice.")
             rules[code] = title
     for code, title in rules.items():
         if code not in offences:
-            found.append(f"{code} ({title}) is in the driving rules and no longer an offence in the index")
+            found.append(f"The offence {code} ({title}) is no longer in the CJS Offence Index, so its driving rule can be taken out.")
         elif offences[code][0] != title:
-            found.append(f"{code} is now called “{offences[code][0]}”: its driving rule was for “{title}”")
+            found.append(f"The offence {code} is now called “{offences[code][0]}”. Its driving rule was written when it was called “{title}”. Please check that the rule is still right.")
     for code, (title, dvla) in offences.items():
         # An "NE" code marks an offence which is not endorsed.
         if dvla.strip() and not dvla.strip().upper().startswith("NE") and code not in rules and code not in listed["without"]:
-            found.append(f"{code} ({title}) has the DVLA code {dvla} and no driving rule")
+            found.append(f"The offence {code} ({title}) carries points (DVLA code {dvla}), but MagsHelper has no rule for its points and disqualification. Please add one.")
     return found
 
 

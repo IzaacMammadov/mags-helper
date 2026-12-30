@@ -129,10 +129,11 @@ def _coming(root, at: str) -> dict[str, dict]:
         if not any(same.match(t) for t in touched):
             continue
         by = next((e.text or "" for e in effect if _tag(e) == "AffectingTitle"), "").strip()
+        made = next((ref.get("URI", "").split("/id/")[-1] for its in effect if _tag(its) == "AffectingProvisions" for ref in [*its.iter()][::-1] if ref.get("URI")), "")
         days = sorted(e.get("Date") for e in effect.iter() if _tag(e) == "InForce" and e.get("Date"))
         # The section that makes it, without which of its paragraphs: one section often makes several.
         what = f"{re.sub(r'(\(\w+\))+', '', cited(effect.get('AffectingProvisions', '')))} of {'' if by.startswith('The ') else 'the '}{by}"
-        out[f"{effect.get('AffectingProvisions')} {by} -> {effect.get('AffectedProvisions')}"] = {"by": what, "on": days[-1] if days else None}
+        out[f"{effect.get('AffectingProvisions')} {by} -> {effect.get('AffectedProvisions')}"] = {"by": what, "on": days[-1] if days else None, "at": made}
     return dict(sorted(out.items()))
 
 
@@ -217,49 +218,92 @@ def extract(before: list[str], after: list[str]) -> str:
         else:
             runs.append([i, j, k, m])
     i, j, k, m = runs[0]
-    was = shortened(a[max(0, i - 8) : j + 6])
-    now = shortened(b[max(0, k - 8) : m + 6])
-    more = f"\n  and in {len(runs) - 1} other place{'s' if len(runs) > 2 else ''}" if len(runs) > 1 else ""
-    return f"\n  was: {was}\n  now: {now}{more}"
+    part = lambda words, start, end: f"{'… ' if start > 8 else ''}{shortened(words[max(0, start - 8) : end + 6])}{' …' if end + 6 < len(words) else ''}"  # noqa: E731
+    was, now = part(a, i, j), part(b, k, m)
+    more = f"\nIt has also changed in {len(runs) - 1} other place{'s' if len(runs) > 2 else ''}." if len(runs) > 1 else ""
+    return f"\nBefore: {was}\nNow: {now}{more}"
 
 
-def compare(before: dict, after: dict, name: str, what: str) -> list[str]:
-    """What there is to tell of one provision or page."""
+def address(made: str) -> str:
+    """Where the section or paragraph that makes an amendment is read: "ukpga/2026/20/section/227/10" is in Section 227."""
+    m = re.match(r"\w+/\d+/\d+/(?:schedule/\w+(?:/paragraph/\w+)?|\w+/\w+)", made)
+    return LEGISLATION + m[0] if m else ""
+
+
+def words_of(made: str, fetch=keep.fetch) -> str:
+    """What an amendment says, in its own words. Nothing where it cannot be had, or is too long to be read in an email."""
+    try:
+        root = ET.fromstring(fetch(address(made) + "/data.xml"))
+        found = next(e for e in root.iter() if (e.get("IdURI") or "").endswith("/id/" + made))
+        first, *rest = [line.removeprefix(LATER) for line in _lines(found, False)]
+    except Exception:  # the email goes without it
+        return ""
+    numbered = r"^(\d+[A-Z]*|[a-z]|[ivx]{2,}) "
+    text = " ".join([re.sub(numbered, "", first), *(re.sub(numbered, r"(\1) ", line) for line in rest)])
+    return text if len(text.split()) <= 90 else ""
+
+
+def together(changes) -> list[dict]:
+    """Amendments made by one section on one day are one piece of news."""
+    out: dict[tuple, dict] = {}
+    for c in changes:
+        its = out.setdefault((c["by"], c["on"]), {"by": c["by"], "on": c["on"], "made": []})
+        if c.get("at"):
+            its["made"].append(c["at"])
+    return list(out.values())
+
+
+def amended(change: dict, name: str, what: str, words=words_of, begun: bool = False) -> str:
+    """What is told of an amendment which has a day, or has none yet, or, where it has `begun`, whose day has come."""
+    by, on = change["by"], change["on"]
+    if begun:
+        line, do = f"A law that MagsHelper uses changed on {keep.said_date(on)}.", "Check whether MagsHelper needs changing."
+    elif on:
+        line, do = f"A law that MagsHelper uses is going to change on {keep.said_date(on)}.", "Check before that day whether MagsHelper needs changing."
+    else:
+        line, do = "A law that MagsHelper uses is going to change, but no date has been set.", "Nothing yet."
+    line += f"\nThe law that changes: {name}\nMagsHelper uses it for: {what}\nThe new law that changes it: {by}"
+    said = list(dict.fromkeys(text for made in change["made"] if (text := words(made))))
+    line += "".join(f"\nWhat the new law says: “{text}”" for text in said[:3])
+    line += f"\nWhat to do: {do}"
+    link = next(filter(None, map(address, change["made"])), "")
+    return line + (f"\nRead it: {link}" if link else "")
+
+
+def compare(before: dict, after: dict, name: str, what: str, link: str = "", words=words_of) -> list[tuple[str, str]]:
+    """What there is to tell of one provision or page, each with whether it is to "check" or yet to "come"."""
     out = []
+    ending = f"\nMagsHelper uses it for: {what}." + (f"\nRead it: {link}" if link else "")
     if before["text"] != after["text"]:
         later = [line.startswith(LATER) for line in before["text"]]
         if later and all(later) and not all(line.startswith(LATER) for line in after["text"]):
-            out.append(f"{name} is now in force ({what})")
+            out.append(("check", f"{name} is now in force. Please check whether MagsHelper needs changing.{ending}"))
         else:
-            out.append(f"{name} has changed ({what}){extract(before['text'], after['text'])}")
-    told = set()
+            out.append(("check", f"{name} has changed. Please check whether MagsHelper needs changing.{extract(before['text'], after['text'])}{ending}"))
+    fresh = []
     for key, now in after["coming"].items():
         was = before["coming"].get(key)
-        if was == now or (now["by"], now["on"]) in told:
-            continue
-        told.add((now["by"], now["on"]))
-        if now["on"]:
-            out.append(f"{now['by']} changes {name} on {keep.said_date(now['on'])} ({what})")
-        elif was is None:
-            out.append(f"{now['by']} will change {name}, on a day not yet fixed ({what})")
+        if was is None or (now["on"] and (was["by"], was["on"]) != (now["by"], now["on"])):
+            fresh.append(now)
+    out += [("come", amended(change, name, what, words)) for change in together(fresh)]
     for heading, word in after.get("gone", {}).items():
         if heading not in before.get("gone", {}):
-            out.append(f"{name}: the site links to its section on “{word}”, which has moved")
+            out.append(("check", f"MagsHelper links to the heading “{word}” in {name}, and that heading is no longer there. The link needs correcting.{ending}"))
     return out
 
 
-def soon(read: dict[str, dict], told: list[str], today: datetime.date) -> list[tuple[str, str, str, int]]:
+def soon(read: dict[str, dict], told: list[str], today: datetime.date) -> list[tuple[str, dict, int]]:
     """The amendments with a day which is within a fortnight, or has come: told once each."""
     out = []
     for at, its in read.items():
-        for change in its["coming"].values():
+        for change in together(its["coming"].values()):
             if not change["on"]:
                 continue
             days = (datetime.date.fromisoformat(change["on"]) - today).days
             key = f"{at} {change['by']} {change['on']} {'soon' if days > 0 else 'now'}"
             if -30 <= days <= 14 and key not in told:
                 told.append(key)
-                out.append((at, change["by"], change["on"], days))
+                out.append((at, change, days))
     return out
 
 
@@ -306,6 +350,8 @@ def watch(told: Report, fetch=keep.fetch) -> None:
     read, why = read_all(fetch)
     everything = watched()
     named = {at: (name, what) for at, _, name, what, _ in everything}
+    links = {at: url.removesuffix("/data.xml") for at, url, *_ in everything}
+    words = lambda made: words_of(made, fetch)  # noqa: E731
     if len(why) > len(everything) / 2:
         raise Refused(f"{len(why)} of {len(everything)} provisions and pages could not be read ({next(iter(why.values()))})")
 
@@ -313,28 +359,29 @@ def watch(told: Report, fetch=keep.fetch) -> None:
     fresh = {}
     for at, now in read.items():
         name, what = named[at]
-        new = compare(last[at], now, name, what) if at in last else []
-        for line in new:
-            told.change(line)
+        new = compare(last[at], now, name, what, links[at], words) if at in last else []
+        for kind, line in new:
+            (told.check if kind == "check" else told.come)(line)
             fresh[at] = True
-        if not new and at in base and compare(base[at], now, name, what):
+        # An amendment to come is told of again as its day draws near.
+        if not new and at in base and any(kind == "check" for kind, _ in compare(base[at], now, name, what, words=lambda _: "")):
             waiting.append(name)
     if waiting:
-        told.wait(f"Changed since the site was last checked against {'it' if len(waiting) == 1 else 'them'}: {'; '.join(waiting)}")
+        told.wait(f"{'This has' if len(waiting) == 1 else 'These have'} changed, and nobody has marked MagsHelper as checked against {'it' if len(waiting) == 1 else 'them'} yet: {'; '.join(waiting)}.\nOnce checked, run: python3 backend/law.py --accept")
     said = keep.read_json(keep.held(TOLD), [])
-    for at, by, on, days in soon(read, said, datetime.date.today()):
+    for at, change, days in soon(read, said, datetime.date.today()):
         if at not in fresh:
             name, what = named[at]
-            told.change(f"{by} changes {name} {'on' if days > 0 else 'from'} {keep.said_date(on)} ({what})")
+            (told.come if days > 0 else told.check)(amended(change, name, what, words, begun=days <= 0))
     keep.write_json(keep.held(TOLD), said, lines=True)
     by_reason: dict[str, list[str]] = {}
     for at, reason in why.items():
         by_reason.setdefault(reason, []).append(named[at][0])
     for reason, names in by_reason.items():
         listed = "; ".join(names[:4]) + (f"; and {len(names) - 4} more" if len(names) > 4 else "")
-        told.problem(f"Could not be read ({reason}): {listed}")
+        told.problem(f"Could not read {listed}. The reason: {reason}. It will be tried again tonight.")
     keep.write_json(keep.held(NOW), {at: read.get(at) or last[at] for at in named if at in read or at in last})
-    told.found = f"{len(read)} provisions and pages compared"
+    told.found = f"{len(read)} sections of Acts and pages of guidance were read, and compared with the night before."
 
 
 def accept() -> None:

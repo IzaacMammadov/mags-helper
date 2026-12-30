@@ -287,15 +287,16 @@ def download(item: str, to: str) -> None:
 def differences(before: dict, now: dict) -> list[str]:
     """What is new or gone, for the email."""
     out = []
-    for which, said in (("bodies", "Health bodies"), ("authorities", "Social services areas")):
+    for which, said in (("bodies", "health bodies"), ("authorities", "social services areas")):
         gone, new = ([n for n in a[which] if n not in b[which]] for a, b in ((before, now), (now, before)))
-        if gone or new:
-            told = [f"new: {'; '.join(new)}"] if new else []
-            out.append(f"{said}: {'. '.join(told + ([f'gone: {'; '.join(gone)}'] if gone else []))}")
+        if new:
+            out.append(f"MagsHelper now has these new {said}: {'; '.join(new)}.")
+        if gone:
+            out.append(f"These {said} no longer exist, and MagsHelper no longer has them: {'; '.join(gone)}.")
     was, now_in = ({a[0]: a[1] for a in x["areas"]} for x in (before, now))
     gone, new = [n for c, n in was.items() if n not in now_in.values()], [n for c, n in now_in.items() if n not in was.values()]
     if gone or new:
-        out.append(f"Council areas: {len(new)} new, {len(gone)} gone")
+        out.append(f"The council areas have changed. New: {'; '.join(new) or 'none'}. No longer there: {'; '.join(gone) or 'none'}.")
     return out
 
 
@@ -307,7 +308,7 @@ def bring(told: Report, have: str | None = None, fetch=keep.fetch, get=download)
     directory, lookups = latest(fetch)
     edition = re.search(r"\((\w+ \d{4})\)", directory["title"])[1]
     source = {"directory": directory["id"], **lookups}
-    told.found = f"{edition}, {before['postcodes']:,} postcodes"
+    told.found = f"The list in use is {edition}, with {before['postcodes']:,} postcodes."
     if before["source"] == source:
         return
     zipped = have or held("onspd.zip")
@@ -326,10 +327,10 @@ def bring(told: Report, have: str | None = None, fetch=keep.fetch, get=download)
     keep.write_bytes(os.path.join(keep.DATA, "postcodes.bin"), packed_all)
     keep.write_json(path, now)
     if edition != before["edition"]:
-        told.change(f"Postcodes: {edition} in place of {before['edition']}, {count - before['postcodes']:+,} postcodes")
+        told.change(f"MagsHelper now uses the {edition} list of postcodes in place of the {before['edition']} one. It has {count:,} postcodes, where there were {before['postcodes']:,}.")
     for line in differences(before, now):
         told.change(line)
-    told.found = f"{edition}, {count:,} postcodes"
+    told.found = f"The list in use is {edition}, with {count:,} postcodes."
 
 
 def main() -> None:

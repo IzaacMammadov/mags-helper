@@ -98,7 +98,7 @@ class Guidelines(Night):
     def test_nothing_new(self):
         self.run_it()
         self.quiet("offences")
-        self.assertEqual(self.quiet("guidelines")["found"], "3 guidelines")
+        self.assertEqual(self.quiet("guidelines")["found"], "3 are in use.")
         before = self.all()
         self.assertIn(b"TH68010", before["offences.json"])
         self.run_it()
@@ -110,7 +110,7 @@ class Guidelines(Night):
         self.alter(THEFT, "Previous convictions", "Earlier convictions")
         told = self.run_it()
         self.assertEqual(len(told["changed"]), 1)
-        self.assertRegex(told["changed"][0], "^Theft from a shop or stall: .*the aggravating factors")
+        self.assertRegex(told["changed"][0], r"^The guideline “Theft from a shop or stall” has changed, and MagsHelper now shows the new version\.\nWhat changed: .*the aggravating factors")
         self.assertIn(b"Earlier convictions", self.data("guidelines.json"))
 
     def test_one_that_has_moved_is_kept_as_it_was(self):
@@ -134,14 +134,14 @@ class Guidelines(Night):
         try:
             whole = self.web.pages[THEFT]
             self.web.pages[THEFT] = whole[: len(whole) // 2]
-            self.assertEqual(self.run_it()["problems"], ["The guideline “theft from a shop or stall” was left as it was: only part of the page came"])
+            self.assertEqual(self.run_it()["problems"], ["Could not update the guideline “theft from a shop or stall”, so MagsHelper still shows the version it had. The reason: only part of the page came."])
             self.assertEqual(self.all(), before)
 
             # The tables laid out in some way not read here.
             self.web.pages[THEFT] = whole
             self.alter(THEFT, r"<(/?)table", r"<\1section", regex=True)
             told = self.run_it()
-            self.assertRegex(told["problems"][0], "^The guideline “theft from a shop or stall” was left as it was: .* could not be found in the new page$")
+            self.assertRegex(told["problems"][0], r"^Could not update the guideline “theft from a shop or stall”.* could not be found in the new page\.$")
             self.assertEqual(told["changed"], [])
             self.assertEqual(self.all(), before)
 
@@ -185,7 +185,7 @@ class Guidelines(Night):
             self.alter(THEFT, r"<(/?)table", r"<\1section", regex=True)
             told = self.run_it()
             self.assertIn("could not be found in the new page", told["problems"][0])
-            self.assertRegex(told["found"], r"^\d guidelines, 1 left as it was$")
+            self.assertRegex(told["found"], r"^\d are in use\. 1 could not be updated, and was left as it was\.$")
             self.assertEqual(self.all(), before)
 
             on("laptop")
@@ -224,14 +224,14 @@ class Guidelines(Night):
         self.assertIn("1 of the 2 offences with a guideline are not in the Council's list", self.run_it()["problems"][0])
         for url in main.GUIDELINE_SOURCES:
             self.web.pages[url] = b"<html>We have a new website</html>"
-        self.assertIn("Which guideline each offence has was left as it was", self.run_it()["problems"][0])
+        self.assertIn("Could not read which guideline goes with which offence", self.run_it()["problems"][0])
         self.assertEqual(self.all(), before)
 
     def test_a_new_index(self):
         self.run_it()
         self.edition(2, [*self.rows, ["ZZ26001", "A new offence", "", "CE", "Y", "Y", "", "", "N", "N", "3"]])
         self.run_it()
-        self.assertEqual(self.report("offences")["changed"], ["CJS Offence Index: edition 2: 1 offence new, 0 gone"])
+        self.assertEqual(self.report("offences")["changed"], ["A new list of offences has come out, and MagsHelper now uses it: CJS Offence Index: edition 2. Offences added: 1. Offences taken out: 0."])
         self.assertIn(b"ZZ26001", self.data("offences.json"))
         self.run_it()
         self.quiet("offences")

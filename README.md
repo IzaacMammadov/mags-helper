@@ -51,7 +51,8 @@ server only, and nothing is sent until they are there.
 ## Keeping it up to date
 
 `python3 backend/nightly.py` runs every job that is due, each on its own, and is what the server
-runs each night. `python3 backend/daily_email.py --print` shows the email.
+runs each night. `python3 backend/daily_email.py --print` shows the email. It begins with whether anything is
+wrong and whether there is anything to do, then says what to check, what is coming up and what was updated.
 
 | Job | How often | What it does |
 |---|---|---|

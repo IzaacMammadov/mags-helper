@@ -123,7 +123,7 @@ class Areas(Night):
         ons = Ons()
         ons.short = 2
         self.run_it(ons, get=self.fail)
-        self.assertEqual(self.quiet("areas")["found"], "November 2026, 1,000 postcodes")
+        self.assertEqual(self.quiet("areas")["found"], "The list in use is November 2026, with 1,000 postcodes.")
         self.assertEqual(self.both(), self.before)
 
     def test_a_new_edition(self):
@@ -133,7 +133,10 @@ class Areas(Night):
         with self.subTest("a postcode names what the lists do not have"):
             self.assertEqual(self.run_it(new)["problems"], [])
         told = self.report("areas")["changed"]
-        self.assertEqual(told, ["Postcodes: February 2027 in place of November 2026, +0 postcodes", f"Health bodies: gone: {OTHER}"])
+        self.assertEqual(told, [
+            "MagsHelper now uses the February 2027 list of postcodes in place of the November 2026 one. It has 1,000 postcodes, where there were 1,000.",
+            f"These health bodies no longer exist, and MagsHelper no longer has them: {OTHER}.",
+        ])
         its = json.loads(self.data("areas.json"))
         self.assertEqual((its["edition"], its["source"]["directory"]), ("February 2027", "two"))
         self.run_it(new, get=self.fail)

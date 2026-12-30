@@ -121,7 +121,7 @@ def limits(offences: list[tuple[str, str]], guided: set[str]) -> tuple[dict, lis
         """What a table says of the offences there still are, all of which are to be of one kind."""
         gone = [code for code in table if code not in kinds]
         if gone:
-            told.append(f"limits/{name}: no longer in the Offence Index: {', '.join(sorted(gone))}")
+            told.append(f"These offences are no longer in the CJS Offence Index, and can be taken out of backend/limits/{name}: {', '.join(sorted(gone))}.")
         other = [code for code in table if want and kinds.get(code, want) != want]
         if other:
             raise ValueError(f"limits/{name}: not {want}: {', '.join(sorted(other))}")
@@ -181,7 +181,7 @@ def limits(offences: list[tuple[str, str]], guided: set[str]) -> tuple[dict, lis
     for code in unread:
         at(code)["unread"] = True
     if unread:
-        told.append(f"limits/maxima.json: a guideline and no maximum held: {', '.join(unread)}")
+        told.append(f"These offences have a guideline, but MagsHelper does not know their maximum sentence. Please add it to backend/limits/maxima.json: {', '.join(unread)}.")
 
     for code, v in known("minimum.json", held("minimum.json"), EITHER_WAY).items():
         at(code)["least"] = v["least"]
@@ -230,12 +230,12 @@ def analogous(entries: list[tuple[int, dict]], codes: dict[str, int]) -> tuple[l
             # A new one: what most of its offences carry.
             each = Counter(_longest(maxima[c]) for c, place in codes.items() if place == at and c in maxima)
             longest = each.most_common(1)[0][0] if each else None
-            told.append(f"limits/analogous.json: nothing is held of “{says['name']}”: its maximum was taken to be {longest}")
+            told.append(f"The guideline “{says['name']}” is new. MagsHelper has taken the maximum sentence for it to be {longest if isinstance(longest, str) or longest is None else f'{longest} months'}. Please check that, and add it to backend/limits/analogous.json.")
         elif isinstance(longest, dict):
             tables = [v["title"] for v in says["variants"]] or [o["label"] for o in (says["selector"] or {"options": []})["options"]]
             found = {t: next((m for start, m in longest.items() if t.startswith(start)), None) for t in tables}
             if None in found.values():
-                told.append(f"limits/analogous.json: the tables of “{says['name']}” are not headed as they were: {', '.join(t for t, m in found.items() if m is None)}")
+                told.append(f"The headings of the sentencing tables in the guideline “{says['name']}” have changed, so these tables cannot be used until backend/limits/analogous.json is corrected: {', '.join(t for t, m in found.items() if m is None)}.")
             longest = {t: m for t, m in found.items() if m is not None}
         label = entry.get("label") or re.sub(r"\s*/\s+(?=[A-Z])", " / ", re.sub(r"\s*\(Revised \d{4}\)", "", says["name"])).strip()
         out.append([label, at, longest])
@@ -250,7 +250,7 @@ def write(offences: list[tuple[str, str]], guided: set[str]) -> list[str]:
     except (OSError, ValueError, KeyError) as e:
         if not os.path.exists(path):
             raise
-        return [f"limits.json was left as it was ({type(e).__name__}: {e})"]
+        return [f"The maximum sentences could not be worked out again, so they were left as they were. The reason: {type(e).__name__}: {e}."]
     with open(path + ".tmp", "w", encoding="utf-8") as f:
         json.dump(found, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(path + ".tmp", path)

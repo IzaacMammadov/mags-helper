@@ -22,6 +22,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import textwrap
 import time
 
 import keep
@@ -34,67 +35,68 @@ SEEN = "email_seen.json"
 # As many changes to one thing as are listed. The rest are counted, and are in its report.
 MOST = 12
 
-# Each line of the email: what it is called, whose reports are in it, how many days old they may be, and
+# How wide it is. A mail program in a terminal breaks a longer line in the middle of a word.
+WIDTH = 84
+
+# Each thing in the email: what it is called, whose report is in it, how many days old that may be, and
 # what the subject says where the job failed.
 THINGS = [
-    ("Offences", ["offences"], 1, "the offences were not updated"),
-    ("Guidelines", ["guidelines"], 1, "the guidelines were not updated"),
-    ("Law", ["law"], 1, "the law was not checked"),
-    ("Figures", ["figures"], 1, "the figures were not checked"),
-    ("Postcodes", ["areas"], 31, "the postcodes were not updated"),
-    ("Lists", ["holidays", "stations", "courts"], 31, "the lists were not updated"),
+    ("Offences", "offences", 1, "the list of offences was not updated"),
+    ("Guidelines", "guidelines", 1, "the guidelines were not updated"),
+    ("Law", "law", 1, "the law was not checked"),
+    ("Figures", "figures", 1, "the fines and other figures were not checked"),
+    ("Postcodes", "areas", 31, "the postcodes were not updated"),
+    ("Bank holidays", "holidays", 1, "the bank holidays were not updated"),
+    ("Police stations", "stations", 1, "the police stations were not updated"),
+    ("Crown Courts", "courts", 31, "the Crown Courts were not checked"),
 ]
 
 
 class Line:
-    """One thing in the email, and what is under it."""
+    """One thing in the email, and what there is to say of it."""
 
     def __init__(self, name: str):
         self.name = name
         self.says: list[str] = []
         self.changes: list[str] = []
+        self.look: list[str] = []
+        self.coming: list[str] = []
         self.problems: list[str] = []
         self.waiting: list[str] = []
         # What the subject says of it.
         self.failed: str | None = None
 
-    def text(self, mondays: bool) -> str:
-        waiting = self.waiting if mondays else []
-        out = f"{self.name}: {'; '.join(self.says) or 'no change'}"
-        for mark, lines in (("PROBLEM: ", self.problems), ("", self.changes), ("To do: ", waiting)):
-            for line in lines[:MOST]:
-                first, *rest = line.split("\n")
-                out += f"\n  - {mark}{first}" + "".join(f"\n    {r.strip()}" for r in rest)
-            if len(lines) > MOST:
-                out += f"\n  - and {len(lines) - MOST} more"
-        return out
-
 
 def jobs(now: float) -> list[Line]:
     out = []
-    for name, reports, days, failed in THINGS:
+    for name, job, days, failed in THINGS:
         line = Line(name)
-        for job in reports:
-            told = keep.read_json(os.path.join(keep.REPORTS, f"{job}.json"))
-            if not told:
-                line.problems.append("it has never been done" if len(reports) == 1 else f"{job}: never done")
-                line.failed = failed
-                continue
-            at = told["at"]
-            # The monthly ones are quiet between times, unless the last one went wrong.
-            tonight = now - at < 86400
-            if now - at > (days + 0.5) * 86400:
-                line.problems.append(f"{'' if len(reports) == 1 else f'{job}: '}not done since {keep.said_date(datetime.date.fromtimestamp(at))}")
-                line.failed = failed
-            if tonight:
-                line.changes += told["changed"]
-            line.problems += told["problems"]
-            line.waiting += told["waiting"]
-            if told["failed"]:
-                line.failed = failed
-            elif told["found"]:
-                line.says.append(told["found"])
         out.append(line)
+        sentence = f"{failed[0].upper()}{failed[1:]}"
+        told = keep.read_json(os.path.join(keep.REPORTS, f"{job}.json"))
+        if not told:
+            line.problems.append(f"{sentence}. This has never been done on this server.")
+            line.failed = failed
+            continue
+        at = told["at"]
+        if now - at > (days + 0.5) * 86400:
+            line.problems.append(f"{sentence}. It was last done on {keep.said_date(datetime.date.fromtimestamp(at))}.")
+            line.failed = failed
+        # The monthly ones are quiet between times, unless the last one went wrong.
+        if now - at < 86400:
+            line.changes += told["changed"]
+            line.look += told.get("look", [])
+            line.coming += told.get("coming", [])
+        line.waiting += told["waiting"]
+        if told["failed"]:
+            # What stopped it was the last thing it said.
+            *others, why = told["problems"] or ["it did not say why"]
+            line.problems += [f"{sentence}. MagsHelper goes on with what it had, and it will be tried again tonight.\nThe reason: {why}", *others]
+            line.failed = failed
+        else:
+            line.problems += told["problems"]
+            if told["found"]:
+                line.says.append(told["found"])
     return out
 
 
@@ -104,7 +106,7 @@ def noted(name: str) -> dict:
 
 def site(now: float) -> Line:
     """Whether what is on GitHub is what is published."""
-    line = Line("Site")
+    line = Line("Website")
     note = noted("site")
     commit = ""
     try:
@@ -113,17 +115,17 @@ def site(now: float) -> Line:
     except OSError:
         pass
     if not note:
-        line.problems.append("the server has not looked for a new version")
+        line.problems.append("The server has never looked on GitHub for a new version of MagsHelper.")
     elif now - note["at"] > 1.5 * 86400:
-        line.problems.append(f"the server has not looked for a new version since {keep.said_date(datetime.date.fromtimestamp(note['at']))}")
+        line.problems.append(f"The server has not looked on GitHub for a new version of MagsHelper since {keep.said_date(datetime.date.fromtimestamp(note['at']))}.")
     elif note["result"] != "success":
         last = "\n".join(note["said"][-5:])
-        line.problems.append(f"the new version was not published ({note['result']}). The site is as it was\n{last}")
+        line.problems.append(f"There is a new version of MagsHelper on GitHub, but it could not be put on the website. The website still has the version before it.\nWhat the server said:\n{last}")
     elif any("Published" in said for said in note["said"]):
-        line.changes.append(f"New version published ({commit})")
+        line.changes.append(f"The new version of MagsHelper on GitHub is now on the website ({commit}).")
     if line.problems:
-        line.failed = "the site was not updated"
-    line.says.append(f"at {commit}" if commit else "nothing published")
+        line.failed = "the new version was not put on the website"
+    line.says.append(f"The version on the website is {commit}." if commit else "No version has been put on the website.")
     return line
 
 
@@ -146,30 +148,30 @@ def server(now: float, keeping: bool) -> Line:
         started = int(next(row for row in f if row.startswith("btime")).split()[1])
     note = noted("upgrade")
     if note.get("result", "success") != "success":
-        line.problems.append(f"it could not update itself ({note['result']})\n" + "\n".join(note["said"][-3:]))
+        line.problems.append(f"The server could not update its own software. It goes on with what it had.\nWhat the server said:\n" + "\n".join(note["said"][-3:]))
         line.failed = "the server was not updated"
     elif not note or now - note["at"] > 1.5 * 86400:
-        line.problems.append("it has not looked for updates since " + (keep.said_date(datetime.date.fromtimestamp(note["at"])) if note else "it was set up"))
+        line.problems.append("The server has not updated its own software since " + (keep.said_date(datetime.date.fromtimestamp(note["at"])) if note else "it was set up") + ".")
         line.failed = "the server was not updated"
-    done = [word for word, was, is_now in (("updated", seen.get("system"), system), ("restarted", seen.get("started"), started)) if was and was != is_now]
-    line.says.append(" and ".join(done) or "nothing new")
+    done = [said for said, was, is_now in (("Its software was updated.", seen.get("system"), system), ("It was restarted.", seen.get("started"), started)) if was and was != is_now]
+    line.says += done or ["Running, with nothing new."]
     used = shutil.disk_usage(SITE or "/")
     full = round(100 * used.used / used.total)
-    line.says.append(f"disk {full}% full")
+    line.says.append(f"Its disk is {full}% full.")
     if full > 85:
-        line.problems.append(f"the disk is {full}% full")
+        line.problems.append(f"The server's disk is {full}% full. Something needs to be cleared from it.")
         line.failed = line.failed or "the server's disk is nearly full"
     try:
         ends, answer = certificate(HOST)
-        line.says.append(f"certificate until {keep.said_date(ends)}")
+        line.says.append(f"The website's security certificate lasts until {keep.said_date(ends)}, and is renewed by itself.")
         if (ends - datetime.date.fromtimestamp(now)).days < 14:
-            line.problems.append("the certificate has not been renewed")
+            line.problems.append(f"The website's security certificate runs out on {keep.said_date(ends)} and has not been renewed. After that day, browsers will warn people away.")
             line.failed = line.failed or "the site's certificate is running out"
         if answer != 200:
-            line.problems.append(f"the site answered {answer} when it was asked for a page")
+            line.problems.append(f"The website did not give a page when it was asked for one. It answered with error {answer}.")
             line.failed = "the site is not answering"
     except (OSError, http.client.HTTPException, KeyError) as e:
-        line.problems.append(f"the site did not answer when it was asked for a page ({e})")
+        line.problems.append(f"The website did not answer when it was asked for a page.\nThe reason: {e}")
         line.failed = "the site is not answering"
     try:
         listed = subprocess.run(["systemctl", "list-units", "--failed", "--plain", "--no-legend"], capture_output=True, text=True, timeout=30)
@@ -177,7 +179,7 @@ def server(now: float, keeping: bool) -> Line:
         # Told of already, above.
         broken = [unit for unit in broken if unit not in ("magshelper-site.service", "nixos-upgrade.service")]
         if broken:
-            line.problems.append(f"not running: {', '.join(broken)}")
+            line.problems.append(f"These parts of the server are not running: {', '.join(broken)}.")
             line.failed = line.failed or "something on the server is not running"
     except (OSError, subprocess.TimeoutExpired):
         pass
@@ -188,30 +190,80 @@ def server(now: float, keeping: bool) -> Line:
 
 def subject(lines: list[Line]) -> str:
     failed = [line.failed for line in lines if line.failed]
-    partly = [line.name.lower() for line in lines if line.problems and not line.failed]
+    partly = [line.name[0].lower() + line.name[1:] if line.name != "Crown Courts" else line.name for line in lines if line.problems and not line.failed]
     if failed:
         return f"MagsHelper: PROBLEM, {failed[0]}" + (f", and {len(failed) - 1} more" if len(failed) > 1 else "")
     if partly:
         return f"MagsHelper: PROBLEM with the {' and the '.join(partly)}"
+    look = sum(len(line.look) for line in lines)
+    if look:
+        return f"MagsHelper: {look} thing{'' if look == 1 else 's'} for you to check"
+    if coming := sum(len(line.coming) for line in lines):
+        return f"MagsHelper: all well, and {coming} change{'' if coming == 1 else 's'} in the law coming up"
     changed = sum(len(line.changes) for line in lines)
-    return f"MagsHelper: {changed} thing{'' if changed == 1 else 's'} changed" if changed else "MagsHelper: all up to date"
+    return "MagsHelper: all well" + (f", {changed} thing{'' if changed == 1 else 's'} updated" if changed else ", nothing new")
+
+
+def opening(lines: list[Line]) -> str:
+    """The first thing read: whether anything is wrong, and whether there is anything to do."""
+    look = sum(len(line.look) for line in lines)
+    check = f"There {'is 1 thing' if look == 1 else f'are {look} things'} for you to check." if look else ""
+    if any(line.problems for line in lines):
+        return f"Something went wrong. It is explained below. {check}".strip()
+    if check:
+        return f"MagsHelper is working. {check}"
+    if any(line.coming for line in lines):
+        return "MagsHelper is working. There is nothing for you to do today, but the law is going to change."
+    return "MagsHelper is working. There is nothing for you to do."
+
+
+def wrapped(text: str, first: str = "", rest: str = "") -> str:
+    # An address is left whole, so that it can still be opened.
+    return textwrap.fill(text, WIDTH, initial_indent=first, subsequent_indent=rest, break_long_words=False, break_on_hyphens=False)
+
+
+def section(title: str, items: list[tuple[str, list[str]]]) -> str:
+    """A heading, and under it each piece of news with a line's space round it."""
+    out = [f"{title.upper()}\n{'-' * len(title)}"]
+    for name, its in items:
+        for item in its[:MOST]:
+            first, *more = item.split("\n")
+            out.append("\n".join([wrapped(first, "* ", "  "), *(wrapped(m.strip(), "  ", "    ") for m in more if m.strip())]))
+        if len(its) > MOST:
+            out.append(f"* And {len(its) - MOST} more like this ({name}).")
+    return "\n\n".join(out)
 
 
 def compose(lines: list[Line], today: datetime.date) -> tuple[str, str]:
-    # What waits for a person is said once a week.
-    body = "\n".join(line.text(today.weekday() == 0) for line in lines)
-    return subject(lines), body + "\n"
+    parts = [wrapped(opening(lines))]
+    for title, of in (
+        ("What went wrong", lambda line: line.problems),
+        ("For you to check", lambda line: line.look),
+        ("Coming up", lambda line: line.coming),
+        ("Updated on MagsHelper", lambda line: line.changes),
+        # What waits for a person is said once a week.
+        ("Still waiting for you", lambda line: line.waiting if today.weekday() == 0 else []),
+    ):
+        items = [(line.name, of(line)) for line in lines if of(line)]
+        if items:
+            parts.append(section(title, items))
+    across = max(len(line.name) for line in lines) + 3
+    table = [wrapped(" ".join(line.says), line.name.ljust(across), " " * across) for line in lines if line.says]
+    if table:
+        title = "Everything that was looked at"
+        parts.append(f"{title.upper()}\n{'-' * len(title)}\n\n" + "\n".join(table))
+    return subject(lines), "\n\n\n".join(parts) + "\n"
 
 
 def written(now: float, keeping: bool = True) -> tuple[str, str]:
     """The email. Were one part of it to go wrong, the rest is sent and says so."""
     lines: list[Line] = []
-    for part, of in ((lambda: [site(now)], "Site"), (lambda: jobs(now), "Jobs"), (lambda: [server(now, keeping)], "Server")):
+    for part, of in ((lambda: [site(now)], "Website"), (lambda: jobs(now), "Jobs"), (lambda: [server(now, keeping)], "Server")):
         try:
             lines += part()
         except Exception as e:
             line = Line(of)
-            line.problems.append(f"this could not be told: {type(e).__name__}: {e}")
+            line.problems.append(f"This part of the email could not be written: {of}.\nThe reason: {type(e).__name__}: {e}")
             line.failed = "the email could not be written in full"
             lines.append(line)
     return compose(lines, datetime.date.fromtimestamp(now))

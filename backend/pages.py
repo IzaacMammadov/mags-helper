@@ -181,7 +181,7 @@ def read_guidelines(urls: list[str], told: Report, take: list[str]) -> tuple[lis
     finally:
         main._fetch = fetch
     for url in left:
-        told.problem(f"The guideline “{slug(url).replace('-', ' ')}” was left as it was: {why[url]}")
+        told.problem(f"Could not update the guideline “{slug(url).replace('-', ' ')}”, so MagsHelper still shows the version it had. The reason: {why[url]}.")
     fresh = {slug(url): digest(main.GUIDELINE_FACTORS_CACHE[url]) for url in came if slug(url) in take}
     if fresh:
         keep.write_json(TAKEN, taken | fresh, lines=True)

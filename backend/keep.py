@@ -128,12 +128,28 @@ class Report:
         self.found = ""
         self.changed: list[str] = []
         self.problems: list[str] = []
+        self.look: list[str] = []
+        self.coming: list[str] = []
         self.waiting: list[str] = []
         self.failed = False
 
+    # Every line is read by a person over breakfast: whole sentences, which say what happened, what the
+    # site does about it, and what is left to do. What follows on lines of its own is the detail.
+
     def change(self, line: str) -> None:
+        """The site has been brought up to date, and nothing is left to do."""
         self.changed.append(line)
         print(f"  {line}")
+
+    def check(self, line: str) -> None:
+        """New tonight, and only a person can say what the site should do about it."""
+        self.look.append(line)
+        print(f"  TO CHECK: {line}")
+
+    def come(self, line: str) -> None:
+        """Has not happened yet."""
+        self.coming.append(line)
+        print(f"  COMING UP: {line}")
 
     def problem(self, line: str) -> None:
         self.problems.append(line)
@@ -166,6 +182,8 @@ class Report:
                 "failed": self.failed,
                 "found": self.found,
                 "changed": self.changed,
+                "look": self.look,
+                "coming": self.coming,
                 "problems": self.problems,
                 "waiting": self.waiting,
             },
