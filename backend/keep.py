@@ -119,6 +119,13 @@ def reason(e: BaseException) -> str:
     return str(e) if isinstance(e, Refused) else f"{type(e).__name__}: {e}"
 
 
+def closed(e: BaseException) -> bool:
+    """Whether the website is down or busy, which passes, rather than something being wrong with the page."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code in (429, 500, 502, 503, 504)
+    return isinstance(e, OSError)
+
+
 class Report:
     """What a job did, for the email. Used as `with Report("holidays") as told:`, so that a job that
     fails says so, and why, and the rest of the night goes on."""
@@ -132,6 +139,8 @@ class Report:
         self.coming: list[str] = []
         self.waiting: list[str] = []
         self.failed = False
+        # Not all of it could be done, though nothing is wrong: it does not count as having gone through.
+        self.partly = False
 
     # Every line is read by a person over breakfast: whole sentences, which say what happened, what the
     # site does about it, and what is left to do. What follows on lines of its own is the detail.
@@ -178,7 +187,7 @@ class Report:
                 "job": self.job,
                 "at": now,
                 # When it last went through with nothing wrong.
-                "good": before.get("good") if self.failed or self.problems else now,
+                "good": before.get("good") if self.failed or self.problems or self.partly else now,
                 "failed": self.failed,
                 "found": self.found,
                 "changed": self.changed,

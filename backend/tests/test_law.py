@@ -5,6 +5,8 @@ import glob
 import json
 import os
 import re
+import time
+import urllib.error
 
 import figures
 import law
@@ -123,6 +125,53 @@ class Watching(Night):
         told = self.watch(no_network)
         self.assertTrue(told["failed"])
         self.assertIn("3 of 3 provisions and pages could not be read (no connection", told["problems"][0])
+
+
+    def shut(self, url: str, **more) -> bytes:
+        """legislation.gov.uk is closed for maintenance, and the Council's website is not."""
+        if url.startswith(law.LEGISLATION):
+            raise urllib.error.HTTPError(url, 503, "Service Temporarily Unavailable", {}, None)
+        return self.web(url, **more)
+
+    def last_read(self, days: float) -> None:
+        path = os.path.join(keep.REPORTS, "law.json")
+        keep.write_json(path, self.report("law") | {"good": time.time() - days * 86400})
+
+    def test_a_website_closed_for_a_night_is_not_a_problem(self):
+        self.watch()
+        held = keep.read_json(keep.held(law.NOW))
+        for days in (1, 2, 3):
+            self.last_read(days)
+            self.watch(self.shut)
+            told = self.quiet("law")
+            day = keep.said_date(datetime.date.today() - datetime.timedelta(days))
+            self.assertIn(f" 2 could not be read, because legislation.gov.uk was not available. Everything was last read on {day}, and", told["found"])
+            self.assertAlmostEqual(keep.last_good("law"), days, places=2)
+        self.assertEqual(keep.read_json(keep.held(law.NOW)), held)
+        # With nothing to be had at all, it is the same.
+        self.last_read(1)
+        self.watch(no_network)
+        self.assertIn("legislation.gov.uk and sentencingcouncil.org.uk were not", self.quiet("law")["found"])
+
+    def test_a_website_that_stays_closed_is(self):
+        self.watch()
+        self.last_read(4)
+        told = self.watch(self.shut)
+        self.assertFalse(told["failed"])
+        self.assertEqual(len(told["problems"]), 1)
+        self.assertIn("The reason: the website answered 503.", told["problems"][0])
+
+    def test_what_changed_while_a_website_was_closed_is_still_told(self):
+        self.watch()
+        self.alter(XML[SECTION], ">12 months<", ">6 months<")
+        self.alter(law.COUNCIL + FINES, "£120", "£130")
+        told = self.watch(self.shut)["look"]
+        self.assertEqual(len(told), 1)
+        self.assertIn("£130", told[0])
+        told = self.watch()["look"]
+        self.assertEqual(len(told), 1)
+        self.assertIn("Section 224 of the Sentencing Act 2020 has changed", told[0])
+        self.assertLess(keep.last_good("law"), 0.1)
 
 
 class TheList(Night):

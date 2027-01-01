@@ -22,6 +22,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -34,6 +35,10 @@ BASE = os.path.join(keep.HERE, "law_read.json")
 NOW = "law_now.json"
 # The amendments whose day has been told of, as it drew near and when it came.
 TOLD = "law_told.json"
+
+# How many days a website may be closed, as for maintenance, before it is a problem. What has changed in
+# the meantime is found when it opens, as each is compared with how it was last read.
+CLOSED_DAYS = 3
 
 LEGISLATION = "https://www.legislation.gov.uk/"
 COUNCIL = "https://www.sentencingcouncil.org.uk/"
@@ -320,10 +325,10 @@ def watched() -> list[tuple[str, str, str, str, dict | None]]:
     return out
 
 
-def read_all(fetch=keep.fetch) -> tuple[dict[str, dict], dict[str, str]]:
+def read_all(fetch=keep.fetch) -> tuple[dict[str, dict], dict[str, Exception]]:
     """Every one as it reads tonight, and why any could not be read."""
     read: dict[str, dict] = {}
-    why: dict[str, str] = {}
+    why: dict[str, Exception] = {}
 
     def one(each) -> None:
         at, url, _name, _what, headings = each
@@ -332,7 +337,7 @@ def read_all(fetch=keep.fetch) -> tuple[dict[str, dict], dict[str, str]]:
             read[at] = read_provision(data, at) if url.startswith(LEGISLATION) else read_page(data, headings)
             why.pop(at, None)
         except Exception as e:
-            why[at] = keep.reason(e)
+            why[at] = e
 
     left = watched()
     for _ in range(3):
@@ -352,8 +357,11 @@ def watch(told: Report, fetch=keep.fetch) -> None:
     named = {at: (name, what) for at, _, name, what, _ in everything}
     links = {at: url.removesuffix("/data.xml") for at, url, *_ in everything}
     words = lambda made: words_of(made, fetch)  # noqa: E731
-    if len(why) > len(everything) / 2:
-        raise Refused(f"{len(why)} of {len(everything)} provisions and pages could not be read ({next(iter(why.values()))})")
+    closed = [at for at in why if keep.closed(why[at])]
+    since = keep.last_good("law")
+    passing = bool(closed) and since < CLOSED_DAYS + 0.5
+    if len(why) - len(closed) > len(everything) / 2 or not read and not passing:
+        raise Refused(f"{len(why)} of {len(everything)} provisions and pages could not be read ({keep.reason(next(iter(why.values())))})")
 
     waiting = []
     fresh = {}
@@ -375,19 +383,25 @@ def watch(told: Report, fetch=keep.fetch) -> None:
             (told.come if days > 0 else told.check)(amended(change, name, what, words, begun=days <= 0))
     keep.write_json(keep.held(TOLD), said, lines=True)
     by_reason: dict[str, list[str]] = {}
-    for at, reason in why.items():
-        by_reason.setdefault(reason, []).append(named[at][0])
+    for at, e in why.items():
+        if not (passing and at in closed):
+            by_reason.setdefault(keep.reason(e), []).append(named[at][0])
     for reason, names in by_reason.items():
         listed = "; ".join(names[:4]) + (f"; and {len(names) - 4} more" if len(names) > 4 else "")
         told.problem(f"Could not read {listed}. The reason: {reason}. It will be tried again tonight.")
     keep.write_json(keep.held(NOW), {at: read.get(at) or last[at] for at in named if at in read or at in last})
     told.found = f"{len(read)} sections of Acts and pages of guidance were read, and compared with the night before."
+    if passing:
+        told.partly = True
+        sites = sorted({urlsplit(links[at]).netloc.removeprefix("www.") for at in closed})
+        last_day = keep.said_date(datetime.date.today() - datetime.timedelta(round(since)))
+        told.found += f" {len(closed)} could not be read, because {' and '.join(sites)} {'was' if len(sites) == 1 else 'were'} not available. Everything was last read on {last_day}, and it will be tried again tonight."
 
 
 def accept() -> None:
     read, why = read_all()
     if why:
-        sys.exit("\n".join(f"{at}: {reason}" for at, reason in why.items()))
+        sys.exit("\n".join(f"{at}: {keep.reason(e)}" for at, e in why.items()))
     keep.write_json(BASE, dict(sorted(read.items())), lines=True)
     if os.path.exists(keep.held(NOW)):
         os.remove(keep.held(NOW))
